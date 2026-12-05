@@ -1,5 +1,9 @@
 # Current Status
 
+## Latest operating checkpoint — 6 December 2026
+
+Use the [6 December launch checkpoint](LAUNCH_CHECKPOINT_20261206.md) for the freshest verified view of the public preview, current GitHub/Contabo alignment, source qualification, recovery state and launch gates. The site is ready to share as a clearly labelled research and education preview; a live public forest-monitoring launch is not ready. The next owner action is a fresh restore rehearsal from the independently stored encrypted copy into a separate protected local folder. Older sections below remain dated evidence and should not be read as the newest status.
+
 ## Direct GLAD-L observation-date research — 25 November 2026
 
 A bounded, anonymous read of the direct GLAD-L observation-date grid sampled 14,400 pixel centres in the provisional Geta research rectangle. The newest clear-observation date was 19 November; 4,258 centres (29.6%) had a clear observation within seven days of 25 November. These are observation dates, not disturbance alerts, RADD native-baseline eligibility, or evidence about an official forest boundary. One checked snapshot cannot establish normal cadence, source retention or a production feed. See the [methods and limitations](../docs/GLAD_OBSERVATION_DATE_20261125.md).

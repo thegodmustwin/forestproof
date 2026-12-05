@@ -250,6 +250,7 @@ On 2026-10-26, draft revision 9 was saved to add only `vps-8071f70a.vps.ovh.net`
 - docs/DEPLOYMENT.md — current Contabo hosting handoff, historical synthetic OVH preview, and unverified live-pilot prerequisites.
 - docs/CLOUD_HANDOFF.md and execution/CURRENT_STATUS.md — reported private November 1 OVH rescue archive, recovery limitations and reconciliation guardrails; the archive itself stays off GitHub.
 - execution/CURRENT_STATUS.md, execution/NEXT_ACTIONS.md, execution/ROADMAP.md — dated execution state and priorities.
+- execution/LAUNCH_CHECKPOINT_20261206.md — latest verified public preview, GitHub/Contabo alignment, source qualification, recovery status, launch gates and immediate next action; recheck before relying on this dated snapshot.
 - docs/origin/ — original prompts, retained for history only.
 
 ## Explicitly not implemented
