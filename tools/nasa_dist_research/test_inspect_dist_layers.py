@@ -1,5 +1,7 @@
+import json
 import tempfile
 import unittest
+from datetime import date, timedelta
 from pathlib import Path
 
 import numpy as np
@@ -46,6 +48,32 @@ class TestLayers(unittest.TestCase):
         self.assertEqual(result['positive_status_with_no_initial_date_count'], 0)
         self.assertEqual(result['first_detection_span_by_status']['1']['pixels_with_date'], 1)
         self.assertEqual(result['status_by_scene_mask_for_status_and_mask_present']['1']['7'], 1)
+
+    def test_private_point_returns_source_values_without_location(self):
+        result = analyze(self.paths, BOX, point=(0.115, 0.125))
+        sample = result['private_sample_pixel']
+        self.assertEqual(sample['tile'], 'T00AAA')
+        self.assertEqual(sample['values']['status_code'], 1)
+        self.assertEqual(sample['values']['first_detection_date'],
+                         (date(2020, 12, 31) + timedelta(days=2100)).isoformat())
+        self.assertEqual(sample['values']['data_mask_code'], 1)
+        serialized = json.dumps(sample)
+        self.assertNotIn('0.115', serialized)
+        self.assertNotIn('0.125', serialized)
+        self.assertNotIn('row', sample)
+        self.assertNotIn('column', sample)
+
+    def test_private_point_missing_source_values_stay_null(self):
+        result = analyze(self.paths, BOX, point=(0.105, 0.115))
+        values = result['private_sample_pixel']['values']
+        self.assertIsNone(values['status_code'])
+        self.assertIsNone(values['first_detection_date'])
+        self.assertIsNone(values['last_assessed_date'])
+        self.assertEqual(values['data_mask_code'], 0)
+
+    def test_private_point_must_be_inside_research_bounds(self):
+        with self.assertRaisesRegex(ValueError, 'inside the supplied research rectangle'):
+            analyze(self.paths, BOX, point=(0.14, 0.12))
 
     def test_optional_layers_and_pairwise_denominators(self):
         self.values['first_date'][0,1] = -1

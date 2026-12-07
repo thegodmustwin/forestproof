@@ -41,7 +41,7 @@ The [official Kenya NFMS-FIP boundary page](https://nfms.kenyaforestservice.org/
 
 1. Delete the temporary plaintext restore file after inspection, preserving the encrypted backup and original ledger.
 2. Verify that the Bitwarden recovery phrase can be retrieved from a separate device without sharing it.
-3. For the historical case follow-up, inspect the same sampled location in the new NASA tile pair using the appropriate status, detection-date, last-assessed-date and quality-mask layers. Keep the result private until source-use terms are resolved, and let the owner decide any new case disposition.
+3. For the historical case follow-up, download the matching 5 December T36MZE `VEG-DIST-STATUS`, `VEG-DIST-DATE`, `VEG-LAST-DATE` and `DATA-MASK` layers, then run `tools/nasa_dist_research/inspect_dist_layers.py --private-point`. Enter the case sample only into its hidden local prompt. The new mode omits coordinates and pixel indices, but the full report includes local file hashes and must remain private. Let the owner decide any case disposition.
 4. Keep the GNW API key unused until API cost/quota and intended-use terms are established. Decide whether the operating area is an owner-defined research AOI or a separately licensed official boundary.
 5. Only after those gates pass, implement the live feed and owner workflow with storage isolated from DEMO, then verify backup and public-field access controls before a limited pilot.
 

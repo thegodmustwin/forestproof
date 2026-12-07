@@ -96,7 +96,7 @@ upload guard at both API and storage boundaries; it is not owner identity.
 
 ## Reproducible NASA research tool — 2026-11-13
 
-`tools/nasa_dist_research/` contains an offline, explicitly bounded single-granule multi-layer diagnostic with synthetic tests and separate optional dependencies. It does not download data, enable LIVE, establish an official boundary, or make forest-loss claims.
+`tools/nasa_dist_research/` contains an offline, explicitly bounded single-granule multi-layer diagnostic with synthetic tests and separate optional dependencies. Its optional `--private-point` mode prompts without echo for one previously reviewed sample coordinate and reports that cell's source values without returning its coordinate or pixel indices. Keep the full report private because it includes input-file hashes. The tool does not download data, enable LIVE, establish an official boundary, or make forest-loss claims.
 
 ## Source context in observation detail — 2026-11-12
 
