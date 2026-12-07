@@ -1,11 +1,11 @@
 # Next Actions
 
-## Current priority sequence — 6 December 2026
+## Current priority sequence — 7 December 2026
 
 The [launch checkpoint](LAUNCH_CHECKPOINT_20261206.md) is the current factual handoff. The public preview is available, but the real-data launch gates remain open. Move through these gates in order:
 
-1. Restore the encrypted owner-review copy from removable storage into a new protected C: recovery folder; then verify the restored review and follow-up. This is the only immediate owner-dependent step.
-2. Qualify one source against one explicitly described operating area: native eligibility, repeated usable observations, access cost/quota, attribution, retention and redistribution. Do not query alert records or activate paid use before terms are understood.
+1. Remove the temporary plaintext restore file after inspection. The encrypted restore has already passed; the original ledger and encrypted copies remain.
+2. Verify that the Bitwarden recovery phrase is accessible from a separate device, without sharing it. Then qualify one source against one explicitly described operating area: native eligibility, repeat usable observations, access cost/quota, attribution, retention and redistribution. Do not query alert records or activate paid use before terms are understood.
 3. Build a small source-neutral live ingestion path only after the area and source pass qualification. Keep LIVE storage separate from synthetic demo data and fail closed when configuration or terms are missing.
 4. Complete one genuine source observation through owner review and dated follow-up; test replay/no-duplicates, source receipt and stale/unavailable states.
 5. Verify restoration of the live ledger and permitted original source evidence from independently controlled storage before calling the owner-only pilot ready. Publish only approved fields and then run first-user validation.
