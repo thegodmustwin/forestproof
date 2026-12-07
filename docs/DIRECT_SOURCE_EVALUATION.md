@@ -2,6 +2,27 @@
 
 **Initial access check:** 2026-11-12 UTC. **Evidence and terms reviewed:** 2026-11-13. This is an experimental access assessment, not evidence of a functioning live feed, official Geta boundary, land-cover change, a legal finding, or production readiness. The provisional research box (36.60, -0.49, 36.63, -0.46) is not an authorized operational filter.
 
+## Current source and area recheck — 2026-12-07
+
+### NASA catalog follow-up
+
+A public metadata-only query against collection `C2746980408-LPCLOUD` for the provisional rectangle (36.60, -0.49, 36.63, -0.46), 4 November–7 December 2026 UTC, returned 24 footprint-intersecting granules over 12 acquisition dates: November 8, 10, 18, 19, 20, 23, 26, 27, 28, 30, and December 3 and 5. [Reproduce the query](https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2746980408-LPCLOUD&bounding_box=36.60%2C-0.49%2C36.63%2C-0.46&temporal=2026-11-04T00%3A00%3A00Z%2C2026-12-07T23%3A59%3A59Z&sort_key=-start_date&page_size=100).
+
+The newest matched pair is the December 5 acquisition at 07:42:53 UTC: T36MZE granule `G4442823724-LPCLOUD` was generated at 02:01:23 UTC on December 7; T37MBV granule `G4442926443-LPCLOUD` was generated at 05:06:57 UTC on December 7. This is a useful current follow-up target for FP-RESEARCH-001, whose owner-recorded follow-up date was November 23. Footprint metadata does not establish quality, a valid pixel at the historical sample, or whether an anomaly persisted or cleared. No science rasters or alert-record rows were queried in this check; no owner disposition was changed.
+
+The NASA product-use issue in the preceding sections remains open. Keep a pixel follow-up private and do not publish derived alert fields until the applicable license, attribution and retention conditions are resolved.
+
+### RADD API and baseline metadata
+
+Unauthenticated dataset metadata currently reports RADD alert release `v20261129`, content date November 29 and metadata updated December 2; the latest coverage dataset release remains `v20240704`. This check used public metadata only. The owner’s MyGNW key was not used and no alert records were queried.
+
+WUR lists the RADD dataset under CC BY 4.0. This does not establish the API’s price or quota. The current API guide says default keys expire after one year, a key without allowed domains receives the lowest rate-limit tier, and users should contact WRI if their quota is insufficient; it gives no numeric quota or fee schedule. WUR’s approximate USD 0.0075/km²/month EECU figure is producer-side Earth Engine compute, not a ForestProof or GNW API fee. [WUR RADD guidance](https://www.wur.nl/en/research/products-services/radd-forest-disturbance-alert) · [GNW terms](https://globalnaturewatch.org/terms/) · [GFW API key guide](https://globalnaturewatch.org/help/developers/guides/create-and-use-an-api-key/).
+
+### Official area geometry
+
+The Kenya NFMS-FIP boundary page lists its boundary map as available, but its [Terms of Use](https://nfms.kenyaforestservice.org/legal/terms-of-use) say terms will be published after approval by KFS. The NFMS [data FAQ](https://nfms.kenyaforestservice.org/contact-support/faqs?tab=data-faqs) says dataset reuse depends on the individual license, attribution, access classification and applicable KFS policy. Thus the map is evidence that an official map exists, not permission to copy or republish its geometry. The current owner-selected envelope remains research-only. An owner-defined AOI can support internal research without calling it the official Geta forest boundary.
+
+
 ## Mount Kenya fire backtest - 2026-11-17
 
 The [2019 Mount Kenya fire](https://earthobservatory.nasa.gov/images/144615/fire-on-mount-kenya) supplies a historical regional test of a simple two-band candidate. The positive label comes from five photo-interpreted fire polygons in Copernicus Emergency Management Service (© 2019 European Union), EMSR345 Mount Kenya Delineation Map, Monitoring 1. The March 6, 07:34 UTC SPOT-6/7 coverage was intersected with the mapping area, excluding the provider's unanalysed polygons. The archive and its locally calculated hash are pinned. The source describes a fire in mixed vegetation including high-altitude moorland. [Copernicus activation](https://mapping.emergency.copernicus.eu/activations/EMSR345/)

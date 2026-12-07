@@ -1,5 +1,9 @@
 # ForestProof — repository and system map
 
+## Current launch checkpoint — 7 December 2026
+
+[The current launch checkpoint](../execution/LAUNCH_CHECKPOINT_20261207.md) records the verified same-computer owner-ledger restore, the latest NASA CMR metadata-only follow-up, RADD API cost/quota limits, KFS boundary-use uncertainty and remaining live-launch gates. Use it with [current source evaluation](DIRECT_SOURCE_EVALUATION.md); it does not claim that live alert ingestion or production owner controls are implemented.
+
 ## Pilot qualification and practitioner learning — 25 November 2026
 
 [Pilot qualification](PILOT_QUALIFICATION_20261125.md) tracks the source/area, identity, storage, genuine review and independent recovery gates. [Practitioner validation](PRACTITIONER_VALIDATION_KIT.md) provides an interview and usability protocol plus a grant-evidence inventory. These are plans and evidence references, not claims of operational readiness or completed customer validation.
