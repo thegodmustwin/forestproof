@@ -12,6 +12,7 @@ private information into Git, chat or shared logs.
 python -m pip install -r requirements.txt
 python -m unittest -v test_inspect_dist_layers
 python inspect_dist_layers.py --status PATH --first-date PATH --last-date PATH --mask PATH --bounds WEST SOUTH EAST NORTH
+python inspect_dist_layers.py --status PATH --first-date PATH --last-date PATH --mask PATH --bounds WEST SOUTH EAST NORTH --private-point
 ```
 
 `--status` and at least one of the other bands are required. Supply a small
@@ -35,6 +36,13 @@ does not reproduce OPERA's algorithm eligibility. With `--last-date` and
 
 The utility reports aggregate statuses, date spans, mask codes and the number
 of pixel centres in each denominator; it does not export pixel locations.
+For a follow-up to one previously reviewed sample, `--private-point` prompts
+for longitude and latitude without echoing them. The point must lie inside the
+supplied research rectangle and its containing pixel centre must be selected
+by that rectangle. The report adds that pixel's source codes and source dates,
+but omits its coordinate and raster row/column. The report still contains
+local input-file hashes; keep the complete output private and share only a
+separately sanitized summary if needed.
 First detection is an algorithm observation, not necessarily the date of a
 ground event. Last assessed is a source-defined observation date, not proof of
 current conditions. DATA-MASK is a current-scene processing mask rather than

@@ -14,11 +14,13 @@ import json
 import math
 from pathlib import Path
 import re
+import warnings
+from getpass import GetPassWarning, getpass
 
 import numpy as np
 import rasterio
 from rasterio.features import geometry_mask
-from rasterio.warp import transform_geom
+from rasterio.warp import transform, transform_geom
 from rasterio.windows import Window, from_bounds
 from rasterio.windows import transform as window_transform
 def _box_polygon(bounds, segments=32):
@@ -105,7 +107,24 @@ def _fmask_summary(values, missing, acquisition_day):
     return result
 
 
-def analyze(paths, bounds):
+def _private_point(point, bounds):
+    if not isinstance(point, (tuple, list)) or len(point) != 2:
+        raise ValueError('A private longitude, latitude pair is required')
+    if any(isinstance(value, bool) for value in point):
+        raise ValueError('The private sample point must contain two finite coordinates')
+    try:
+        lon, lat = (float(value) for value in point)
+    except (TypeError, ValueError):
+        raise ValueError('The private sample point must contain two finite coordinates') from None
+    west, south, east, north = bounds
+    if (not math.isfinite(lon) or not math.isfinite(lat)
+            or not -180 <= lon <= 180 or not -90 <= lat <= 90
+            or not west <= lon <= east or not south <= lat <= north):
+        raise ValueError('The private sample point must be inside the supplied research rectangle')
+    return lon, lat
+
+
+def analyze(paths, bounds, *, point=None):
     paths = {name: Path(paths[name]) for name in LAYERS if paths.get(name) is not None}
     if 'status' not in paths or len(paths.keys() - {'fmask'}) < 2:
         raise ValueError('Status plus at least one additional DIST layer required')
@@ -144,7 +163,9 @@ def analyze(paths, bounds):
             if (ds.count != 1 or ds.dtypes != (LAYERS[name][1],) or ds.crs != base.crs
                     or ds.transform != base.transform or ds.width != base.width or ds.height != base.height):
                 raise ValueError('Layer grids or data types do not match')
-        geom = transform_geom('EPSG:4326', base.crs, _box_polygon(bounds))
+        wgs84_rectangle = _box_polygon(bounds)
+        point_coordinates = _private_point(point, bounds) if point is not None else None
+        geom = transform_geom('EPSG:4326', base.crs, wgs84_rectangle)
         xs, ys = zip(*geom['coordinates'][0])
         raw = from_bounds(min(xs), min(ys), max(xs), max(ys), base.transform)
         col0, row0 = max(0, math.floor(raw.col_off)), max(0, math.floor(raw.row_off))
@@ -218,6 +239,38 @@ def analyze(paths, bounds):
         if 'first_date' in values and 'last_date' in values:
             comparable = ~missing['status'] & ~missing['first_date'] & ~missing['last_date']
             result['positive_status_last_before_first_count'] = int((comparable & (values['status'] > 0) & (values['first_date'] > 0) & (values['last_date'] < values['first_date'])).sum())
+        if point is not None:
+            lon, lat = point_coordinates
+            point_x, point_y = transform('EPSG:4326', base.crs, [lon], [lat])
+            point_row, point_col = base.index(point_x[0], point_y[0])
+            local_row, local_col = point_row - row0, point_col - col0
+            if not (0 <= local_row < int(window.height) and 0 <= local_col < int(window.width)):
+                raise ValueError('The private sample point is not covered by this granule')
+            if not inside[local_row, local_col]:
+                raise ValueError('The private sample point resolves to a cell outside the selected research rectangle')
+            pixel = {}
+            fields = {
+                'status': 'status_code', 'first_date': 'first_detection_date',
+                'last_date': 'last_assessed_date', 'mask': 'data_mask_code',
+                'fmask': 'hls_fmask_code',
+            }
+            for name, array in arrays.items():
+                value = array.data[local_row, local_col]
+                absent = bool(np.ma.getmaskarray(array)[local_row, local_col]) or value == LAYERS[name][2]
+                if absent:
+                    pixel[fields[name]] = None
+                elif name in ('first_date', 'last_date'):
+                    day = int(value)
+                    pixel[fields[name]] = (EPOCH + timedelta(days=day)).isoformat() if day > 0 else None
+                else:
+                    pixel[fields[name]] = int(value)
+            result['private_sample_pixel'] = {
+                'tile': tile,
+                'acquisition_date': acquisition.isoformat(),
+                'values': pixel,
+                'method': 'The supplied coordinate was mapped to its containing raster cell; the coordinate and pixel indices are omitted.',
+                'caveat': 'Source codes and dates describe this granule only. They do not prove a ground event, cause, legality, or current field condition.',
+            }
         return result
 
 
@@ -227,10 +280,24 @@ def main():
         parser.add_argument('--' + name.replace('_', '-'), type=Path, required=name == 'status')
     parser.add_argument('--bounds', type=float, nargs=4, required=True,
                         metavar=('WEST', 'SOUTH', 'EAST', 'NORTH'))
+    parser.add_argument('--private-point', action='store_true',
+                        help='Prompt without echo for one longitude, latitude pair; the output omits the coordinate and pixel indices')
     args = parser.parse_args()
     paths = {name: getattr(args, name) for name in LAYERS}
     try:
-        print(json.dumps(analyze(paths, args.bounds), indent=2))
+        point = None
+        if args.private_point:
+            with warnings.catch_warnings():
+                warnings.simplefilter('error', GetPassWarning)
+                raw_point = getpass('Private sample point — longitude, latitude (hidden): ').strip()
+            parts = raw_point.replace(',', ' ').split()
+            if len(parts) != 2:
+                raise ValueError('Enter two numbers: longitude, latitude')
+            point = (float(parts[0]), float(parts[1]))
+        print(json.dumps(analyze(paths, args.bounds, point=point), indent=2))
+    except GetPassWarning:
+        print('Inspection did not complete: private input was not hidden')
+        return 1
     except (OSError, ValueError, rasterio.errors.RasterioError) as exc:
         print('Inspection did not complete:', type(exc).__name__)
         return 1
