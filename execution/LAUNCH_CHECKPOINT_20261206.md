@@ -1,6 +1,6 @@
 # ForestProof launch checkpoint — 6 December 2026
 
-This is the latest verified operational handoff. Older dated entries below describe historical releases and checks; use this checkpoint for the current public preview, source qualification, recovery and launch gates.
+This checkpoint records the 6 December operational audit and was updated on 7 December with the completed owner-review restore result. Older dated entries below describe historical releases and checks; use it for the current public preview, source qualification, recovery and launch gates.
 
 ## What a visitor can use today
 
@@ -24,9 +24,11 @@ GitHub Actions initially reported one failure in the “Public geographic experi
 - A GLAD-L direct tile and its update marker were present when checked, but file existence/update metadata does not establish useful Geta alert pixels, repeat cadence, or reuse rights. UMD describes GLAD-L as a 30 m Landsat early indicator, updated where quality observations are acquired, and not for area estimates. See [UMD GLAD alerts](https://glad.umd.edu/dataset/glad-forest-alerts).
 - Earth Engine use requires a Cloud project registered for commercial or eligible noncommercial use. No commercial plan was selected, no billing was activated, and the separate `foresight-engine` project must not be treated as a ForestProof project. See [Earth Engine access rules](https://developers.google.com/earth-engine/guides/access).
 
-## Recovery state
+## Recovery state — restore verified 7 December 2026
 
-The owner-review SQLite ledger has an encrypted recovery artifact outside GitHub. A fresh encrypted copy was placed on removable storage and matched byte-for-byte to the previously verified encrypted copy. No plaintext ledger was copied onto the removable drive. A fresh restore from that removable copy into a separate protected local recovery folder has **not** yet been completed. The ledger does not include the original NASA raster inputs or the whole website/server deployment. This is not yet complete disaster recovery.
+The owner restored the encrypted owner-review SQLite ledger from removable storage into a new local recovery file. The restore tool verified the encrypted envelope, SQLite integrity, archived documents, source receipt and review linkage before writing. A separate read-only check confirmed case FP-RESEARCH-001, one saved review with a follow-up, and that the original receipt bytes match the existing owner ledger. Private notes and hashes were not printed.
+
+This proves that the encrypted ledger can be restored from removable media onto the same Windows computer. It does not prove recovery after loss of the laptop or Windows profile, or independent access to the Bitwarden recovery phrase from another device. The ledger backup does not contain the ten original NASA raster files or the website/server deployment. A plaintext test restore remains locally for verification and should be removed after inspection; it is not in GitHub. This is not yet complete disaster recovery.
 
 No passwords, API keys, recovery phrases, private receipts, or hashes belong in this public repository.
 
@@ -41,12 +43,12 @@ No passwords, API keys, recovery phrases, private receipts, or hashes belong in 
 3. Deploy person-level owner authentication and isolated durable live storage; the existing synthetic owner candidate is not production authentication.
 4. Implement scheduled, idempotent ingestion with source receipts, provenance, freshness and stale/unavailable behavior.
 5. Complete one genuine observation through owner review and dated follow-up.
-6. Restore the case, ledger and permitted original source evidence from independently controlled storage and credentials.
+6. Complete an independent recovery exercise on another device using independently accessible credentials, including the ledger and permitted original source evidence.
 7. Publish only approved fields, then invite first users to a clearly labelled pilot.
 
 ## Next actions
 
-1. Complete the local restore rehearsal from the encrypted removable copy to a new protected folder on C:. Enter the recovery phrase only into the hidden local prompt; share only the success or sanitized error text. Then verify that the restored ledger retains the expected review and follow-up.
+1. Remove the temporary plaintext restore file after inspection, and verify access to the Bitwarden recovery phrase from a separate device without sharing it. The local ledger restore itself has passed.
 2. Qualify RADD, GLAD-L and the NASA research alternative against the same explicitly bounded area using documented repeat observations, exact source terms, access cost and usable pixels. Do not activate paid usage or query alert records until those terms are understood.
 3. Once one source and area pass, build the smallest source-neutral live ingestion and owner-review vertical slice. Keep it isolated from the synthetic public dataset.
 4. Verify real-case provenance, stale-feed behavior, access control and an independent restore before calling the live pilot launch-ready.
