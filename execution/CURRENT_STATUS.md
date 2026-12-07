@@ -1,8 +1,12 @@
 # Current Status
 
+## Owner-review restore verified — 7 December 2026
+
+The owner restored the encrypted owner-review ledger from removable storage into a new local recovery file. The tool verified the encrypted envelope, SQLite integrity, archived documents, source receipt and review linkage. A separate read-only check confirmed FP-RESEARCH-001, one saved review with follow-up, and that the original receipt bytes match the existing owner ledger. Private notes and hashes were not printed. This is a same-computer recovery test from removable media, not recovery after loss of the laptop/profile or an independent-device test. The encrypted ledger excludes the NASA source rasters and website/server deployment. A plaintext test restore remains locally for inspection and should be removed afterward; it is not in GitHub.
+
 ## Latest operating checkpoint — 6 December 2026
 
-Use the [6 December launch checkpoint](LAUNCH_CHECKPOINT_20261206.md) for the freshest verified view of the public preview, current GitHub/Contabo alignment, source qualification, recovery state and launch gates. The site is ready to share as a clearly labelled research and education preview; a live public forest-monitoring launch is not ready. The next owner action is a fresh restore rehearsal from the independently stored encrypted copy into a separate protected local folder. Older sections below remain dated evidence and should not be read as the newest status.
+Use the [6 December launch checkpoint](LAUNCH_CHECKPOINT_20261206.md) for the freshest verified view of the public preview, current GitHub/Contabo alignment, source qualification, recovery state and launch gates. The site is ready to share as a clearly labelled research and education preview; a live public forest-monitoring launch is not ready. The local restore rehearsal passed on 7 December; full source/area qualification and independent disaster recovery remain open. Older sections below remain dated evidence and should not be read as the newest status.
 
 ## Direct GLAD-L observation-date research — 25 November 2026
 
