@@ -2,13 +2,17 @@
 
 ## Current priority sequence — 7 December 2026
 
-The [launch checkpoint](LAUNCH_CHECKPOINT_20261206.md) is the current factual handoff. The public preview is available, but the real-data launch gates remain open. Move through these gates in order:
+The [launch checkpoint](LAUNCH_CHECKPOINT_20261207.md) is the current factual handoff. The public preview is available, but the real-data launch gates remain open. Move through these gates in order:
 
 1. Remove the temporary plaintext restore file after inspection. The encrypted restore has already passed; the original ledger and encrypted copies remain.
 2. Verify that the Bitwarden recovery phrase is accessible from a separate device, without sharing it. Then qualify one source against one explicitly described operating area: native eligibility, repeat usable observations, access cost/quota, attribution, retention and redistribution. Do not query alert records or activate paid use before terms are understood.
 3. Build a small source-neutral live ingestion path only after the area and source pass qualification. Keep LIVE storage separate from synthetic demo data and fail closed when configuration or terms are missing.
 4. Complete one genuine source observation through owner review and dated follow-up; test replay/no-duplicates, source receipt and stale/unavailable states.
 5. Verify restoration of the live ledger and permitted original source evidence from independently controlled storage before calling the owner-only pilot ready. Publish only approved fields and then run first-user validation.
+
+The 7 December CMR check now gives FP-RESEARCH-001 a current, bounded follow-up target: NASA lists two 5 December granules over the same provisional rectangle. This is only catalog metadata. A private pixel check needs the matching NASA status, detection-date, last-assessed-date and quality-mask layers; it must not be treated as evidence that the anomaly persisted or cleared. No CMR alert raster or GNW alert rows have been queried. The RADD API key remains unused while cost, quota and intended-use terms are unknown.
+
+The official Kenya NFMS-FIP page lists a boundary map, but its terms of use say publication awaits KFS approval. For continued no-permission research, use the existing owner-defined envelope only as a provisional research AOI and do not present it as an official forest boundary.
 
 Do not redeploy the public app simply to align code: the current public runtime and GitHub `main` differ only in workflow, documentation and backup-tool files, not public application code. Do not describe the visibility report as a live alert feed or the provisional research rectangle as an official forest boundary.
 
