@@ -8,15 +8,16 @@
 
 | Item | Current evidence | Project action/status |
 | --- | --- | --- |
-| OVH VPS | The owner says the OVH account is already paid. The plan, renewal date, and exact monthly/annual cost have not been inspected. | A prior task records a password-protected synthetic preview on the existing VPS. This task has not rechecked it or ordered additional hosting. |
+| Contabo VPS | The owner uses Contabo `vmi3711898` for the public research preview. The plan, renewal date, included traffic, storage and exact monthly/annual cost have not been inspected. | Do not add hosting or paid infrastructure. Measure bandwidth, compute and storage during bounded NASA qualification before projecting live operating cost. The earlier OVH preview is historical. |
 | Codex Cloud | The owner reports that Codex usage is within the current allocation. This agent cannot inspect the account meter or billing settings. | Development continues within the owner's account. No separate data-service or hosting subscription was started here. |
-| GitHub Actions | The private repository runs automated checks on pushes. This session cannot inspect the owner's included minutes, usage, spending limit or billing configuration. | Checks consume GitHub-hosted runner time; charges, if any, depend on the account's plan, remaining allowance and spending settings. No additional CI service was ordered. |
+| GitHub Actions | The public repository runs automated checks on pushes. This session cannot inspect the owner's included minutes, usage, spending limit or billing configuration. | Checks consume GitHub-hosted runner time; charges, if any, depend on the account's plan, remaining allowance and spending settings. No additional CI service was ordered. |
 | GFW Integrated Alerts | Dataset metadata labels the data CC BY 4.0. The query API has authenticated routes; the published terms, rate limits, and any API fee have not been verified. | No credential has been added and no alert records queried. Treat service cost as **unknown**, not $0. |
 | Copernicus scene context | Official Copernicus documentation describes free worldwide access and free-tier quotas. A handful of bounded anonymous catalog metadata requests succeeded without an account or billing. Full service terms, any extended-tier charges, and the owner's OVH traffic/compute cost remain unverified. | An opt-in owner-demo scene lookup is implemented and tested locally; it is off by default and is not an alert feed or a deployed service. No imagery or paid account was obtained. |
-| Other candidate data | NASA FIRMS and DIST-ALERT have different access requirements and scopes. Their exact service terms/costs are not verified for ForestProof. | No paid account, alert query integration, or recurring data service has been activated. |
+| NASA OPERA DIST-HLS V1 | The product-specific AWS Open Data listing states CC BY 4.0, public access without an AWS account, no subscription and `RequesterPays: false`; CMR metadata points to NASA's general data-use policy. | No NASA subscription is listed and no alert query integration has been activated. Contabo transfer, compute, storage and serving costs are still unknown; use the product citation and modified-Copernicus notice. |
+| Other candidate data | NASA FIRMS and GLAD-L have different access requirements and scopes. Their exact service terms/costs are not verified for ForestProof. | No paid account, alert query integration, or recurring data service has been activated. |
 | New third-party services | No production database, object storage, monitoring, email/SMS, or external hosting service has been provisioned by this work. | Any such service needs a cost/need review before activation. |
 
-This ledger records project setup facts, not the owner's complete invoices. Public documentation/catalog requests made during research do not establish the price of a future production API service.
+This ledger records project setup facts, not the owner's complete invoices. Public documentation/catalog requests made during research do not establish the cost of future Contabo processing, storage, traffic or a third-party API service.
 
 ## Feed cost decision
 

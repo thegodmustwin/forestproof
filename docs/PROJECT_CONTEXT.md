@@ -4,8 +4,8 @@
 
 Begin with [the public product guide](PUBLIC_GUIDE.md) for a plain-language tour, current public URLs, real data versus synthetic workflow, and a dated research summary. The sections below preserve the original project context. Refer to the newest dated verification in execution/CURRENT_STATUS.md for deployment state.
 
-**Snapshot:** 2026-10-26
-**Repository:** public GitHub repository thegodmustwin/forestproof, default branch main
+**Origin snapshot:** 2026-10-26
+**Current repository:** public GitHub repository thegodmustwin/forestproof, default branch main (visibility confirmed 2026-12-07)
 **Purpose:** let a new person or coding agent understand the idea, its origin, what exists, what is only planned, and what must not be claimed.
 
 ## One-sentence definition
@@ -85,7 +85,7 @@ The UI includes DEMO notices. Its coordinates, cases, provider labels, confidenc
 
 Earlier OVH choices and observations below are historical; they are not the Contabo deployment plan.
 
-- The source of truth is the private GitHub repo linked above, not desktop chat history. Use Codex Cloud for ongoing development because the owner wants to avoid laptop capacity bottlenecks; local Docker must not be a prerequisite.
+- The source of truth is the public GitHub repo linked above, not desktop chat history. Use Codex Cloud for ongoing development because the owner wants to avoid laptop capacity bottlenecks; local Docker must not be a prerequisite.
 - Historically, the owner preferred their existing OVH VPS for hosting. The temporary hostname is vps-8071f70a.vps.ovh.net. A prior session verified the host fingerprint, inspected the server and deployed the password-protected synthetic preview with HTTPS. Access and current server configuration must be rechecked; production backup coverage and live source access remain unverified.
 - Existing Railway deployment material predates that preference. Railway is not the current hosting decision. See docs/DEPLOYMENT.md and the historical notice in docs/RAILWAY_LAUNCH.md.
 - Never put credentials in the repo or ask for secrets in chat. Keep .env local and use .env.example for variable names only.
@@ -93,7 +93,7 @@ Earlier OVH choices and observations below are historical; they are not the Cont
 ## Work sequence from here
 
 1. Codex Cloud setup has been exercised with Python 3.12 and Node 20: API tests, web typecheck/build, and local API/web smoke checks passed on 2026-10-25. Install/start instructions are saved; restoration in a fresh task is not independently verified.
-2. The first production pilot is owner-only and requires a live provider feed. Use the provisional PFMP research envelope to advance engineering, with direct GFW RADD as the lead feed candidate and GLAD-L as a comparison. A clearly labeled wider-area pilot need not wait for an official forest boundary, but its geometry assumptions and lawful use must be reviewed; verify terms, cost, access, coverage, latency, and source metadata before activation.
+2. The first production pilot is owner-only and requires a live provider feed. Use the provisional PFMP research envelope only for non-operational comparison. As of 2026-12-07, qualify NASA OPERA DIST-ALERT-HLS V1 first; keep RADD and GLAD-L as alternatives. The owner must define a lawful, honestly described operating area, then the source must pass repeat usable coverage, citation/reuse, operating cost, identity, storage and recovery gates before activation. The coarse rectangle is not an official boundary or an operational filter.
 3. Complete production security boundaries (identity, role/tenant isolation, protected evidence storage, upload scanning, backups, and restore tests) before accepting real case material.
 4. Inventory Contabo safely and choose a deployment method after confirming access, occupied ports, firewall, TLS/domain, backups, operating cost, and security requirements. Preserve its existing services and private remote desktop. The older OVH synthetic preview is historical.
 5. Validate the workflow with a legitimate conservation or watershed professional; only then expand the commercial scope.

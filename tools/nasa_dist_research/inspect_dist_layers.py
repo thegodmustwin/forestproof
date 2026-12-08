@@ -58,6 +58,9 @@ FMASK_BITS = {
     'cloud': 1, 'adjacent_to_cloud_or_shadow': 2, 'cloud_shadow': 3,
     'snow_or_ice': 4, 'water': 5,
 }
+AEROSOL_LEVEL_NAMES = {
+    0: 'climatology', 1: 'low', 2: 'medium', 3: 'high',
+}
 
 
 def _sha(path):
@@ -82,6 +85,12 @@ def _span(values):
             'pixels_with_date': int(positive.size)}
 
 
+def _aerosol_level_name(fmask_value):
+    """Decode HLS Fmask v2.0 AOT bits 6-7 into the user-guide level."""
+    code = (int(fmask_value) >> 6) & 0b11
+    return AEROSOL_LEVEL_NAMES[code]
+
+
 def _fmask_summary(values, missing, acquisition_day):
     qa = values['fmask']
     present = ~missing['fmask']
@@ -92,6 +101,11 @@ def _fmask_summary(values, missing, acquisition_day):
         'present_count': int(present.sum()),
         'flag_counts_nonexclusive': {name: int((present & flag).sum()) for name, flag in flags.items()},
         'aerosol_level_counts': _counts(aot[present]),
+        'aerosol_level_code_meaning': {str(code): name for code, name in AEROSOL_LEVEL_NAMES.items()},
+        'aerosol_level_counts_by_name': {
+            name: int((present & (aot == code)).sum())
+            for code, name in AEROSOL_LEVEL_NAMES.items()
+        },
         'passes_conservative_hls_screen_count': int(screened.sum()),
     }
     if 'mask' in values:
@@ -264,6 +278,11 @@ def analyze(paths, bounds, *, point=None):
                     pixel[fields[name]] = (EPOCH + timedelta(days=day)).isoformat() if day > 0 else None
                 else:
                     pixel[fields[name]] = int(value)
+            if 'fmask' in arrays:
+                fmask_value = pixel['hls_fmask_code']
+                pixel['hls_fmask_aerosol_level'] = (
+                    _aerosol_level_name(fmask_value) if fmask_value is not None else None
+                )
             result['private_sample_pixel'] = {
                 'tile': tile,
                 'acquisition_date': acquisition.isoformat(),

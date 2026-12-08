@@ -1,5 +1,13 @@
 # ForestProof Roadmap
 
+## 2026-12-08 deployment and recovery checkpoint
+
+The public research route and protected synthetic app are reachable on Contabo; no live feed is active. The owner's private review archive restores locally but is not part of the shared demo database or a verified independent server backup. Continue source/area qualification and implement a separate LIVE identity/storage path before the owner-only pilot. See [the full checkpoint](LAUNCH_CHECKPOINT_20261208.md).
+
+## 2026-12-07 launch convergence checkpoint
+
+Freeze nonessential feature work while qualifying one complete operational slice. NASA OPERA DIST-ALERT-HLS V1 is first to qualify; it is not activated. The immediate source gate is repeated, quality-screened coverage over an explicitly approved area, followed by measured Contabo operation cost. The wider launch definition is one source → immutable receipt/replay → authenticated owner review → action/follow-up → reproducible dossier → independent restore. The [source matrix](../docs/DIRECT_SOURCE_EVALUATION.md#forestproof-10-source-qualification-matrix--2026-12-07) and [current action sequence](NEXT_ACTIONS.md#current-priority-sequence--7-december-2026) carry the gate evidence. The public research preview is shareable; public live monitoring is not ready.
+
 ## Living Atlas product experience
 
 The current design milestone connects the public observatory to readable source coverage and the protected evidence workflow. It includes canonical tokens, a NASA-based orbital entry, dated pass exploration, map lifecycle repair, on-demand terrain and selected-case lineage. Source qualification and production owner/recovery work continue as launch requirements.
@@ -41,7 +49,7 @@ The [local historical review](../tools/owner_review/README.md) demonstrated name
 | 3 | PostGIS database and monitored area | PARTIAL | SQL target exists; API still uses SQLite. The provisional Geta envelope is not the official boundary or an operational AOI. |
 | 4 | Typed observation schema | PARTIAL | Pydantic geometry and source metadata are present; production persistence and provider contract need extension. |
 | 5 | Deterministic DEMO provider | WORKING | Synthetic fixtures are idempotent and explicitly labeled. |
-| 6 | One approved live provider | DOCUMENTED_NOT_TESTED (ALERTS) | Direct GLAD-L recency and RADD display coverage have been measured over the research rectangle. Sentinel-1 footprint metadata confirms acquisition opportunities. Native alert eligibility, usable cadence, approved operating area, source access and terms, and protected runtime storage remain before activation. [Source checks](../docs/DIRECT_SOURCE_EVALUATION.md#radd-baseline-and-radar-acquisitions--2026-11-14) |
+| 6 | One approved live provider | PARTIAL — NASA DIST-HLS qualification | NASA OPERA DIST-ALERT-HLS V1 is the first qualification candidate; its product-specific CC BY 4.0 listing and no-subscription access are documented, and CMR shows 12 recent footprint dates. Paired tiles on two dates now pass the local checker; the conservative HLS screen varies sharply between those dates. Repeat usable coverage, a deduplicated area view, measured Contabo costs, an owner-approved AOI and the live ingestion path remain. RADD and GLAD-L stay alternatives. [Qualification matrix](../docs/DIRECT_SOURCE_EVALUATION.md#forestproof-10-source-qualification-matrix--2026-12-07). |
 | 7 | Observation map and detail | WORKING (DEMO) | Map/detail UI accepts explicitly labelled DEMO records; missing source values are no longer filled from unrelated fixtures. The current display rejects live records and is not a live operational map. |
 | 8 | Case and review workflow | WORKING (DEMO) | Dashboard and queue show saved API cases; the web flow records synthetic actions and follow-ups, preserves the correct observation link, and checks that required records exist before advancing. API and browser tests passed locally. |
 | 9 | Evidence and integrity | PARTIAL | Local evidence metadata and SHA-256 checks work; production storage, malware scanning, access classes, and retention remain. |

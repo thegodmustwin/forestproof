@@ -8,7 +8,7 @@ import numpy as np
 import rasterio
 from rasterio.transform import from_bounds, from_origin
 from rasterio.warp import transform_bounds
-from inspect_dist_layers import analyze
+from inspect_dist_layers import _aerosol_level_name, analyze
 
 PREFIX = 'OPERA_L3_DIST-ALERT-HLS_T00AAA_20261103T074255Z_20261107T181429Z_L8_30_v1'
 SUFFIX = {'status': 'VEG-DIST-STATUS', 'first_date': 'VEG-DIST-DATE',
@@ -94,18 +94,31 @@ class TestLayers(unittest.TestCase):
 
     def test_matching_fmask_keeps_fill_separate_from_overlapping_quality_flags(self):
         fmask = Path(self.tmp.name) / 'HLS.L30.T00AAA.2026307T074255.v2.0.Fmask.tif'
-        qa = np.array([[0, 2, 10], [255, 4, 32], [192, 16, 128]], dtype='uint8')
+        qa = np.array([[64, 2, 10], [255, 4, 32], [192, 16, 128]], dtype='uint8')
         with rasterio.open(fmask, 'w', driver='GTiff', width=3, height=3, count=1,
                            dtype='uint8', crs='EPSG:4326', transform=from_origin(0.10, 0.13, .01, .01),
                            nodata=255) as dataset:
             dataset.write(qa, 1)
-        result = analyze({**self.paths, 'fmask': fmask}, BOX)['hls_fmask']
+        analysis = analyze({**self.paths, 'fmask': fmask}, BOX, point=(0.105, 0.125))
+        result = analysis['hls_fmask']
         self.assertEqual(result['present_count'], 8)
         self.assertEqual(result['flag_counts_nonexclusive']['cloud'], 2)
         self.assertEqual(result['flag_counts_nonexclusive']['cloud_shadow'], 1)
-        self.assertEqual(result['aerosol_level_counts'], {'0': 6, '2': 1, '3': 1})
+        self.assertEqual(result['aerosol_level_counts'], {'0': 5, '1': 1, '2': 1, '3': 1})
+        self.assertEqual(result['aerosol_level_code_meaning'], {
+            '0': 'climatology', '1': 'low', '2': 'medium', '3': 'high',
+        })
+        self.assertEqual(result['aerosol_level_counts_by_name'], {
+            'climatology': 5, 'low': 1, 'medium': 1, 'high': 1,
+        })
         self.assertEqual(result['passes_conservative_hls_screen_count'], 2)
         self.assertEqual(result['screen_pass_by_dist_mask_code'], {'1': 2})
+        self.assertEqual(analysis['private_sample_pixel']['values']['hls_fmask_code'], 64)
+        self.assertEqual(analysis['private_sample_pixel']['values']['hls_fmask_aerosol_level'], 'low')
+
+    def test_fmask_aerosol_levels_match_hls_v2_guide(self):
+        self.assertEqual([_aerosol_level_name(value) for value in (0, 64, 128, 192)],
+                         ['climatology', 'low', 'medium', 'high'])
 
     def test_rejects_fmask_from_another_acquisition(self):
         fmask = Path(self.tmp.name) / 'HLS.L30.T00AAA.2026306T074255.v2.0.Fmask.tif'

@@ -2,6 +2,8 @@
 
 **Research date:** 2026-11-12. This is a source-backed strategy brief, not evidence of an implemented live feed, legal advice, a public deployment, verified costs, or commercial demand.
 
+**Current source-order update — 2026-12-07:** the older RADD-first engineering priority recorded below has been superseded. NASA OPERA DIST-ALERT-HLS V1 is now first to qualify for one bounded pilot area; RADD and GLAD-L remain alternatives. This is a reversible research order, not activation or a cost-free operations claim. See [`DIRECT_SOURCE_EVALUATION.md`](DIRECT_SOURCE_EVALUATION.md) for current access, attribution, coverage and cost evidence.
+
 ## Decision in plain language
 
 ForestProof can own its application, monitoring workflow, database, deployment, and integration contracts while using appropriately licensed observation products. Eliminating one API dependency is different from independently producing alerts from satellites. The source, source-processing service, data host, software licence, and operating infrastructure are separate dependencies; a self-hosted analysis can still depend on a WRI-hosted S3 bucket. Use a provider-neutral contract with source-specific adapters, source/version/receipt provenance, explicit uncertainty and independent source-health states. Never silently replace unavailable LIVE records with DEMO fixtures.
@@ -30,7 +32,7 @@ Crucially, GNW already offers more than a map: [Forest Watcher](https://forestwa
 
 **Dated NASA catalog check (2026-11-12 UTC):** A public, unauthenticated [NASA CMR granule metadata query](https://cmr.earthdata.nasa.gov/search/granules.json?collection_concept_id=C2746980408-LPCLOUD&bounding_box=36.60%2C-0.49%2C36.63%2C-0.46&page_size=2&sort_key=-start_date) for the provisional research rectangle 36.60,-0.49,36.63,-0.46 returned collection C2746980408-LPCLOUD ([OPERA DIST-ALERT-HLS V1 DOI](https://doi.org/10.5067/SNWG/OPERA_L3_DIST-ALERT-HLS_V1.001)); its first footprint-intersecting granule was G4404844353-LPCLOUD, tile T36MZE, observation 2026-11-03 07:42:55 UTC, with a filename-indicated production time of 2026-11-07 18:14:29 UTC. The second returned tile T37MBV had the same observation time and filename-indicated production time of 18:16:30 UTC. This is **footprint intersection only**: it does not establish valid pixels, cloud-free coverage, forest cover, an actual disturbance or alert, an official boundary, or operational readiness. The observed single-granule elapsed time is not a guaranteed delivery latency. Only public catalog metadata was queried; no imagery, alert record or private key was downloaded or used.
 
-All are research candidates, not activated feeds; the lead RADD decision remains in force unless explicitly revised. No provider alert-record query or feed integration was performed here.
+All are research candidates, not activated feeds. The sentence above reflected the 2026-11-12 priority and was superseded on 2026-12-07; no provider alert-record query or feed integration was performed in the original research session.
 
 ### Self-hosted monitoring special terms
 

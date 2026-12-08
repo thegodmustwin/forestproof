@@ -1,5 +1,17 @@
 # FORESTPROOF Project Brain
 
+## Latest status — 8 December 2026
+
+The public research view is online and the interactive preview is protected synthetic DEMO. The owner's local review and encrypted same-laptop restore are verified, but that private ledger is separate from Contabo's shared synthetic API database and has not been transferred. The live source/area, production identity/storage, and independent recovery gates remain open; use [the dated checkpoint](execution/LAUNCH_CHECKPOINT_20261208.md) as the current handoff.
+
+## ForestProof 1.0 convergence — 7 December 2026
+
+The immediate goal is a complete, recoverable real-data workflow, not another disconnected feature: one approved area, one qualified recurring source, immutable provenance, authenticated owner review, recorded response, dated follow-up, reproducible dossier and independent restore. The public observatory, science workbench and case workflow exist at different maturity levels; recurring real observations still do not feed the operational case application.
+
+NASA OPERA DIST-ALERT-HLS V1 is first to qualify, not yet accepted or activated. RADD and GLAD-L remain alternatives. The provisional Geta rectangle is research-only. Current source, cost, freshness and coverage evidence is in `docs/DIRECT_SOURCE_EVALUATION.md`; the dated launch gates are in `execution/LAUNCH_CHECKPOINT_20261207.md` and `execution/NEXT_ACTIONS.md`. The HLS Fmask v2 aerosol decoder now correctly labels code 1 / QA value 64 as low aerosol, with regression coverage; this does not change the conservative screen or the private owner case.
+
+On 7 December, paired local checks covered T36MZE and T37MBV for 3 November and 5 December. The conservative quality screen passed 237/12,432 centres per tile on 3 November and 12,339/12,432 per tile on 5 December. Do not sum overlapping tile denominators. A private point recheck reproduced the November case sample; both December tiles retained a below-50% disturbance classification but differed on provisional versus confirmed confidence. This source-level disagreement is not ground verification. The case disposition remains unchanged pending owner review. Two acquisitions do not establish recurring useful coverage.
+
 ## Living Atlas — 19 November 2026
 
 Contabo serves the public Living Atlas homepage and dated Geta pass explorer. The protected demo uses the same design language for its command center, case desk, evidence review and saved-case lineage. Desktop/mobile public rendering and the actual saved synthetic case have been inspected. Read [the current release verification](execution/CURRENT_STATUS.md#living-atlas-release--19-november-2026) for exact source pins and map checks. That entry supersedes older deployment and rendering claims below.
@@ -51,7 +63,7 @@ The first coherent vertical slice is:
 | --- | --- | --- |
 | Application vertical slice | WORKING (local) | The API seeds deterministic observations, creates cases, preserves evidence hashes, gates workflow steps, produces dossiers, and serves the map UI; automated verification is recorded in `execution/CURRENT_STATUS.md`. |
 | DEMO mode | WORKING | Synthetic records carry explicit DEMO quality flags and are isolated from live-provider code paths. |
-| Live forest-alert provider | DOCUMENTED_NOT_TESTED | No provider is represented as operational until credentials, licence, AOI coverage, and ingestion are verified. |
+| Live forest-alert provider | QUALIFICATION IN PROGRESS; NOT ACTIVE | NASA OPERA DIST-ALERT-HLS V1 is first to qualify; repeated usable coverage, approved AOI, automated retrieval, operating cost, provenance, production identity/storage and independent recovery are still unverified. RADD and GLAD-L remain alternatives. |
 | Legal corpus | PLANNED | No court order or permit is treated as authoritative until an official source and human review are recorded. |
 | Outcome Graph | WORKING (P0) | A relational observation → case → action/follow-up graph is exposed; it does not assert environmental causality. |
 | Deployment | WORKING (PROTECTED SYNTHETIC PREVIEW ONLY) | Contabo serves pinned release `38881dc` behind HTTPS and shared tester access. Gateway and API upload denial, DEMO health/source labels and a local SQLite restore passed. The deployed browser was not visually inspected. Person-level owner identity, off-host production recovery and a live pilot remain unfinished. OVH and Railway deployment notes are historical. See execution/CURRENT_STATUS.md. |

@@ -32,7 +32,14 @@ It also counts pixels that pass a conservative research screen: no cloud,
 cloud or shadow adjacency, shadow, snow, water, or high aerosol. That screen
 does not reproduce OPERA's algorithm eligibility. With `--last-date` and
 `--mask`, the report compares HLS quality with the supplied DIST bands.
-[NASA HLS QA documentation](https://hls.gsfc.nasa.gov/data-products/#primary-data-products)
+[NASA HLS User Guide V2.0, April 2026](https://lpdaac.usgs.gov/documents/1698/HLS_User_Guide_V2.pdf), Table 9.
+
+For HLS Fmask v2.0, the two aerosol bits are decoded as `(QA >> 6) & 3`:
+code `0` means climatology, `1` low, `2` medium, and `3` high. For example,
+QA value `64` has aerosol code `1` and means **low aerosol**. The report keeps
+numeric counts for reproducibility and also includes named counts and a named
+level for the optional private sample. This corrects an earlier interpretation
+of code `1`; the conservative screen rule is unchanged.
 
 The utility reports aggregate statuses, date spans, mask codes and the number
 of pixel centres in each denominator; it does not export pixel locations.
