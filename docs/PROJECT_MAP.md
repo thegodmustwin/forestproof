@@ -2,13 +2,13 @@
 
 ## Current launch checkpoint — 7 December 2026
 
-[The current launch checkpoint](../execution/LAUNCH_CHECKPOINT_20261207.md) records the verified same-computer owner-ledger restore, the latest NASA CMR metadata-only follow-up, RADD API cost/quota limits, KFS boundary-use uncertainty and remaining live-launch gates. Use it with [current source evaluation](DIRECT_SOURCE_EVALUATION.md); it does not claim that live alert ingestion or production owner controls are implemented.
+[The current launch checkpoint](../execution/LAUNCH_CHECKPOINT_20261207.md) records the verified same-computer owner-ledger restore, private NASA raster follow-up state, current DIST-HLS and DIST-S1 catalog evidence, documented product access/reuse terms, RADD API cost/quota limits, KFS boundary-use uncertainty and remaining live-launch gates. NASA DIST-HLS is first to qualify, not an activated feed; RADD and GLAD-L remain alternatives. Use it with [current source evaluation](DIRECT_SOURCE_EVALUATION.md); it does not claim that live alert ingestion or production owner controls are implemented. The local NASA checker and its corrected Fmask v2 aerosol decoder live in `tools/nasa_dist_research/` and are research-only.
 
 ## Pilot qualification and practitioner learning — 25 November 2026
 
 [Pilot qualification](PILOT_QUALIFICATION_20261125.md) tracks the source/area, identity, storage, genuine review and independent recovery gates. [Practitioner validation](PRACTITIONER_VALIDATION_KIT.md) provides an interview and usability protocol plus a grant-evidence inventory. These are plans and evidence references, not claims of operational readiness or completed customer validation.
 
-## Discovery and comparison candidate — 25 November 2026
+## Public Discovery and comparison — deployed 25 November 2026
 
 `tools/sentinel_visibility/build_discovery_page.py`, `discovery.html` and `assets/discovery.js` construct a public search surface from the same validated projection used by the atlas. `test_discovery_publication.py` tests projected records, source gaps and freshness. `visibility.html`, `build_visibility_page.py` and `assets/visibility.js` implement a public-only historical same-window comparison; the private static report stays self-contained. Exact routes are in `visibility_service.py` and `infrastructure/deployment/sentinel-visibility/public-route.caddy`. Deployment status is recorded separately.
 
@@ -113,7 +113,7 @@ upload guard at both API and storage boundaries; it is not owner identity.
 
 ## Research update — 2026-11-12
 
-`docs/GNW_INDEPENDENCE_RESEARCH.md` compares GNW capabilities, self-hosted options, direct-source candidates, licensing and defensibility hypotheses. It does not change the lead feed or claim a live integration.
+`docs/GNW_INDEPENDENCE_RESEARCH.md` compares GNW capabilities, self-hosted options, direct-source candidates, licensing and defensibility hypotheses. The 2026-12-07 source-order decision is in `docs/PROJECT_DECISIONS.md`; no live integration is activated.
 
 
 ## Recovery candidate — 2026-11-11
@@ -210,6 +210,10 @@ The API only exposes the seeded DEMO organization. A caller-supplied organizatio
 - docs/DATA_SOURCES.md is the source activation ledger. Do not change a product to VERIFIED_ACTIVE without licensing, AOI, request, metadata, health, and verification evidence.
 - The owner supplied Global Nature Watch's general terms text on 2026-10-27; API key and attribution requirements are recorded in docs/DATA_SOURCES.md. Service cost, quota and specific attribution details remain unverified.
 - docs/LEGAL_CONTEXT_MODEL.md, docs/EVIDENCE_MODEL.md, docs/CASE_WORKFLOW.md, and docs/FOREST_OUTCOME_GRAPH.md define domain behavior.
+
+## Contabo deployment boundary — verified 2026-12-08
+
+The public `/visibility` research route was reachable over HTTPS; an unauthenticated request to the interactive app root was denied. The Contabo preview remains synthetic, with a persistent API database separate from the owner's local review ledger. The local owner-review database must not be restored over the preview database. Evidence uploads are disabled in this preview. See the [dated launch checkpoint](../execution/LAUNCH_CHECKPOINT_20261208.md) for the exact scope and remaining limitations.
 
 ## Build and verification
 

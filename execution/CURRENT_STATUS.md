@@ -1,12 +1,24 @@
 # Current Status
 
+## Latest launch checkpoint — 8 December 2026
+
+See the [8 December launch checkpoint](LAUNCH_CHECKPOINT_20261208.md). The public research visibility page is reachable; the interactive app remains a protected synthetic preview. The owner-review entry and encrypted local restore were verified, but the owner database is separate from Contabo's shared synthetic API database and has not been transferred there. No LIVE feed or public live-monitoring service is ready.
+
+## NASA Fmask correction and source qualification — 7 December 2026
+
+The local NASA DIST-HLS research checker now decodes HLS Fmask v2.0 aerosol code `1` as **low**, so Fmask value `64` is reported as low aerosol. Codes `0`, `2` and `3` are climatology, medium and high. This matches the April 2026 HLS User Guide. The conservative research screen is unchanged: it excludes the listed cloud/adjacency/shadow/snow/water flags and high aerosol. Thirteen focused checker tests pass, including regression cases for all four aerosol levels and the private sample label. Private raster values, coordinates and file hashes were not added to Git.
+
+NASA OPERA DIST-ALERT-HLS V1 is now the first *qualification* candidate, not an activated feed. Product-specific documentation lists CC BY 4.0, no subscription and a non-requester-pays public AWS resource; the source evaluation records citation and modified-Copernicus attribution. CMR lists 12 HLS footprint dates in the recent bounded window. Local checks now cover 3 November and 5 December across both T36MZE and T37MBV with matching Fmask. The conservative screen found 237/12,432 centres per tile on 3 November and 12,339/12,432 per tile on 5 December; retain the tile denominators separately because the inputs overlap. This two-date contrast is not a repeat-coverage rate or delivery guarantee. OPERA DIST-S1 has 30 catalog granules on 15 acquisition dates through 28 March 2026 and none in the recent November–December query window, so it is not a current fallback for this pilot.
+
+**The owner-only live pilot and public live-monitoring launch are still not ready.** The area is provisional; more acquisition dates, deduplicated area coverage and delivery lag, measured Contabo operating cost, ingestion/receipts, person-level authentication, isolated durable live storage and independent recovery remain open. A separate private point-level follow-up reproduced the original November sample and checked the same location in both December tiles. Those tiles disagree on source confidence; no owner disposition has been changed. The exact sample values, coordinates and fingerprints remain local. See the updated [source evaluation](../docs/DIRECT_SOURCE_EVALUATION.md) and [launch checkpoint](LAUNCH_CHECKPOINT_20261207.md).
+
 ## Owner-review restore verified — 7 December 2026
 
 The owner restored the encrypted owner-review ledger from removable storage into a new local recovery file. The tool verified the encrypted envelope, SQLite integrity, archived documents, source receipt and review linkage. A separate read-only check confirmed FP-RESEARCH-001, one saved review with follow-up, and that the original receipt bytes match the existing owner ledger. Private notes and hashes were not printed. This is a same-computer recovery test from removable media, not recovery after loss of the laptop/profile or an independent-device test. The encrypted ledger excludes the NASA source rasters and website/server deployment. A plaintext test restore remains locally for inspection and should be removed afterward; it is not in GitHub.
 
 ## Latest operating checkpoint — 7 December 2026
 
-Use the [7 December launch checkpoint](LAUNCH_CHECKPOINT_20261207.md) for the current public preview, source and area recheck, recovery state and launch gates. The public research preview is ready to share with its current limits explained; a live public forest-monitoring launch is not ready. NASA CMR now lists a 5 December acquisition pair for private follow-up, but those are footprint metadata only and do not prove valid pixels or an updated case outcome. The same-computer encrypted-ledger restore passed; production identity/storage, qualified source/area and independent disaster recovery remain open. Older sections below are dated evidence and should not be read as the newest status.
+Use the [7 December launch checkpoint](LAUNCH_CHECKPOINT_20261207.md) for the current public preview, source and area recheck, recovery state and launch gates. The public research preview is ready to share with its current limits explained; a live public forest-monitoring launch is not ready. NASA CMR lists a 5 December acquisition pair, and local bounded checks now cover both tiles on 3 November and 5 December. The observed quality-screen contrast motivates checking more dates; it does not establish a usable-coverage rate or updated owner-case outcome. The same-computer encrypted-ledger restore passed; production identity/storage, qualified source/area and independent disaster recovery remain open. Older sections below are dated evidence and should not be read as the newest status.
 
 ## Private NASA sample follow-up diagnostic — 7 December 2026
 
@@ -278,7 +290,7 @@ Public NASA metadata and a single whole-tile browse PNG were retrieved; a GLAD-L
 
 ## Independence research — 2026-11-12
 
-`docs/GNW_INDEPENDENCE_RESEARCH.md` records provider-independent architecture options, GNW self-hosting terms and competing workflow capabilities. RADD remains the lead candidate; no production source, live alert request or feed integration has been verified.
+`docs/GNW_INDEPENDENCE_RESEARCH.md` records provider-independent architecture options, GNW self-hosting terms and competing workflow capabilities. **This 2026-11-12 source order is superseded:** NASA OPERA DIST-ALERT-HLS V1 is first to qualify as of 2026-12-07; RADD and GLAD-L remain alternatives. No production source, live alert request or feed integration has been verified.
 
 
 **GNW account update (2026-11-11):** The owner supplied a screenshot of the laptop setup reporting successful creation and Windows CurrentUser DPAPI-protected storage of an API key, after successful email/password authentication and a zero-item existing-key check. The reviewed helper is designed to read back and verify its encrypted file before reporting success. A subsequent nonsecret metadata check independently confirmed that the protected file exists and the pending marker is absent; the key itself and live-record access were not independently tested. The protected file is `%LOCALAPPDATA%\ForestProof\gnw-api-key.secure.txt` on that Windows account. It is not automatically available to Codex Cloud or Contabo. Never put the key, its file, passwords or tokens in chat, Git, logs or screenshots. No alert-record query or feed activation was made. API price, quota, applicable terms, attribution, retention, source coverage and real feed access remain unverified; no paid subscription is authorized.
@@ -287,8 +299,12 @@ Public NASA metadata and a single whole-tile browse PNG were retrieved; a GLAD-L
 
 `app.demo_db_copy` uses SQLite's backup API to create a new, integrity-checked copy in a trusted private directory and refuses to overwrite existing destinations. Its CLI requires an explicit synthetic-only attestation; schema checks do not prove the data is synthetic. It is limited to synthetic demo database files: evidence objects, credentials and PostgreSQL are excluded. The source-independent tests exercise committed WAL data, a separate restore, invalid input and collision handling. This is a candidate pending its PR checks, not verification of the private rescue archive, encryption, production backups, or an actual Contabo restore. See `docs/DEMO_SQLITE_RECOVERY.md`.
 
+## Historical project setup snapshot — 10 November 2026
+
+The dated fields and table below record the state at the time. The 7 December checkpoint at the top of this file supersedes current repository visibility, source order, public preview and owner-recovery status.
+
 **Last updated:** 2026-11-10
-**Milestone:** private GitHub source and Codex Cloud development environment established; production gates remain.
+**Milestone as of 2026-11-10:** GitHub source and Codex Cloud development environment established; the owner later made the repository public (visibility confirmed 2026-12-07). Production gates remain.
 
 **Current hosting update (2026-11-10):** The owner has selected Contabo `vmi3711898` (Ubuntu 24.04.5 LTS verified by read-only SSH) for next-stage hosting. A read-only SSH test using the laptop's existing key and strict host-key checking reached `vmi3711898` on 2026-11-10. This confirms laptop connectivity, not Codex Cloud access or deployment readiness. The owner reports the private ForestProof backup is on the laptop; transfer to Contabo has not been completed or verified. `content-engine-vps` names the old OVH server, not Contabo. A read-only listener check found RDP on loopback; keep it private over the existing SSH tunnel and preserve existing services, projects and recovery access. Do not reinstall the server. Cloud tasks must not assume access to Windows files or SSH keys; arrange a separately configured secure connection if needed. Never put passwords, passphrases or private keys in chat or Git.
 
@@ -300,7 +316,7 @@ Historical OVH information in dated entries below is not evidence of a Contabo i
 
 Keep the archive and all credentials private and out of GitHub, chat, logs, and shared environments. This is recovery context, not permission to restore, deploy, or replace newer work. The GitHub `main` source and ongoing Cloud development must be preserved: if recovery is later authorized, inventory the archive safely in isolation, compare versions and configuration with current `main`, reconcile only needed data/configuration without overwriting newer code or existing services, then verify a private restore and database integrity before relying on it. Never execute archived scripts or trust old credentials by default; identify the PostgreSQL volume separately before any use. Cloud cannot assume it has the laptop archive or SSH key.
 
-## Truthful snapshot
+## Truthful snapshot — historical baseline (superseded)
 
 | Area | Status | Evidence / limitation |
 | --- | --- | --- |
