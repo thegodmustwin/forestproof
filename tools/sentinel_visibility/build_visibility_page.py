@@ -9,6 +9,7 @@ from pathlib import Path
 from string import Template
 
 from tools.sentinel_visibility.project_visibility import project
+from tools.sentinel_visibility.evidence_xray import render_evidence_xray, report_records, select_record
 from tools.sentinel_visibility.observation_selection import resolve_request
 from tools.source_status.build_source_status import day_label, read_report, time_label, write_page
 
@@ -69,7 +70,9 @@ def grid_row(tile: dict, *, acquired_on: str | None = None) -> str:
     exact_link = ""
     attributes = ""
     if acquired_on and isinstance(observation_id, str):
-        attributes = f' id="obs-{observation_id}" data-observation-id="{observation_id}"'
+        basis = escape(str(tile.get("identity_basis", "forestproof-derived-date-grid")), quote=True)
+        safe_id = escape(observation_id, quote=True)
+        attributes = f' id="obs-{safe_id}" data-observation-id="{safe_id}" data-identity-basis="{basis}"'
         href = f"/atlas/geta?observation={observation_id}&grid={tile['grid']}&date={acquired_on}#obs-{observation_id}"
         exact_link = f'<a class="observation-exact-link" href="{href}">Open this exact observation →</a>'
     vegetation_detail = f"{tile['vegetation']:,} classified as vegetation"
@@ -100,7 +103,7 @@ def scene(day: dict, *, latest: bool = False, exact_links: bool = False) -> str:
 </article>"""
 
 
-def explorer(acquisitions: list) -> str:
+def explorer(acquisitions: list, evidence_xray: str) -> str:
     latest = acquisitions[0]
     grid_buttons = "\n".join(
         f'<button class="grid-choice" type="button" data-select-grid="{tile["grid"]}" '
@@ -183,6 +186,7 @@ def explorer(acquisitions: list) -> str:
     </div>
   </div>
   </div>
+  {evidence_xray}
   <div class="continue-workflow"><div><p class="eyebrow">From a signal to a decision</p><h3>Now try the human part.</h3><p>Practise reviewing a fictional signal, choosing a response and recording what to check next. Your selected real observation is not imported into the practice case.</p></div><a class="continue-link" href="/tour">Try the case walkthrough</a></div>
   <p class="sr-only" role="status" aria-live="polite" data-selection-announcement></p>
 </section>"""
@@ -280,9 +284,27 @@ def render(snapshot: dict | None, *, now: datetime, public: bool = False,
 </details>"""
     years = sorted({day["date"].year for day in acquisitions})
     attribution = " · ".join(f"Contains modified Copernicus Sentinel data [{year}]" for year in years)
+    records = report_records(acquisitions)
+    selection, has_request, unavailable = resolve_request(snapshot, requested)
+    if has_request:
+        selected_record = None if unavailable else select_record(
+            records,
+            identifier=selection.get("observation"),
+            acquired_date=selection.get("date"),
+            grid=selection.get("grid"),
+        )
+    else:
+        selected_record = select_record(records)
+    evidence_xray = render_evidence_xray(
+        records,
+        record=selected_record,
+        checked=checked,
+        dynamic=True,
+        destination="atlas",
+    )
     return template.substitute(
         **chrome,
-        content=_request_notice(snapshot, requested) + status + (explorer(acquisitions) if public else "") + READING_GUIDE + history + method,
+        content=_request_notice(snapshot, requested) + status + (explorer(acquisitions, evidence_xray) if public else "") + READING_GUIDE + history + method,
         attribution=attribution,
     )
 

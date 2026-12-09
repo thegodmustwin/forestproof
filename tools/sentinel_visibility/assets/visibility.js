@@ -8,7 +8,7 @@
     date: pass.dataset.observationDate,
     label: pass.querySelector("time").textContent,
     tiles: Array.from(pass.querySelectorAll("[data-grid]")).map((row) => ({
-      grid: row.dataset.grid, observationId: row.dataset.observationId,
+      grid: row.dataset.grid, observationId: row.dataset.observationId, identityBasis: row.dataset.identityBasis || "forestproof-derived-date-grid",
       visible: Number(row.dataset.visible),
       sampled: Number(row.dataset.sampled), vegetation: Number(row.dataset.vegetation),
     })),
@@ -36,6 +36,61 @@
     return percent < 0.1 ? "<0.1%" : percent.toFixed(1) + "%";
   };
   const text = (selector, value) => { explorer.querySelector(selector).textContent = value; };
+  function updateEvidenceXray(pass, tile) {
+    const panel = explorer.querySelector("[data-xray-dynamic]");
+    if (!panel) return;
+    const set = (selector, value) => { const node = panel.querySelector(selector); if (node) node.textContent = value; };
+    const dateNode = panel.querySelector("[data-xray-date]");
+    if (dateNode) { dateNode.dateTime = pass.date; dateNode.textContent = pass.date; }
+    set("[data-xray-id]", tile.observationId);
+    set("[data-xray-grid]", tile.grid);
+    set("[data-xray-visible]", number.format(tile.visible));
+    set("[data-xray-sampled]", number.format(tile.sampled));
+    set("[data-xray-vegetation]", number.format(tile.vegetation));
+    set("[data-xray-unassessed]", number.format(tile.sampled - tile.visible));
+    set("[data-xray-identity]", tile.identityBasis.includes("source-date-grid-item")
+      ? "The stable key uses a validated source item plus its date and grid. It is a ForestProof continuity key, not a provider URL."
+      : "The stable key is derived from this report's date and grid; it does not identify a retained provider item.");
+    const image = Boolean(contextImages[tile.grid + ":" + pass.date]);
+    set("[data-xray-image]", image
+      ? "A matching, published Sentinel-2 image crop is available."
+      : "No published image crop matches this date and grid.");
+    const imageLink = panel.querySelector("[data-xray-image-link]");
+    if (imageLink) imageLink.hidden = !image;
+    const routeLink = panel.querySelector("[data-xray-route-link]");
+    if (routeLink) {
+      const url = new URL("/atlas/geta", location.origin);
+      url.searchParams.set("observation", tile.observationId);
+      url.searchParams.set("grid", tile.grid);
+      url.searchParams.set("date", pass.date);
+      url.hash = "obs-" + tile.observationId;
+      routeLink.href = url.pathname + url.search + url.hash;
+      routeLink.hidden = false;
+    }
+    const related = panel.querySelector("[data-xray-related]");
+    if (related) {
+      related.replaceChildren();
+      const matches = observations.filter(item => item.date !== pass.date && item.tiles.some(candidate => candidate.grid === tile.grid));
+      if (!matches.length) {
+        const item = document.createElement("li");
+        item.dataset.xrayRelatedEmpty = "";
+        item.textContent = "No other date in this grid is included in the current report.";
+        related.append(item);
+      }
+      matches.forEach(item => {
+        const relatedTile = item.tiles.find(candidate => candidate.grid === tile.grid);
+        const link = document.createElement("a"), row = document.createElement("li");
+        const url = new URL("/atlas/geta", location.origin);
+        url.searchParams.set("observation", relatedTile.observationId);
+        url.searchParams.set("grid", relatedTile.grid);
+        url.searchParams.set("date", item.date);
+        url.hash = "obs-" + relatedTile.observationId;
+        link.href = url.pathname + url.search + url.hash;
+        link.textContent = item.label + " · " + relatedTile.grid + " · exact observation";
+        row.append(link); related.append(row);
+      });
+    }
+  }
   const gridIn = (pass) => pass.tiles.find((tile) => tile.grid === selectedGrid);
   const bestPass = () => observations.reduce((best, pass) => {
     const candidate = gridIn(pass), previous = gridIn(best);
@@ -167,6 +222,7 @@
     const date = explorer.querySelector("[data-selected-date]");
     date.dateTime = pass.date;
     date.textContent = pass.label;
+    updateEvidenceXray(pass, tile);
     explorer.querySelector("[data-coverage-fill]").style.width = percent.toFixed(6) + "%";
     explorer.querySelector("[data-coverage-arc]").setAttribute("stroke-dasharray", percent.toFixed(6) + " " + (100 - percent).toFixed(6));
     text("[data-coverage-title]", pass.label + ", " + selectedGrid + ": " + share + " visible; " + number.format(tile.sampled - tile.visible) + " of " + number.format(tile.sampled) + " centres unassessed.");

@@ -39,9 +39,10 @@ try{
     assert.equal(await page.locator('.atlas-mobile-sheet').getAttribute('open'),null,'Mobile evidence sheet should start closed');
     await page.locator('.atlas-mobile-sheet > summary').click();
    }
-   const xray=page.locator('.atlas-xray');await xray.locator('summary').click();
-   assert.equal(await xray.locator('[data-atlas-observation-id]').innerText(),'fp-s2-scl-geta-20261108-t36mze');
-   assert.match(await xray.locator('[data-atlas-source-unavailable]').innerText(),/rights review/);
+   const xray=page.locator('.evidence-xray').first();await xray.locator('summary').click();
+   assert.equal(await xray.locator('[data-xray-id]').innerText(),'fp-s2-scl-geta-20261108-t36mze');
+   assert.equal(await xray.locator('[data-xray-visible]').innerText(),'6,424');
+   assert.match(await xray.innerText(),/aggregate report has no provider-native record link/);
    if(width<600)await page.locator('.atlas-mobile-sheet > summary').click();
    await page.locator('[data-atlas-time-choice][data-time-date="2026-11-13"]').click();
    assert.equal((await page.locator('[data-atlas-visible]').textContent()).trim(),'3');
@@ -49,9 +50,24 @@ try{
    assert.equal(await page.locator('[data-atlas-time-choice][data-time-date="2026-11-13"]').getAttribute('aria-current'),'date');
    assert.match(await page.locator('[data-atlas-time-live]').innerText(),/13 Nov 2026.*T36MZE.*<0\.1%/);
    assert.equal(new URL(page.url()).searchParams.get('observation'),'fp-s2-scl-geta-20261113-t36mze');
+   if(width<600)await page.locator('.atlas-mobile-sheet > summary').click();
+   assert.equal(await xray.locator('[data-xray-id]').innerText(),'fp-s2-scl-geta-20261113-t36mze','Evidence X-Ray must follow the selected observation');
+   assert.equal(await xray.locator('[data-xray-unassessed]').innerText(),'27,719');
+   await xray.locator('[data-xray-route-link]').click();await page.waitForURL('**/visibility?*');
+   assert.equal(new URL(page.url()).searchParams.get('observation'),'fp-s2-scl-geta-20261113-t36mze','Atlas-to-lab handoff must preserve the exact observation');
+   assert.equal(new URL(page.url()).searchParams.get('date'),'2026-11-13');
+   assert.equal(new URL(page.url()).searchParams.get('grid'),'T36MZE');
+   const handoffLabXray=page.locator('[data-visibility-explorer] .evidence-xray');
+   assert.equal(await handoffLabXray.locator('[data-xray-id]').innerText(),'fp-s2-scl-geta-20261113-t36mze');
+   assert.match(await handoffLabXray.locator('[data-xray-route-link]').getAttribute('href'),/observation=fp-s2-scl-geta-20261113-t36mze/);
+   await page.locator('[data-return-atlas]').click();await page.waitForURL('**/atlas/geta?*');await ready(page);
+   assert.equal(new URL(page.url()).searchParams.get('observation'),'fp-s2-scl-geta-20261113-t36mze','Lab-to-Atlas handoff must preserve the exact observation');
+   assert.equal((await page.locator('[data-atlas-visible]').textContent()).trim(),'3');
+   if(width<600)await page.locator('.atlas-mobile-sheet > summary').click();
    if(width<600)assert.equal(await page.locator('.atlas-time-hint').isVisible(),true,'Mobile timeline must explain horizontal browsing');
    await page.locator('[data-atlas-time-choice][data-time-date="2026-11-08"]').focus();await page.keyboard.press('Enter');
    assert.equal((await page.locator('[data-atlas-visible]').textContent()).trim(),'6,424','Keyboard selection must update the evidence panel');
+   assert.equal(await xray.locator('[data-xray-id]').innerText(),'fp-s2-scl-geta-20261108-t36mze','Keyboard selection must update the shared evidence identity');
    assert.match(page.url(),/date=2026-11-08/,'The chosen date should remain shareable in the URL');
    if(width<600){
     assert.equal(await page.locator('.atlas-mobile-sheet').getAttribute('open'),null,'Mobile evidence sheet should return to its collapsed state');
@@ -72,6 +88,9 @@ try{
    if(width<600)await page.locator('.atlas-mobile-sheet > summary').click();
    await page.locator('[data-atlas-laboratory]').first().click();await page.waitForURL('**/visibility?*');
    await page.waitForLoadState('networkidle');assert.equal(await page.locator('[data-visible-count]').innerText(),'3');await fit(page);
+   const labXray=page.locator('[data-visibility-explorer] .evidence-xray');await labXray.locator('summary').click();
+   assert.equal(await labXray.locator('[data-xray-id]').innerText(),'fp-s2-scl-geta-20261113-t37mbv','Atlas and laboratory must share one selected observation identity');
+   assert.equal(await labXray.locator('[data-xray-visible]').innerText(),'3');
    assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);
    console.log(JSON.stringify({name,landingBytes:transfer,atlasBytes:atlasTransfer,geography:'ready',terrain:'toggled',selection:'passed'}));
   }catch(error){await page.screenshot({path:path.join(output,name+'-failure.png'),fullPage:true}).catch(()=>{});console.error(await page.locator('[data-map-message]').textContent().catch(()=>''));throw error;}finally{await context.close();}
@@ -141,6 +160,11 @@ try{
  await dp.locator('#query').fill('13 November 2026');await dp.reload({waitUntil:'networkidle'});
  assert.equal(await dp.locator('#query').inputValue(),'13 November 2026');
  assert.match(await dp.locator('[data-kind="observation"][data-grid="T36MZE"][data-date="2026-11-13"] h3 a').getAttribute('href'),/grid=T36MZE&date=2026-11-13/);
+ const result=dp.locator('[data-kind="observation"][data-grid="T36MZE"][data-date="2026-11-13"] .evidence-xray');
+ await result.locator('summary').click();
+ assert.equal(await result.locator('[data-xray-id]').innerText(),'fp-s2-scl-geta-20261113-t36mze','Discovery must expose the exact result identity');
+ assert.equal(await result.locator('[data-xray-unassessed]').innerText(),'27,719');
+   assert.match(await result.locator('[data-xray-route-link]').getAttribute('href'),/observation=fp-s2-scl-geta-20261113-t36mze&grid=T36MZE&date=2026-11-13/,'Discovery must preserve an exact route into the Atlas');
  await fit(dp);await dp.screenshot({path:path.join(output,'mobile-discovery.png'),fullPage:true});await discovery.close();
  const comparison=await browser.newContext({viewport:{width:390,height:844}}),cp=await comparison.newPage();
  await cp.goto(base+'/visibility',{waitUntil:'networkidle'});await cp.locator('#compare-observations').scrollIntoViewIfNeeded();

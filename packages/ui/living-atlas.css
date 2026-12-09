@@ -35,3 +35,22 @@
     transition-duration: .01ms !important;
   }
 }
+
+/* Shared source/quality inspector used by Atlas, Discovery and the observation lab. */
+.evidence-xray{margin-top:1rem;border-block-start:1px solid #365c46;padding-top:.75rem;color:#e2ecdf}
+.evidence-xray>summary{display:flex;align-items:center;min-height:2.75rem;cursor:pointer;color:#8ce4bd;font-size:.82rem}
+.evidence-xray>summary:hover{color:#c0f2d9}
+.evidence-xray-intro,.evidence-xray-limit,.evidence-xray-retention{margin:.55rem 0;color:#b3c6b7;font-size:.76rem;line-height:1.55}
+.evidence-xray dl{margin:.5rem 0}
+.evidence-xray dl>div{padding:.55rem 0;border-bottom:1px solid #294b3b}
+.evidence-xray dt{color:#9fbcaa;font-size:.7rem}
+.evidence-xray dd{margin:.15rem 0 0;color:#e2ecdf;font-size:.77rem;overflow-wrap:anywhere}
+.evidence-xray code{font:500 .72rem var(--atlas-mono,monospace);color:#65d5e5;overflow-wrap:anywhere}
+.evidence-xray ul{margin:.3rem 0 0;padding-left:1rem}
+.evidence-xray li{margin:.25rem 0;color:#b3c6b7}
+.evidence-xray a{color:#8ce4bd}
+.evidence-xray a:focus-visible{outline:3px solid #65d5e5;outline-offset:3px}
+.evidence-xray-route{display:inline-flex;align-items:center;min-height:2.75rem;margin:.2rem 0 .7rem;font-size:.78rem;font-weight:550}
+.evidence-xray .evidence-xray-method{display:inline-flex;align-items:center;min-height:2.75rem;font-size:.78rem}
+.evidence-xray-limit strong{color:#e8c77e;font-weight:550}
+@media(max-width:760px){.evidence-xray dd{font-size:.8rem}.evidence-xray-intro,.evidence-xray-limit,.evidence-xray-retention{font-size:.79rem}}

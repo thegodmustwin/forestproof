@@ -9,12 +9,66 @@
     date: pass.dataset.observationDate,
     label: pass.querySelector("time")?.textContent || pass.dataset.observationDate,
     tiles: Array.from(pass.querySelectorAll("[data-grid]")).map(row => ({
-      grid: row.dataset.grid, observationId: row.dataset.observationId, sourceRecordId: row.dataset.sourceRecordId || null, sourceCatalogUrl: row.dataset.sourceCatalogUrl || null, visible: Number(row.dataset.visible), sampled: Number(row.dataset.sampled), vegetation: Number(row.dataset.vegetation),
+      grid: row.dataset.grid, observationId: row.dataset.observationId, identityBasis: row.dataset.identityBasis || "forestproof-derived-date-grid", visible: Number(row.dataset.visible), sampled: Number(row.dataset.sampled), vegetation: Number(row.dataset.vegetation),
     })),
   }));
   const valid = observations.length && observations.every(pass => /^\d{4}-\d{2}-\d{2}$/.test(pass.date) && pass.tiles.length && pass.tiles.every(tile =>
     /^T\d{2}[A-Z]{3}$/.test(tile.grid) && Number.isInteger(tile.visible) && Number.isInteger(tile.sampled) && Number.isInteger(tile.vegetation) && tile.sampled > 0 && tile.visible >= 0 && tile.visible <= tile.sampled && tile.vegetation >= 0 && tile.vegetation <= tile.visible));
   const text = (selector, value) => { const node = document.querySelector(selector); if (node) node.textContent = value; };
+  function updateEvidenceXray(pass, tile) {
+    const panel = document.querySelector("[data-xray-dynamic]");
+    if (!panel) return;
+    const set = (selector, value) => { const node = panel.querySelector(selector); if (node) node.textContent = value; };
+    const dateNode = panel.querySelector("[data-xray-date]");
+    if (dateNode) { dateNode.dateTime = pass.date; dateNode.textContent = pass.date; }
+    set("[data-xray-id]", tile.observationId);
+    set("[data-xray-grid]", tile.grid);
+    set("[data-xray-visible]", count.format(tile.visible));
+    set("[data-xray-sampled]", count.format(tile.sampled));
+    set("[data-xray-vegetation]", count.format(tile.vegetation));
+    set("[data-xray-unassessed]", count.format(tile.sampled - tile.visible));
+    set("[data-xray-identity]", tile.identityBasis.includes("source-date-grid-item")
+      ? "The stable key uses a validated source item plus its date and grid. It is a ForestProof continuity key, not a provider URL."
+      : "The stable key is derived from this report's date and grid; it does not identify a retained provider item.");
+    const image = Boolean(images[tile.grid + ":" + pass.date]);
+    set("[data-xray-image]", image
+      ? "A matching, published Sentinel-2 image crop is available."
+      : "No published image crop matches this date and grid.");
+    const imageLink = panel.querySelector("[data-xray-image-link]");
+    if (imageLink) imageLink.hidden = !image;
+    const routeLink = panel.querySelector("[data-xray-route-link]");
+    if (routeLink) {
+      const url = new URL("/visibility", location.origin);
+      url.searchParams.set("observation", tile.observationId);
+      url.searchParams.set("grid", tile.grid);
+      url.searchParams.set("date", pass.date);
+      routeLink.href = url.pathname + url.search;
+      routeLink.hidden = false;
+    }
+    const related = panel.querySelector("[data-xray-related]");
+    if (related) {
+      related.replaceChildren();
+      const matches = observations.filter(item => item.date !== pass.date && item.tiles.some(candidate => candidate.grid === tile.grid));
+      if (!matches.length) {
+        const item = document.createElement("li");
+        item.dataset.xrayRelatedEmpty = "";
+        item.textContent = "No other date in this grid is included in the current report.";
+        related.append(item);
+      }
+      matches.forEach(item => {
+        const relatedTile = item.tiles.find(candidate => candidate.grid === tile.grid);
+        const link = document.createElement("a"), row = document.createElement("li");
+        const url = new URL("/atlas/geta", location.origin);
+        url.searchParams.set("observation", relatedTile.observationId);
+        url.searchParams.set("grid", relatedTile.grid);
+        url.searchParams.set("date", item.date);
+        url.hash = "obs-" + relatedTile.observationId;
+        link.href = url.pathname + url.search + url.hash;
+        link.textContent = item.label + " · " + relatedTile.grid + " · exact observation";
+        row.append(link); related.append(row);
+      });
+    }
+  }
   const message = value => text("[data-map-message]", value);
   const count = new Intl.NumberFormat("en-KE");
   let map = null, geo = null, mapReady = false, imageVisible = true, terrainActive = false, terrainQualified = false;
@@ -101,14 +155,7 @@
     text("[data-atlas-time-live]","Selected "+pass.label+" · "+grid+" · "+value+" of "+count.format(tile.sampled)+" sampled centres had a usable surface view.");
     text("[data-atlas-share]",value);text("[data-sheet-share]",pass.label+" · "+value);text("[data-atlas-visible]",count.format(tile.visible));text("[data-atlas-unassessed]",count.format(tile.sampled-tile.visible));text("[data-atlas-vegetation]",count.format(tile.vegetation));
     text("[data-atlas-denominator]",count.format(tile.visible)+" of "+count.format(tile.sampled)+" sampled centres · "+grid);
-    text("[data-atlas-observation-id]",tile.observationId);
-    text("[data-atlas-evidence-date]",date);
-    text("[data-atlas-evidence-grid]",grid);
-    text("[data-atlas-evidence-sample]",count.format(tile.sampled)+" sampled centres");
-    text("[data-atlas-evidence-unassessed]",count.format(tile.sampled-tile.visible));
-    const sourceLink=document.querySelector("[data-atlas-source-link]"),sourceUnavailable=document.querySelector("[data-atlas-source-unavailable]");
-    if(sourceLink&&tile.sourceRecordId&&tile.sourceCatalogUrl){sourceLink.href=tile.sourceCatalogUrl;sourceLink.textContent=tile.sourceRecordId;sourceLink.hidden=false;if(sourceUnavailable)sourceUnavailable.hidden=true;}
-    else{if(sourceLink)sourceLink.hidden=true;if(sourceUnavailable)sourceUnavailable.hidden=false;}
+    updateEvidenceXray(pass,tile);
     document.querySelector("[data-atlas-ring]").style.setProperty("--atlas-share",tile.visible/tile.sampled*100+"%");
     text("[data-atlas-meaning-title]",tile.visible===0?"The sampled ground remained unassessed.":tile.visible/tile.sampled<.01?"Almost no usable view.":"A partial view of the landscape.");
     text("[data-atlas-meaning]",tile.visible===0?"This pass did not classify usable surface in the sample. Ground conditions remain unknown.":count.format(tile.sampled-tile.visible)+" centres remained unassessed. Usable coverage alone does not establish forest loss.");

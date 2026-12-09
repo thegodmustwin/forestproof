@@ -5,6 +5,7 @@ from pathlib import Path
 from string import Template
 
 from tools.sentinel_visibility.build_visibility_page import CHECK_MAX_AGE, percent_label, scene
+from tools.sentinel_visibility.evidence_xray import render_evidence_xray, report_records, select_record
 from tools.sentinel_visibility.observation_selection import resolve_request
 from tools.source_status.build_source_status import day_label, time_label
 
@@ -88,6 +89,28 @@ def _request_unavailable(snapshot, requested):
 <a href="/discovery">Search the observations currently published →</a></section>'''
 
 
+def _evidence_xray(snapshot, requested):
+    acquisitions = snapshot["acquisitions"] if snapshot else []
+    records = report_records(acquisitions)
+    selection, has_request, unavailable = resolve_request(snapshot, requested)
+    if has_request:
+        record = None if unavailable else select_record(
+            records,
+            identifier=selection.get("observation"),
+            acquired_date=selection.get("date"),
+            grid=selection.get("grid"),
+        )
+    else:
+        record = select_record(records)
+    return render_evidence_xray(
+        records,
+        record=record,
+        checked=snapshot.get("checked") if snapshot else None,
+        dynamic=True,
+        destination="laboratory",
+    )
+
+
 def render_atlas(snapshot, *, now, failed_at=None, requested=None):
     if snapshot is None:
         status = '<p class="status overdue"><strong>Observation report unavailable.</strong> Geography remains contextual; open the report to check its status.</p>'
@@ -111,5 +134,6 @@ def render_atlas(snapshot, *, now, failed_at=None, requested=None):
         observation_archive=archive,
         observation_timeline=time_rail(snapshot),
         observation_request_status=_request_unavailable(snapshot, requested),
+        evidence_xray=_evidence_xray(snapshot, requested),
         status=status,
     )

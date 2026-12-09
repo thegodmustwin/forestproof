@@ -81,6 +81,26 @@ class TestPublication(TestCase):
         public_page = render(snapshot, now=CHECK, public=True)
         self.assertIn('src="/assets/visibility.js"', public_page)
         self.assertIn("data-visibility-explorer", public_page)
+        self.assertIn('class="evidence-xray" data-evidence-xray data-xray-dynamic', public_page)
+        self.assertIn('data-xray-id>fp-s2-scl-geta-20261108-t36mze</code>', public_page)
+        self.assertIn('data-xray-visible>6,424</span>', public_page)
+        self.assertIn('data-xray-unassessed>21,298</span>', public_page)
+        self.assertIn('data-xray-destination="atlas"', public_page)
+        self.assertIn('href="/atlas/geta?observation=fp-s2-scl-geta-20261108-t36mze&amp;grid=T36MZE&amp;date=2026-11-08#obs-fp-s2-scl-geta-20261108-t36mze"', public_page)
+        self.assertNotIn("private-source-tag", public_page)
+
+    def test_evidence_xray_follows_an_exact_requested_observation(self):
+        snapshot = project(report(), now=CHECK)
+        page = render(snapshot, now=CHECK, public=True, requested={
+            "observation": ["fp-s2-scl-geta-20261110-t37mbv"],
+            "date": ["2026-11-10"],
+            "grid": ["T37MBV"],
+        })
+        self.assertIn('data-xray-id>fp-s2-scl-geta-20261110-t37mbv</code>', page)
+        self.assertIn('data-xray-date datetime="2026-11-10">2026-11-10</time>', page)
+        self.assertIn('data-xray-grid>T37MBV</span>', page)
+        self.assertIn('data-xray-visible>12</span>', page)
+        self.assertIn('href="/atlas/geta?observation=fp-s2-scl-geta-20261110-t37mbv&amp;grid=T37MBV&amp;date=2026-11-10#obs-fp-s2-scl-geta-20261110-t37mbv"', page)
 
     def test_overdue_report_keeps_same_scene_and_check_dates(self):
         snapshot = project(report(), now=CHECK)
