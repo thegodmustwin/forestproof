@@ -1,5 +1,9 @@
 # ForestProof — repository and system map
 
+## Atlas time rail candidate — 9 December 2026
+
+The `codex/forestproof-explore` candidate adds a date-by-date rail to `/atlas/geta`, built only from the same validated public observation projection as the existing archive. Each stop reports the selected grid's usable-surface share and exact sampled-centre count; selecting a date updates the map, evidence panel and shareable URL. Plain HTML links still land on that dated archive entry without JavaScript. The accompanying note explains that gaps are gaps in this published sample, not proof of continuous satellite activity or forest change. This is a review candidate, not yet merged or deployed; it does not add a live alert source or change launch readiness.
+
 ## Current launch checkpoint — 7 December 2026
 
 [The current launch checkpoint](../execution/LAUNCH_CHECKPOINT_20261207.md) records the verified same-computer owner-ledger restore, the latest NASA CMR metadata-only follow-up, RADD API cost/quota limits, KFS boundary-use uncertainty and remaining live-launch gates. Use it with [current source evaluation](DIRECT_SOURCE_EVALUATION.md); it does not claim that live alert ingestion or production owner controls are implemented.

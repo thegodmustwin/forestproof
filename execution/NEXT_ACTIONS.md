@@ -1,5 +1,11 @@
 # Next Actions
 
+## Current product and launch checkpoint — 9 December 2026
+
+The review candidate `codex/forestproof-explore` adds an interactive, source-derived timeline to the public Atlas. Review/merge and any deployment are separate steps; the running Contabo site is unchanged. Use the candidate to help first-time visitors connect a place, a dated pass and its measured coverage. It does not activate forest-loss alerts.
+
+The real-data launch remains governed by the [7 December launch checkpoint](LAUNCH_CHECKPOINT_20261207.md). The outstanding operational work is still to qualify one source against an explicitly described area (native eligibility, repeated useful observations, exact costs/quota, attribution and reuse), establish production owner identity and isolated live storage, replay one approved genuine record through human review and follow-up, and prove independently controlled recovery of its dossier and permitted receipt. A source key, source footprints, synthetic test records and a public visibility report do not satisfy those gates. Confirm recovery credentials from a separate device without sharing them in chat. No new feed, paid service or deployment was activated for this Atlas iteration.
+
 ## Current priority sequence — 7 December 2026
 
 The [launch checkpoint](LAUNCH_CHECKPOINT_20261207.md) is the current factual handoff. The public preview is available, but the real-data launch gates remain open. Move through these gates in order:

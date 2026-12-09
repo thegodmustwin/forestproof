@@ -75,11 +75,11 @@ def grid_row(tile: dict) -> str:
 
 def scene(day: dict, *, latest: bool = False) -> str:
     date = day["date"]
-    pass_time = f'<time datetime="{date.isoformat()}">{day_label(date)}</time>'
+    pass_time = day_label(date)
     caption = '<p class="eyebrow">Latest pass in this report</p>' if latest else ""
     rows = "\n".join(grid_row(tile) for tile in day["tiles"])
     return f"""
-<article class="pass{' latest' if latest else ''}" data-observation-date="{date.isoformat()}">
+<article class="pass{' latest' if latest else ''}" id="pass-{date.isoformat()}" data-observation-date="{date.isoformat()}">
   <header>{caption}<h2>{pass_time}</h2></header>
   <ul class="grids" aria-label="Visibility by tile">{rows}</ul>
 </article>"""

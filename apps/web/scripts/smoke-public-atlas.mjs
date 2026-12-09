@@ -32,6 +32,18 @@ try{
    await ready(page);await fit(page);
    assert.equal((await page.locator('[data-atlas-visible]').textContent()).trim(),'6,424');
    assert.equal((await page.locator('[data-atlas-vegetation]').textContent()).trim(),'6,346');
+   assert.equal(await page.locator('[data-atlas-time-choice]').count(),3,'Timeline must show only the three dated report passes');
+   assert.equal(await page.locator('[data-atlas-time-choice][data-time-date="2026-11-08"]').getAttribute('aria-current'),'date');
+   assert.match(await page.locator('[data-atlas-time-live]').innerText(),/8 Nov 2026.*T36MZE.*23\.2%/);
+   await page.locator('[data-atlas-time-choice][data-time-date="2026-11-13"]').click();
+   assert.equal((await page.locator('[data-atlas-visible]').textContent()).trim(),'3');
+   assert.equal(await page.locator('[data-atlas-date]').inputValue(),'2026-11-13');
+   assert.equal(await page.locator('[data-atlas-time-choice][data-time-date="2026-11-13"]').getAttribute('aria-current'),'date');
+   assert.match(await page.locator('[data-atlas-time-live]').innerText(),/13 Nov 2026.*T36MZE.*<0\.1%/);
+   if(width<600)assert.equal(await page.locator('.atlas-time-hint').isVisible(),true,'Mobile timeline must explain horizontal browsing');
+   await page.locator('[data-atlas-time-choice][data-time-date="2026-11-08"]').focus();await page.keyboard.press('Enter');
+   assert.equal((await page.locator('[data-atlas-visible]').textContent()).trim(),'6,424','Keyboard selection must update the evidence panel');
+   assert.match(page.url(),/date=2026-11-08/,'The chosen date should remain shareable in the URL');
    if(width<600){
     assert.equal(await page.locator('.atlas-mobile-sheet').getAttribute('open'),null,'Mobile evidence sheet should start closed');
     assert.equal(await page.locator('[data-atlas-date-compact]').isVisible(),true,'Compact date must remain visible');
@@ -57,7 +69,10 @@ try{
  }
  const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}}),np=await nojs.newPage();
  await np.goto(base+'/welcome');assert.equal(await np.locator('a[href="/atlas/geta"]').count()>0,true);
- await np.goto(base+'/atlas/geta');assert.equal(await np.locator('[data-atlas-archive]').getAttribute('open'),'');await fit(np);await nojs.close();
+ await np.goto(base+'/atlas/geta');assert.equal(await np.locator('[data-atlas-archive]').getAttribute('open'),'');
+ await np.locator('[data-atlas-time-choice][data-time-date="2026-11-10"]').click();
+ assert.match(np.url(),/date=2026-11-10#pass-2026-11-10/,'No-script timeline link should land on the exact archived observation');
+ assert.equal(await np.locator('#pass-2026-11-10').isVisible(),true);await fit(np);await nojs.close();
  const blocked=await browser.newContext({viewport:{width:390,height:844}}),bp=await blocked.newPage();
  await bp.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return type.includes('webgl')?null:original.call(this,type,...args)};});
  await bp.goto(base+'/atlas/geta',{waitUntil:'networkidle'});await bp.waitForFunction(()=>document.querySelector('[data-map-message]').textContent.includes('unavailable'));

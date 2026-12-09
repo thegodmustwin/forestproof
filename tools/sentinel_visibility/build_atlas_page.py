@@ -1,13 +1,64 @@
 """Render the public geographic atlas from the same reviewed visibility projection."""
 
+from html import escape
 from pathlib import Path
 from string import Template
 
-from tools.sentinel_visibility.build_visibility_page import CHECK_MAX_AGE, scene
-from tools.source_status.build_source_status import time_label
+from tools.sentinel_visibility.build_visibility_page import CHECK_MAX_AGE, percent_label, scene
+from tools.source_status.build_source_status import day_label, time_label
 
 
 TEMPLATE = Path(__file__).with_name("atlas.html")
+
+
+def time_rail(snapshot):
+    """Render a progressive, dated index from the same public projection as the atlas."""
+    if snapshot is None or not snapshot.get("acquisitions"):
+        return '''<section class="atlas-time" id="atlas-time" aria-labelledby="atlas-time-title">
+<p class="atlas-eyebrow">A place, across time</p><h2 id="atlas-time-title">Follow the observations</h2>
+<p class="atlas-time-unavailable">No verified dated observations are available in this report yet. <a href="/visibility">Check report status</a>.</p>
+</section>'''
+
+    acquisitions = snapshot["acquisitions"]
+    grid = acquisitions[0]["tiles"][0]["grid"]
+    stops = []
+    for day in sorted(acquisitions, key=lambda item: item["date"]):
+        tile = next((item for item in day["tiles"] if item["grid"] == grid), None)
+        if tile is None:
+            continue
+        date = day["date"].isoformat()
+        label = day["date"].strftime("%d %b %Y")
+        visible, sampled = tile["visible"], tile["sampled"]
+        percent = 100 * visible / sampled
+        displayed_percent = percent_label(visible, sampled)
+        spoken_percent = "less than 0.1%" if visible and percent < 0.1 else f"{percent:.1f}%"
+        aria_label = escape(
+            f"Select {label}: {spoken_percent} of sampled centres had a usable surface view "
+            f"in {grid}, {visible:,} of {sampled:,} centres.",
+            quote=True,
+        )
+        href = escape(
+            f"/atlas/geta?grid={grid}&date={date}#pass-{date}",
+            quote=True,
+        )
+        stops.append(f'''<li><a class="atlas-time-stop" href="{href}" data-atlas-time-choice
+ data-time-date="{date}" data-time-grid="{escape(grid, quote=True)}"
+ data-time-visible="{visible}" data-time-sampled="{sampled}" aria-label="{aria_label}">
+ <span class="atlas-time-top"><time class="atlas-time-date" datetime="{date}">{escape(label)}</time>
+ <strong class="atlas-time-share" data-atlas-time-share>{displayed_percent} visible</strong></span>
+ <span class="atlas-time-track" aria-hidden="true"><span data-atlas-time-fill style="width:{percent:.4f}%"></span></span>
+ <span class="atlas-time-detail" data-atlas-time-detail>{visible:,} of {sampled:,} sampled centres · {escape(grid)}</span>
+</a></li>''')
+
+    return f'''<section class="atlas-time" id="atlas-time" aria-labelledby="atlas-time-title">
+<div class="atlas-time-heading"><div><p class="atlas-eyebrow">A place, across time</p>
+<h2 id="atlas-time-title">Follow the observations</h2></div>
+<p>Each stop is a dated satellite pass in this report. Choose one to update the map and evidence panel.</p></div>
+<p class="atlas-time-live" data-atlas-time-live role="status" aria-live="polite">{len(stops)} dated passes in this report. The selected grid is {escape(grid)}.</p>
+<ol class="atlas-time-list" aria-label="Dated satellite passes">{''.join(stops)}</ol>
+<p class="atlas-time-hint">Swipe sideways to browse all of the recorded dates.</p>
+<p class="atlas-time-note"><strong>Read the gaps carefully.</strong> A gap between these stops is a gap in this published sample. It does not show what happened between observations. Usable surface coverage is not a forest-change alert.</p>
+</section>'''
 
 
 def render_atlas(snapshot, *, now, failed_at=None):
@@ -28,5 +79,6 @@ def render_atlas(snapshot, *, now, failed_at=None):
         atlas_styles='<link rel="stylesheet" href="/assets/atlas.css"><link rel="stylesheet" href="/assets/maplibre-gl.css">',
         atlas_script='<script type="module" src="/assets/atlas.js"></script>',
         observation_archive=archive,
+        observation_timeline=time_rail(snapshot),
         status=status,
     )

@@ -4,6 +4,8 @@
 
 The current design milestone connects the public observatory to readable source coverage and the protected evidence workflow. It includes canonical tokens, a NASA-based orbital entry, dated pass exploration, map lifecycle repair, on-demand terrain and selected-case lineage. Source qualification and production owner/recovery work continue as launch requirements.
 
+The 9 December Atlas time-rail candidate makes the observation dates and per-grid sampled visibility easier to browse from the map. It remains on a review branch until accepted and separately deployed. It is an Explore usability improvement, not a live-data or launch-readiness gate.
+
 ## Public understanding milestone
 
 Publish one coherent main-branch entry containing the deployed homepage, Geta report, plain-language product tour and regional research. Verify anonymous repository and raw-file reads independently of ordinary browser access to Contabo.

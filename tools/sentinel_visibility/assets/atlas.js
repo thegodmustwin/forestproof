@@ -22,6 +22,7 @@
   let grid = valid ? observations[0].tiles[0].grid : "T36MZE", date = valid ? observations[0].date : null;
   const dateInput = document.querySelector("[data-atlas-date]");
   const compactDate = document.querySelector("[data-atlas-date-compact]");
+  const timeLinks = Array.from(document.querySelectorAll("[data-atlas-time-choice]"));
   const terrainButton = document.querySelector("[data-map-terrain]");
   const imageButton = document.querySelector("[data-map-image]");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -48,8 +49,23 @@
     const {pass,tile}=selected();if (!pass || !tile) return;
     dateInput.value=date;
     compactDate.value=date;
-    document.querySelectorAll("[data-atlas-grid-choice]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.atlasGridChoice===grid)));
     const value=share(tile);
+    document.querySelectorAll("[data-atlas-grid-choice]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.atlasGridChoice===grid)));
+    timeLinks.forEach(link=>{
+      const timePass=observations.find(item=>item.date===link.dataset.timeDate),timeTile=timePass?.tiles.find(item=>item.grid===grid);
+      if(!timePass||!timeTile){link.removeAttribute("aria-current");link.setAttribute("aria-disabled","true");return;}
+      link.removeAttribute("aria-disabled");
+      link.toggleAttribute("aria-current",timePass.date===date);
+      if(timePass.date===date)link.setAttribute("aria-current","date");
+      const pct=timeTile.visible/timeTile.sampled*100,valueLabel=share(timeTile);
+      const shareNode=link.querySelector("[data-atlas-time-share]"),detailNode=link.querySelector("[data-atlas-time-detail]"),fill=link.querySelector("[data-atlas-time-fill]");
+      if(shareNode)shareNode.textContent=valueLabel+" visible";
+      if(detailNode)detailNode.textContent=count.format(timeTile.visible)+" of "+count.format(timeTile.sampled)+" sampled centres · "+grid;
+      if(fill)fill.style.width=pct+"%";
+      link.setAttribute("aria-label","Select "+timePass.label+": "+valueLabel+" of sampled centres had a usable surface view in "+grid+", "+count.format(timeTile.visible)+" of "+count.format(timeTile.sampled)+" centres.");
+      link.href="/atlas/geta?grid="+encodeURIComponent(grid)+"&date="+encodeURIComponent(timePass.date);
+    });
+    text("[data-atlas-time-live]","Selected "+pass.label+" · "+grid+" · "+value+" of "+count.format(tile.sampled)+" sampled centres had a usable surface view.");
     text("[data-atlas-share]",value);text("[data-sheet-share]",pass.label+" · "+value);text("[data-atlas-visible]",count.format(tile.visible));text("[data-atlas-unassessed]",count.format(tile.sampled-tile.visible));text("[data-atlas-vegetation]",count.format(tile.vegetation));
     text("[data-atlas-denominator]",count.format(tile.visible)+" of "+count.format(tile.sampled)+" sampled centres · "+grid);
     document.querySelector("[data-atlas-ring]").style.setProperty("--atlas-share",tile.visible/tile.sampled*100+"%");
@@ -72,6 +88,12 @@
     compactDate.disabled=false;
     dateInput.addEventListener("change",()=>{date=dateInput.value;update(true);});
     compactDate.addEventListener("change",()=>{date=compactDate.value;update(true);});
+    timeLinks.forEach(link=>link.addEventListener("click",event=>{
+      if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      const next=observations.find(item=>item.date===link.dataset.timeDate);
+      if(!next||!next.tiles.some(item=>item.grid===grid))return;
+      event.preventDefault();date=next.date;update(true);
+    }));
     document.querySelector("[data-atlas-selection]").hidden=false;
     readLocation();update();window.addEventListener("popstate",()=>{readLocation();update();});
   } else message("Observation selection is unavailable. You can still explore the research geometry and open the report.");
