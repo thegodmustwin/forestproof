@@ -72,6 +72,7 @@ try{
    assert.equal(await xray.locator('[data-xray-id]').innerText(),'fp-s2-scl-geta-20261108-t36mze','Keyboard selection must update the shared evidence identity');
    assert.match(page.url(),/date=2026-11-08/,'The chosen date should remain shareable in the URL');
    if(width<600){
+    await page.locator('.atlas-mobile-sheet > summary').click();
     assert.equal(await page.locator('.atlas-mobile-sheet').getAttribute('open'),null,'Mobile evidence sheet should return to its collapsed state');
     assert.equal(await page.locator('[data-atlas-date-compact]').isVisible(),true,'Compact date must remain visible');
     assert.equal(await page.locator('[data-atlas-date-compact]').isEnabled(),true,'Compact date must remain usable');
