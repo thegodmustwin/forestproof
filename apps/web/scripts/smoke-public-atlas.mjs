@@ -176,6 +176,14 @@ try{
  assert.match(await cp.locator('[data-time-coverage="2026-11-13"]').textContent(),/3 of 27,722/);
  await cp.locator('[data-time-reveal]').focus();await cp.keyboard.press('End');assert.equal(await cp.locator('[data-time-reveal]').inputValue(),'100');
  await cp.locator('[data-time-zoom]').fill('200');assert.equal(await cp.locator('[data-time-canvas]').evaluate(e=>e.style.width),'200%');
- await fit(cp);await cp.screenshot({path:path.join(output,'mobile-time-machine.png'),fullPage:true});await comparison.close();
+ const historicalHandoff=cp.locator('[data-time-exact="2026-11-13"]');
+ assert.match(await historicalHandoff.getAttribute('href'),/observation=fp-s2-scl-geta-20261113-t36mze&grid=T36MZE&date=2026-11-13#obs-fp-s2-scl-geta-20261113-t36mze/);
+ await fit(cp);await cp.screenshot({path:path.join(output,'mobile-time-machine.png'),fullPage:true});
+ await historicalHandoff.click();await cp.waitForURL('**/atlas/geta?*');await ready(cp);
+ assert.equal(new URL(cp.url()).searchParams.get('observation'),'fp-s2-scl-geta-20261113-t36mze','Time Machine must open its exact report observation');
+ await cp.locator('.atlas-mobile-sheet > summary').click();
+ const timeMachineXray=cp.locator('.evidence-xray').first();await timeMachineXray.locator('summary').click();
+ assert.equal(await timeMachineXray.locator('[data-xray-id]').innerText(),'fp-s2-scl-geta-20261113-t36mze','Time Machine handoff must preserve exact evidence identity');
+ await fit(cp);await comparison.close();
  console.log('Public geographic smoke passed; no-script and WebGL-failure reading retained.');
 }finally{await browser?.close();if(server)server.kill('SIGTERM');}

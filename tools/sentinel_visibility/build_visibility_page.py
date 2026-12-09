@@ -43,9 +43,9 @@ TIME_MACHINE = r'''
    <p class="time-help" data-time-help>Two published crops share the same source window and grid. Their dates and source images remain distinct.</p>
    <p class="time-failure" role="status" data-time-failure hidden></p>
   </div><div class="time-evidence"><p class="eyebrow">Read the evidence</p><h3>What can we actually see?</h3><dl>
-    <div><dt>08 November 2026 · T36MZE</dt><dd data-time-coverage="2026-11-08">See the dated report above for coverage.</dd></div>
-    <div><dt>13 November 2026 · T36MZE</dt><dd data-time-coverage="2026-11-13">See the dated report above for coverage.</dd></div>
-   </dl><p class="time-limit"><strong>Visibility is not forest loss.</strong> Clouds and other unassessed areas limit comparison. Different appearances alone do not establish change, its cause or legality.</p>
+    <div><dt>08 November 2026 · T36MZE</dt><dd><span data-time-coverage="2026-11-08">See the dated report above for coverage.</span><a class="time-exact" data-time-exact="2026-11-08" href="/atlas/geta?observation=fp-s2-scl-geta-20261108-t36mze&amp;grid=T36MZE&amp;date=2026-11-08#obs-fp-s2-scl-geta-20261108-t36mze" aria-label="Open the exact 8 November 2026 T36MZE report record in the Atlas">Open this report record in Atlas →</a></dd></div>
+    <div><dt>13 November 2026 · T36MZE</dt><dd><span data-time-coverage="2026-11-13">See the dated report above for coverage.</span><a class="time-exact" data-time-exact="2026-11-13" href="/atlas/geta?observation=fp-s2-scl-geta-20261113-t36mze&amp;grid=T36MZE&amp;date=2026-11-13#obs-fp-s2-scl-geta-20261113-t36mze" aria-label="Open the exact 13 November 2026 T36MZE report record in the Atlas">Open this report record in Atlas →</a></dd></div>
+   </dl><p class="time-help">Each link keeps its own date and grid. If that record has left the rolling report, Atlas will say it is unavailable instead of substituting a different pass.</p><p class="time-limit"><strong>Visibility is not forest loss.</strong> Clouds and other unassessed areas limit comparison. Different appearances alone do not establish change, its cause or legality.</p>
    <p class="time-source">Same 335 × 333 pixel source window, UTM grid and 10 m image resolution; coverage is sampled at 20 m. <a href="/assets/geta-context.json">View published source identities and provenance</a> · <a href="/guide#satellite-imagery">How to interpret imagery</a>.</p>
   </div></div>
  </div>

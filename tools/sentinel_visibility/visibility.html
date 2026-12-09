@@ -29,6 +29,8 @@ body{margin:0;background:var(--orbit);color:var(--ink);font:1rem/1.6 var(--atlas
 @media(max-width:22rem){.time-controls,.time-evidence dl{grid-template-columns:1fr}.time-head{padding:1rem}.time-intro h2{font-size:2.2rem}}
 
 .time-interactive .time-canvas::after{content:'';position:absolute;z-index:3;top:0;bottom:0;left:var(--reveal,50%);width:2px;background:#a5e4c6;box-shadow:0 0 0 1px #081a18;pointer-events:none}
+.time-evidence dd [data-time-coverage]{display:block}
+.time-evidence dd .time-exact{display:inline-flex;align-items:center;min-height:2.5rem;margin-top:.3rem;color:var(--green);font-size:.8rem}
 </style>
 $explorer_script
 </head>

@@ -87,6 +87,9 @@ class TestPublication(TestCase):
         self.assertIn('data-xray-unassessed>21,298</span>', public_page)
         self.assertIn('data-xray-destination="atlas"', public_page)
         self.assertIn('href="/atlas/geta?observation=fp-s2-scl-geta-20261108-t36mze&amp;grid=T36MZE&amp;date=2026-11-08#obs-fp-s2-scl-geta-20261108-t36mze"', public_page)
+        self.assertIn('data-time-exact="2026-11-08" href="/atlas/geta?observation=fp-s2-scl-geta-20261108-t36mze&amp;grid=T36MZE&amp;date=2026-11-08#obs-fp-s2-scl-geta-20261108-t36mze"', public_page)
+        self.assertIn('data-time-exact="2026-11-13" href="/atlas/geta?observation=fp-s2-scl-geta-20261113-t36mze&amp;grid=T36MZE&amp;date=2026-11-13#obs-fp-s2-scl-geta-20261113-t36mze"', public_page)
+        self.assertIn("If that record has left the rolling report, Atlas will say it is unavailable instead of substituting a different pass.", public_page)
         self.assertNotIn("private-source-tag", public_page)
 
     def test_evidence_xray_follows_an_exact_requested_observation(self):
