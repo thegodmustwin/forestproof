@@ -297,3 +297,23 @@
   }
   start();
 })();
+
+// Copy a stable Environmental Memory deep link when the browser allows it.
+(() => {
+  "use strict";
+  const buttons = document.querySelectorAll("[data-copy-memory-link]");
+  if (!navigator.clipboard?.writeText || !window.isSecureContext) return;
+  buttons.forEach(button => {
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      const status = button.parentElement.querySelector("[data-copy-memory-status]");
+      try {
+        const url = new URL(button.dataset.copyHref, location.origin);
+        await navigator.clipboard.writeText(url.href);
+        if (status) status.textContent = "Exact record link copied.";
+      } catch (_) {
+        if (status) status.textContent = "Copy failed. Select and copy the address-bar link instead.";
+      }
+    });
+  });
+})();

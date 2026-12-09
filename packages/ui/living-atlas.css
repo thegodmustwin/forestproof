@@ -54,3 +54,28 @@
 .evidence-xray .evidence-xray-method{display:inline-flex;align-items:center;min-height:2.75rem;font-size:.78rem}
 .evidence-xray-limit strong{color:#e8c77e;font-weight:550}
 @media(max-width:760px){.evidence-xray dd{font-size:.8rem}.evidence-xray-intro,.evidence-xray-limit,.evidence-xray-retention{font-size:.79rem}}
+
+/* Environmental Memory is a separate, policy-gated archive beside the rolling report. */
+.memory-catalog{margin:2.2rem 0;border:1px solid #426854;border-radius:.45rem;padding:clamp(1.1rem,3vw,2rem);background:linear-gradient(135deg,#123126,#0b201a 68%);scroll-margin-top:1rem}
+.memory-catalog>h2{font:400 clamp(1.8rem,3vw,2.5rem)/1.15 var(--atlas-serif,Georgia,serif);letter-spacing:-.035em;margin:.3rem 0 .7rem;color:#f2f0e5}
+.memory-status,.memory-policy,.memory-search-link{margin:.6rem 0;color:#b7cec0;font-size:.875rem;max-width:80ch}
+.memory-policy{padding:.75rem 0;border-block:1px solid #2b4d3d}
+.memory-policy a,.memory-search-link a{color:#8ce4bd}
+.memory-selected{margin:1.2rem 0;padding:1.2rem;border:1px solid #5c8c6d;border-left:3px solid #8ce4bd;background:#0b211a;scroll-margin-top:1rem;overflow-wrap:anywhere}
+.memory-selected h3{font:400 clamp(1.2rem,2vw,1.65rem)/1.25 var(--atlas-serif,Georgia,serif);margin:.3rem 0 .7rem}
+.memory-selected>p:not(.eyebrow){max-width:75ch;color:#c3d5c5;margin:.5rem 0}
+.memory-browse{margin-top:1rem;border-top:1px solid #365c46;padding-top:.75rem}
+.memory-browse>summary{display:flex;align-items:center;min-height:2.75rem;cursor:pointer;color:#8ce4bd;font-weight:550}
+.memory-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin-top:.7rem}
+.memory-result{min-width:0;overflow-wrap:anywhere}
+.memory-result h3{font-size:1.15rem}
+.memory-result .why code{font-size:.7rem;overflow-wrap:anywhere}
+.memory-search-note{grid-column:1/-1;display:grid;gap:.25rem;padding:1rem;border:1px solid #426854;background:#102b23;color:#c3d5c5;font-size:.85rem}
+.memory-search-note strong{color:#8ce4bd}
+.memory-unavailable{margin:1rem 0;padding:1rem;border:1px solid #9b7440;border-left:3px solid #e8b86a;background:#302819;color:#f0dfbd}
+.memory-unavailable strong{color:#f5cc82}
+.memory-search-link a{display:inline-flex;align-items:center;min-height:2.75rem}
+.memory-copy-link{display:inline-flex;align-items:center;min-height:2.75rem;padding:.6rem .9rem;margin:.5rem 0;border:1px solid #6b9879;border-radius:.2rem;background:#14372a;color:#d8f2df;font:500 .85rem/1.3 var(--atlas-sans,system-ui,sans-serif);cursor:pointer}
+.memory-copy-link:hover{border-color:#8ce4bd;background:#1a4936}
+.memory-copy-status{display:inline-block;min-height:2.75rem;margin-left:.6rem;color:#b7cec0;font-size:.82rem}
+@media(max-width:700px){.memory-catalog{margin:1.4rem 0;padding:1rem}.memory-results{grid-template-columns:1fr}.memory-search-note{grid-column:auto}}

@@ -24,7 +24,7 @@ from tools.sentinel_visibility.project_visibility import BOUNDS, GRID_COUNTS, ob
 
 
 POLICY_SCHEMA = "forestproof.environmental_memory.policy.v1"
-CATALOG_SCHEMA = "forestproof.environmental_memory.public_catalog.v1"
+CATALOG_SCHEMA = "forestproof.environmental_memory.public_catalog.v2"
 OBSERVATION_SCHEMA = "forestproof.environmental_memory.observation.v1"
 SOURCE_PRODUCT = "copernicus-sentinel-2-l2a-scl"
 AREA_ID = "geta-provisional-research-rectangle-v1"
@@ -464,6 +464,13 @@ def public_projection(*, policy: dict, database: Path, now: datetime | None = No
         "generated_at": now.isoformat(),
         "publication_policy": {
             "policy_id": normalized_policy["policy_id"],
+            "status": "approved",
+            "area_id": normalized_policy["area_id"],
+            "source_product": normalized_policy["source_product"],
+            "permissions": normalized_policy["permissions"],
+            "attribution_reviewed": normalized_policy["attribution_reviewed"],
+            "reviewer_role": normalized_policy["reviewer_role"],
+            "reviewed_at": normalized_policy["reviewed_at"],
             "terms_uri": normalized_policy["terms_uri"],
             "terms_sha256": normalized_policy["terms_sha256"],
             "review_due": normalized_policy["review_due"],

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from hashlib import sha256
 import json
+import os
 from datetime import UTC, datetime, timedelta
 from http.client import HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -18,6 +19,7 @@ from tools.sentinel_visibility.build_discovery_page import render_discovery
 from tools.sentinel_visibility.build_product_pages import render_product_page
 from tools.sentinel_visibility.build_visibility_page import render
 from tools.sentinel_visibility.project_visibility import project
+from tools.sentinel_visibility.published_catalog import load_public_catalog
 from tools.source_status.build_source_status import read_report, write_page
 
 
@@ -130,7 +132,7 @@ def refresh(path, *, clock=lambda: datetime.now(UTC), inspect=fetch):
     return failed
 
 
-def response_for(path, *, now, route="/visibility", query=None):
+def response_for(path, *, now, route="/visibility", query=None, catalog_path=None):
     if route in PRODUCT_PAGES:
         return 200, render_product_page(PRODUCT_PAGES[route]).encode("utf-8")
     if route == "/tour":
@@ -140,15 +142,20 @@ def response_for(path, *, now, route="/visibility", query=None):
     except ERRORS:
         state, snapshot = None, None
     failed_at = datetime.fromisoformat(state["attempted_at"]) if state and state["failed"] else None
+    catalog = load_public_catalog(catalog_path, now=now) if route in {"/atlas/geta", "/discovery", "/visibility"} else None
     if route == "/welcome":
         return 200, render_home(snapshot, now=now, failed_at=failed_at).encode("utf-8")
     if route == "/atlas/geta":
-        return 200, render_atlas(snapshot, now=now, failed_at=failed_at, requested=query).encode("utf-8")
+        return 200, render_atlas(
+            snapshot, now=now, failed_at=failed_at, requested=query, catalog=catalog,
+        ).encode("utf-8")
     if route == "/discovery":
-        return 200, render_discovery(snapshot, now=now, failed_at=failed_at).encode("utf-8")
+        return 200, render_discovery(
+            snapshot, now=now, failed_at=failed_at, catalog=catalog,
+        ).encode("utf-8")
     body = render(snapshot, now=now, public=True, failed_at=failed_at,
-                  requested=query if route == "/visibility" else None)
-    return (200 if snapshot else 503), body.encode("utf-8")
+                  requested=query if route == "/visibility" else None, catalog=catalog)
+    return (200 if snapshot or (catalog and catalog["state"] == "available") else 503), body.encode("utf-8")
 
 
 def serve(path, port, hostname):
@@ -178,7 +185,10 @@ def serve(path, port, hostname):
                     status, body, content_type = public_document(route, hostname)
                 else:
                     query = parse_qs(parsed.query, keep_blank_values=True, max_num_fields=8)
-                    status, body = response_for(path, now=datetime.now(UTC), route=route, query=query)
+                    status, body = response_for(
+                        path, now=datetime.now(UTC), route=route, query=query,
+                        catalog_path=os.environ.get("FORESTPROOF_PUBLIC_CATALOG_PATH"),
+                    )
                     content_type = "text/html; charset=utf-8"
             except ERRORS:
                 self.send_error(503)

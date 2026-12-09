@@ -10,6 +10,7 @@ from string import Template
 
 from tools.sentinel_visibility.project_visibility import project
 from tools.sentinel_visibility.evidence_xray import render_evidence_xray, report_records, select_record
+from tools.sentinel_visibility.catalog_views import render_catalog_section
 from tools.sentinel_visibility.observation_selection import resolve_request
 from tools.source_status.build_source_status import day_label, read_report, time_label, write_page
 
@@ -208,7 +209,7 @@ def _request_notice(snapshot, requested):
 
 
 def render(snapshot: dict | None, *, now: datetime, public: bool = False,
-           failed_at: datetime | None = None, requested=None) -> str:
+           failed_at: datetime | None = None, requested=None, catalog=None) -> str:
     template = Template(TEMPLATE.read_text(encoding="utf-8"))
     masthead = (
         '<nav class="public-nav" aria-label="Page navigation">'
@@ -244,7 +245,10 @@ def render(snapshot: dict | None, *, now: datetime, public: bool = False,
             content=_request_notice(None, requested) + """<section class="unavailable">
 <h2>Visibility report unavailable</h2>
 <p>Check back after ForestProof has verified a Sentinel-2 report for this area.</p>
-</section>""",
+</section>""" + (render_catalog_section(
+                catalog, requested=requested, destination="atlas", include_entries=False,
+                heading="Historical archive",
+            ) if public else ""),
             attribution="Copernicus Sentinel-2 Level-2A",
         )
 
@@ -304,7 +308,15 @@ def render(snapshot: dict | None, *, now: datetime, public: bool = False,
     )
     return template.substitute(
         **chrome,
-        content=_request_notice(snapshot, requested) + status + (explorer(acquisitions, evidence_xray) if public else "") + READING_GUIDE + history + method,
+        content=(
+            _request_notice(snapshot, requested) + status
+            + (render_catalog_section(
+                catalog, requested=requested, destination="atlas", include_entries=False,
+                heading="Historical archive",
+            ) if public else "")
+            + (explorer(acquisitions, evidence_xray) if public else "")
+            + READING_GUIDE + history + method
+        ),
         attribution=attribution,
     )
 
