@@ -58,6 +58,7 @@ try{
    assert.equal(new URL(page.url()).searchParams.get('date'),'2026-11-13');
    assert.equal(new URL(page.url()).searchParams.get('grid'),'T36MZE');
    const handoffLabXray=page.locator('[data-visibility-explorer] .evidence-xray');
+   await handoffLabXray.locator('summary').click();
    assert.equal(await handoffLabXray.locator('[data-xray-id]').innerText(),'fp-s2-scl-geta-20261113-t36mze');
    assert.match(await handoffLabXray.locator('[data-xray-route-link]').getAttribute('href'),/observation=fp-s2-scl-geta-20261113-t36mze/);
    await page.locator('[data-return-atlas]').click();await page.waitForURL('**/atlas/geta?*');await ready(page);
