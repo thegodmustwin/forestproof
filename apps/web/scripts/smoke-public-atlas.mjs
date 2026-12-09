@@ -81,6 +81,7 @@ try{
  await ready(sp);await sp.locator('[data-atlas-request-status]').waitFor({state:'visible'});
  assert.match(await sp.locator('[data-atlas-request-status]').innerText(),/will not substitute another observation/);
  assert.equal(await sp.locator('[data-atlas-selected-evidence]').isVisible(),false);
+ if(await sp.locator('.atlas-mobile-sheet').getAttribute('open')===null)await sp.locator('.atlas-mobile-sheet > summary').click();
  assert.equal(await sp.locator('[data-atlas-unavailable]').isVisible(),true);
  assert.equal(await sp.locator('[data-atlas-time-choice][aria-current="date"]').count(),0);
  await sp.screenshot({path:path.join(output,'mobile-aged-out-link.png'),fullPage:true});
