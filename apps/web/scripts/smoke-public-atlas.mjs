@@ -35,9 +35,14 @@ try{
    assert.equal(await page.locator('[data-atlas-time-choice]').count(),3,'Timeline must show only the three dated report passes');
    assert.equal(await page.locator('[data-atlas-time-choice][data-time-date="2026-11-08"]').getAttribute('aria-current'),'date');
    assert.match(await page.locator('[data-atlas-time-live]').innerText(),/8 Nov 2026.*T36MZE.*23\.2%/);
+   if(width<600){
+    assert.equal(await page.locator('.atlas-mobile-sheet').getAttribute('open'),null,'Mobile evidence sheet should start closed');
+    await page.locator('.atlas-mobile-sheet > summary').click();
+   }
    const xray=page.locator('.atlas-xray');await xray.locator('summary').click();
    assert.equal(await xray.locator('[data-atlas-observation-id]').innerText(),'fp-s2-scl-geta-20261108-t36mze');
    assert.match(await xray.locator('[data-atlas-source-unavailable]').innerText(),/rights review/);
+   if(width<600)await page.locator('.atlas-mobile-sheet > summary').click();
    await page.locator('[data-atlas-time-choice][data-time-date="2026-11-13"]').click();
    assert.equal((await page.locator('[data-atlas-visible]').textContent()).trim(),'3');
    assert.equal(await page.locator('[data-atlas-date]').inputValue(),'2026-11-13');
@@ -49,7 +54,7 @@ try{
    assert.equal((await page.locator('[data-atlas-visible]').textContent()).trim(),'6,424','Keyboard selection must update the evidence panel');
    assert.match(page.url(),/date=2026-11-08/,'The chosen date should remain shareable in the URL');
    if(width<600){
-    assert.equal(await page.locator('.atlas-mobile-sheet').getAttribute('open'),null,'Mobile evidence sheet should start closed');
+    assert.equal(await page.locator('.atlas-mobile-sheet').getAttribute('open'),null,'Mobile evidence sheet should return to its collapsed state');
     assert.equal(await page.locator('[data-atlas-date-compact]').isVisible(),true,'Compact date must remain visible');
     assert.equal(await page.locator('[data-atlas-date-compact]').isEnabled(),true,'Compact date must remain usable');
     assert.equal(await page.locator('[data-atlas-date-compact]').inputValue(),'2026-11-08');
@@ -89,8 +94,10 @@ try{
  await np.goto(base+'/welcome');assert.equal(await np.locator('a[href="/atlas/geta"]').count()>0,true);
  await np.goto(base+'/atlas/geta');assert.equal(await np.locator('[data-atlas-archive]').getAttribute('open'),'');
  await np.locator('[data-atlas-time-choice][data-time-date="2026-11-10"]').click();
- assert.match(np.url(),/date=2026-11-10#pass-2026-11-10/,'No-script timeline link should land on the exact archived observation');
- assert.equal(await np.locator('#pass-2026-11-10').isVisible(),true);await fit(np);await nojs.close();
+ assert.equal(new URL(np.url()).searchParams.get('observation'),'fp-s2-scl-geta-20261110-t36mze','No-script timeline link should preserve the stable observation ID');
+ assert.equal(new URL(np.url()).searchParams.get('date'),'2026-11-10');
+ assert.equal(new URL(np.url()).hash,'#obs-fp-s2-scl-geta-20261110-t36mze');
+ assert.equal(await np.locator('#obs-fp-s2-scl-geta-20261110-t36mze').isVisible(),true);await fit(np);await nojs.close();
  const staleNojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}}),snp=await staleNojs.newPage();
  await snp.goto(base+'/atlas/geta?observation=fp-s2-scl-geta-20261001-t36mze&grid=T36MZE&date=2026-10-01');
  assert.equal(await snp.locator('[data-atlas-request-status]').isVisible(),true);
