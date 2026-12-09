@@ -66,6 +66,7 @@ try{
    assert.equal((await page.locator('[data-atlas-visible]').textContent()).trim(),'3');
    if(width<600)await page.locator('.atlas-mobile-sheet > summary').click();
    if(width<600)assert.equal(await page.locator('.atlas-time-hint').isVisible(),true,'Mobile timeline must explain horizontal browsing');
+   await xray.locator('summary').click();
    await page.locator('[data-atlas-time-choice][data-time-date="2026-11-08"]').focus();await page.keyboard.press('Enter');
    assert.equal((await page.locator('[data-atlas-visible]').textContent()).trim(),'6,424','Keyboard selection must update the evidence panel');
    assert.equal(await xray.locator('[data-xray-id]').innerText(),'fp-s2-scl-geta-20261108-t36mze','Keyboard selection must update the shared evidence identity');
