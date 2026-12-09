@@ -1,8 +1,14 @@
 # ForestProof — repository and system map
 
-## Atlas time rail candidate — 9 December 2026
+## Explore continuity and Environmental Memory candidate — 9 December 2026
 
-The `codex/forestproof-explore` candidate adds a date-by-date rail to `/atlas/geta`, built only from the same validated public observation projection as the existing archive. Each stop reports the selected grid's usable-surface share and exact sampled-centre count; selecting a date updates the map, evidence panel and shareable URL. Plain HTML links still land on that dated archive entry without JavaScript. The accompanying note explains that gaps are gaps in this published sample, not proof of continuous satellite activity or forest change. This is a review candidate, not yet merged or deployed; it does not add a live alert source or change launch readiness.
+The `codex/forestproof-explore` candidate ties `/atlas/geta`, `/discovery`, and `/visibility` to a stable observation key. Date-rail, archive and search links retain the requested record identity; an aged-out ID renders an explicit unavailable message rather than selecting a different date. The rail and archive still derive their counts from the validated rolling public report, whose contract retains one to three acquisitions.
+
+`tools/sentinel_visibility/environmental_memory.py` adds a separate SQLite candidate for permission-gated, versioned retention of validated Sentinel-2 SCL report records. It requires an explicit approved source/area policy, pinned HTTPS terms and digest, reviewed attribution, and separate retention/publication approvals; repeated checks are idempotent, source changes append a version, and version/check/grant history has append-only database triggers. It exports an allowlisted public projection. This is only a local storage and projection foundation: no policy is approved/configured, no production records have been ingested, the service routes do not yet consume a cumulative catalog, and it is not a production database or backup system. No source receipt, credential, raster byte or private case data is published by this candidate.
+
+The same branch is therefore **Explore continuity and memory groundwork, not Explore 1.0 complete**. A cumulative, permission-approved catalog must be integrated into Atlas, Discovery and the observation laboratory before the pages can offer durable historical search. Same-day distinct products also need an unambiguous selection control before that catalog is exposed. The branch is unmerged and undeployed; it changes neither the running site nor live-feed qualification.
+
+The earlier rail-only candidate made each selected grid's usable-surface share and sampled-centre count visible and explained that gaps are gaps in the published sample, not proof of continuous satellite activity or forest change. The rail is one part of the larger experience, not its finish line.
 
 ## Current launch checkpoint — 7 December 2026
 

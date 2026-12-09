@@ -9,6 +9,7 @@ from pathlib import Path
 from string import Template
 
 from tools.sentinel_visibility.build_visibility_page import CHECK_MAX_AGE, percent_label
+from tools.sentinel_visibility.project_visibility import observation_id
 from tools.source_status.build_source_status import time_label
 
 TEMPLATE = Path(__file__).with_name("discovery.html")
@@ -22,8 +23,9 @@ def _observation(day, tile):
     share = percent_label(visible, sampled)
     quality = "clearer" if visible / sampled >= .1 else "limited"
     image_text = "Published image context available." if image else "Matching image context unavailable."
-    url = f"/atlas/geta?grid={escape(grid, quote=True)}&amp;date={date.isoformat()}"
-    return f'''<article class="result" data-search-record data-kind="observation" data-place="geta" data-source="sentinel-2" data-quality="{quality}" data-date="{date.isoformat()}" data-grid="{escape(grid, quote=True)}" data-search="geta kenya sentinel-2 sentinel optical coverage visibility observation {date.isoformat()} {date.strftime('%d %B %Y').lower()} {date.strftime('%d %b %Y').lower()} {escape(grid.lower(), quote=True)} {'image available' if image else 'missing imagery'}">
+    identifier = tile.get("observation_id") or observation_id(date, grid)
+    url = f"/atlas/geta?grid={escape(grid, quote=True)}&amp;date={date.isoformat()}&amp;observation={escape(identifier, quote=True)}"
+    return f'''<article class="result" data-search-record data-kind="observation" data-observation-id="{escape(identifier, quote=True)}" data-place="geta" data-source="sentinel-2" data-quality="{quality}" data-date="{date.isoformat()}" data-grid="{escape(grid, quote=True)}" data-search="geta kenya sentinel-2 sentinel optical coverage visibility observation {identifier} {date.isoformat()} {date.strftime('%d %B %Y').lower()} {date.strftime('%d %b %Y').lower()} {escape(grid.lower(), quote=True)} {'image available' if image else 'missing imagery'}">
 <p class="eyebrow">Optical coverage · Sentinel-2 · {escape(grid)}</p>
 <h3><a href="{url}">Geta · <time datetime="{date.isoformat()}">{date.strftime('%d %b %Y')}</time> · {escape(grid)}</a></h3>
 <p>{visible:,} of {sampled:,} sampled centres visible ({share}). {image_text}</p>

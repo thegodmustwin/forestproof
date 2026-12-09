@@ -23,6 +23,8 @@ class PublicDiscoveryTests(unittest.TestCase):
         self.assertEqual(page.count('data-kind="observation"'), 6)
         self.assertIn('/atlas/geta?grid=T36MZE&amp;date=2026-11-08', page)
         self.assertIn('/atlas/geta?grid=T37MBV&amp;date=2026-11-13', page)
+        self.assertIn('observation=fp-s2-scl-geta-20261108-t36mze', page)
+        self.assertIn('data-observation-id="fp-s2-scl-geta-20261113-t37mbv"', page)
         self.assertIn('23 of 100 sampled centres visible (23.0%)', page)
         self.assertNotIn('SENTINEL_SECRET_MUST_NOT_APPEAR', page)
         self.assertIn('not a forest-loss alert', page)

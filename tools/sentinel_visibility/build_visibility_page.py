@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import argparse
 from datetime import UTC, datetime, timedelta
+from html import escape
 from pathlib import Path
 from string import Template
 
 from tools.sentinel_visibility.project_visibility import project
+from tools.sentinel_visibility.observation_selection import resolve_request
 from tools.source_status.build_source_status import day_label, read_report, time_label, write_page
 
 
@@ -59,25 +61,38 @@ def percent_label(visible: int, sampled: int) -> str:
     return f"{percent:.1f}%"
 
 
-def grid_row(tile: dict) -> str:
+def grid_row(tile: dict, *, acquired_on: str | None = None) -> str:
     visible, sampled = tile["visible"], tile["sampled"]
     percent = 100 * visible / sampled
     display = percent_label(visible, sampled)
+    observation_id = tile.get("observation_id")
+    exact_link = ""
+    attributes = ""
+    if acquired_on and isinstance(observation_id, str):
+        attributes = f' id="obs-{observation_id}" data-observation-id="{observation_id}"'
+        href = f"/atlas/geta?observation={observation_id}&grid={tile['grid']}&date={acquired_on}#obs-{observation_id}"
+        exact_link = f'<a class="observation-exact-link" href="{href}">Open this exact observation →</a>'
+    vegetation_detail = f"{tile['vegetation']:,} classified as vegetation"
+    if exact_link:
+        vegetation_detail += f" · {exact_link}"
     return f"""
-<li class="grid-row" data-grid="{tile["grid"]}" data-visible="{visible}"
+<li class="grid-row"{attributes} data-grid="{tile["grid"]}" data-visible="{visible}"
     data-sampled="{sampled}" data-vegetation="{tile["vegetation"]}">
   <span class="grid-name">{tile["grid"]}</span>
   <div class="track" aria-hidden="true"><span style="width:{percent:.6f}%"></span></div>
   <span class="reading"><strong>{display}</strong><span>{visible:,} of {sampled:,} visible</span></span>
-  <span class="vegetation">{tile["vegetation"]:,} classified as vegetation</span>
+  <span class="vegetation">{vegetation_detail}</span>
 </li>"""
 
 
-def scene(day: dict, *, latest: bool = False) -> str:
+def scene(day: dict, *, latest: bool = False, exact_links: bool = False) -> str:
     date = day["date"]
     pass_time = day_label(date)
     caption = '<p class="eyebrow">Latest pass in this report</p>' if latest else ""
-    rows = "\n".join(grid_row(tile) for tile in day["tiles"])
+    rows = "\n".join(
+        grid_row(tile, acquired_on=date.isoformat() if exact_links else None)
+        for tile in day["tiles"]
+    )
     return f"""
 <article class="pass{' latest' if latest else ''}" id="pass-{date.isoformat()}" data-observation-date="{date.isoformat()}">
   <header>{caption}<h2>{pass_time}</h2></header>
@@ -173,7 +188,23 @@ def explorer(acquisitions: list) -> str:
 </section>"""
 
 
-def render(snapshot: dict | None, *, now: datetime, public: bool = False, failed_at: datetime | None = None) -> str:
+def _request_notice(snapshot, requested):
+    selection, has_request, unavailable = resolve_request(snapshot, requested)
+    if not has_request or not unavailable:
+        return ""
+    details = []
+    if selection and selection.get("date"):
+        details.append(f"Requested date: {escape(selection['date'])}.")
+    if selection and selection.get("grid"):
+        details.append(f"Grid: {escape(selection['grid'])}.")
+    detail = " ".join(details)
+    return f'''<section class="request-status" role="status" data-visibility-request-status>
+<strong>Exact observation unavailable.</strong> {detail} This record is not in the current published report. ForestProof will not replace it with a different date. <a href="/discovery">Search observations currently published →</a>
+</section>'''
+
+
+def render(snapshot: dict | None, *, now: datetime, public: bool = False,
+           failed_at: datetime | None = None, requested=None) -> str:
     template = Template(TEMPLATE.read_text(encoding="utf-8"))
     masthead = (
         '<nav class="public-nav" aria-label="Page navigation">'
@@ -206,7 +237,7 @@ def render(snapshot: dict | None, *, now: datetime, public: bool = False, failed
     if snapshot is None:
         return template.substitute(
             **chrome,
-            content="""<section class="unavailable">
+            content=_request_notice(None, requested) + """<section class="unavailable">
 <h2>Visibility report unavailable</h2>
 <p>Check back after ForestProof has verified a Sentinel-2 report for this area.</p>
 </section>""",
@@ -230,7 +261,10 @@ def render(snapshot: dict | None, *, now: datetime, public: bool = False, failed
     else:
         status = f'<p class="status"><strong>Report verified</strong> {time_label(checked)}.</p>'
 
-    archive = "\n".join(scene(day, latest=index == 0) for index, day in enumerate(acquisitions))
+    archive = "\n".join(
+        scene(day, latest=index == 0, exact_links=public)
+        for index, day in enumerate(acquisitions)
+    )
     history = f"""
 <details class="archive" data-observation-archive open>
 <summary>All sampled passes</summary>
@@ -248,7 +282,7 @@ def render(snapshot: dict | None, *, now: datetime, public: bool = False, failed
     attribution = " · ".join(f"Contains modified Copernicus Sentinel data [{year}]" for year in years)
     return template.substitute(
         **chrome,
-        content=status + (explorer(acquisitions) if public else "") + READING_GUIDE + history + method,
+        content=_request_notice(snapshot, requested) + status + (explorer(acquisitions) if public else "") + READING_GUIDE + history + method,
         attribution=attribution,
     )
 

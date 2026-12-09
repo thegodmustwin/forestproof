@@ -8,7 +8,8 @@
     date: pass.dataset.observationDate,
     label: pass.querySelector("time").textContent,
     tiles: Array.from(pass.querySelectorAll("[data-grid]")).map((row) => ({
-      grid: row.dataset.grid, visible: Number(row.dataset.visible),
+      grid: row.dataset.grid, observationId: row.dataset.observationId,
+      visible: Number(row.dataset.visible),
       sampled: Number(row.dataset.sampled), vegetation: Number(row.dataset.vegetation),
     })),
   }));
@@ -26,6 +27,8 @@
   const bestButton = explorer.querySelector("[data-select-best]");
   let selectedGrid = gridButtons[0].dataset.selectGrid;
   let selectedDate = observations[0].date;
+  let unavailableRequest = false;
+  const requestStatus = document.querySelector("[data-visibility-request-status]");
   const number = new Intl.NumberFormat("en-KE");
   const label = (visible, sampled) => {
     const percent = visible / sampled * 100;
@@ -41,14 +44,42 @@
 
   function readLocation() {
     const params = new URL(window.location.href).searchParams;
-    const grid = params.get("grid"), date = params.get("date");
-    selectedGrid = gridButtons.some((button) => button.dataset.selectGrid === grid) ? grid : gridButtons[0].dataset.selectGrid;
-    selectedDate = observations.some((pass) => pass.date === date) ? date : bestPass().date;
+    const one = (key) => { const values = params.getAll(key); return values.length === 1 ? values[0] : null; };
+    const requestedId = one("observation"), grid = one("grid"), date = one("date");
+    const hasId = params.has("observation"), hasGrid = params.has("grid"), hasDate = params.has("date");
+    unavailableRequest = [[hasId, requestedId], [hasGrid, grid], [hasDate, date]]
+      .some(([present, value]) => present && value === null);
+    if (unavailableRequest) return;
+    const records = observations.flatMap((pass) => pass.tiles.map((tile) => ({pass, tile})));
+    if (hasId) {
+      const match = records.find(({tile}) => tile.observationId === requestedId);
+      if (!match || (hasGrid && match.tile.grid !== grid) || (hasDate && match.pass.date !== date)) {
+        unavailableRequest = true;
+        return;
+      }
+      selectedGrid = match.tile.grid;
+      selectedDate = match.pass.date;
+      return;
+    }
+    if (hasGrid || hasDate) {
+      const match = hasGrid && hasDate
+        ? records.find(({pass, tile}) => tile.grid === grid && pass.date === date)
+        : null;
+      if (!match) { unavailableRequest = true; return; }
+      selectedGrid = match.tile.grid;
+      selectedDate = match.pass.date;
+      return;
+    }
+    selectedGrid = gridButtons[0].dataset.selectGrid;
+    selectedDate = bestPass().date;
   }
   function writeLocation() {
     const url = new URL(window.location.href);
     url.searchParams.set("grid", selectedGrid);
     url.searchParams.set("date", selectedDate);
+    const pass = observations.find((item) => item.date === selectedDate);
+    const tile = gridIn(pass);
+    if (tile?.observationId) url.searchParams.set("observation", tile.observationId);
     window.history.replaceState(null, "", url.pathname + url.search + url.hash);
   }
 
@@ -100,12 +131,21 @@
   }
 
   function update(announce) {
+    if (unavailableRequest) {
+      explorer.hidden = true;
+      archive.open = true;
+      if (requestStatus) requestStatus.hidden = false;
+      return;
+    }
+    if (requestStatus) requestStatus.hidden = true;
+    explorer.hidden = false;
+    archive.open = false;
     const pass = observations.find((item) => item.date === selectedDate);
     const tile = gridIn(pass);
     if (!tile) return;
     const percent = tile.visible / tile.sampled * 100;
     const share = label(tile.visible, tile.sampled);
-    explorer.querySelector("[data-return-atlas]").href = "/atlas/geta?grid=" + encodeURIComponent(selectedGrid) + "&date=" + encodeURIComponent(selectedDate);
+    explorer.querySelector("[data-return-atlas]").href = "/atlas/geta?observation=" + encodeURIComponent(tile.observationId || "") + "&grid=" + encodeURIComponent(selectedGrid) + "&date=" + encodeURIComponent(selectedDate);
     updateScene(pass);
     gridButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.selectGrid === selectedGrid)));
     dateButtons.forEach((button) => {
@@ -160,8 +200,6 @@
   window.addEventListener("popstate", () => { readLocation(); update(false); });
   readLocation();
   update(false);
-  explorer.hidden = false;
-  archive.open = false;
 })();
 
 // The historical source comparison is independent of the rolling report selection.

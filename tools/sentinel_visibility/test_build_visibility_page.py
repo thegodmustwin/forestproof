@@ -49,9 +49,12 @@ class TestPublication(TestCase):
         snapshot = project(report(), now=CHECK)
         latest, earlier = snapshot["acquisitions"]
         self.assertGreater(latest["date"], earlier["date"])
-        self.assertEqual(latest["tiles"], [
-            {"grid": "T36MZE", "sampled": 27722, "visible": 0, "vegetation": 0},
-            {"grid": "T37MBV", "sampled": 27724, "visible": 12, "vegetation": 12},
+        self.assertEqual([
+            (tile["grid"], tile["sampled"], tile["visible"], tile["vegetation"])
+            for tile in latest["tiles"]
+        ], [("T36MZE", 27722, 0, 0), ("T37MBV", 27724, 12, 12)])
+        self.assertEqual([tile["observation_id"] for tile in latest["tiles"]], [
+            "fp-s2-scl-geta-20261110-t36mze", "fp-s2-scl-geta-20261110-t37mbv",
         ])
         self.assertEqual(set(snapshot), {"checked", "acquisitions"})
 

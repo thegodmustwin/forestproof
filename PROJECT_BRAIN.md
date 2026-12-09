@@ -1,5 +1,13 @@
 # FORESTPROOF Project Brain
 
+## Explore continuity and Environmental Memory — 9 December 2026
+
+The `codex/forestproof-explore` review candidate improves one complete path through the public experience: place → exact dated observation → provenance/coverage explanation → observation laboratory or practice investigation. Stable source/date/grid/product IDs now follow Atlas, Discovery, and laboratory links; stale IDs fail closed with a clear unavailable message. This protects evidence meaning when the rolling report advances.
+
+The same branch begins a permission-gated Environmental Memory module. It accepts only a validated Sentinel-2 visibility report after an explicit reviewed policy approves the exact research area/source, terms, attribution and retention/publication fields. It records immutable source versions and check times and can produce a public allowlisted projection. It is not connected to the public server, no policy/real record is loaded, and the current one-to-three-acquisition report remains the only published history. Treat this as a storage contract and test foundation—not a launched archive or a complete Explore release.
+
+The next coherent product milestone is to connect a genuinely approved cumulative projection to all Explore routes with exact-ID selection (including multiple products on one day), a consistent evidence inspector and a compatible-image comparison, then verify keyboard, no-JavaScript, reduced-motion, no-WebGL, desktop/mobile and production-data cases. Keep this work in parallel with, and separate from, the live-source/owner-storage/recovery gates. Do not deploy this candidate or publish additional source metadata until separately authorized and qualified.
+
 ## Living Atlas — 19 November 2026
 
 Contabo serves the public Living Atlas homepage and dated Geta pass explorer. The protected demo uses the same design language for its command center, case desk, evidence review and saved-case lineage. Desktop/mobile public rendering and the actual saved synthetic case have been inspected. Read [the current release verification](execution/CURRENT_STATUS.md#living-atlas-release--19-november-2026) for exact source pins and map checks. That entry supersedes older deployment and rendering claims below.

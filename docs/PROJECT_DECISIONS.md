@@ -1,5 +1,11 @@
 # ForestProof — decision and context ledger
 
+## Durable observation identity and gated memory — 9 December 2026
+
+Treat a public observation link as a request for one exact source/date/grid/product record. Stable identity must include a validated provider item when available; date/grid fallback is limited to non-archival report cases. If the record is outside the current report/archive, explain that it is unavailable and never silently choose a clearer or newer pass. The current report remains a one-to-three-acquisition rolling projection.
+
+Environmental Memory is a separate, source-and-area-specific capability. Retention, derived measurements, source metadata publication and measurement publication need explicit reviewed permission, pinned terms and attribution. The first SQLite module is a local candidate and may not ingest or publish until policy is actually verified; it does not imply that source ownership, licensing or the provisional Geta rectangle authorizes retention or redistribution. Keep the service on the current rolling projection until a reviewed cumulative catalog is available. No deployment or launch scope changes by this decision.
+
 ## Planet to landscape to evidence — 20 November 2026
 
 The owner supplied a detailed Living Atlas 2 transformation directive and authorized replacing misaligned visual elements. Deliver a connected planetary entrance and real Geta atlas first; preserve the existing observation report, source semantics and protected workflows. MapLibre stays within the existing stack. Use bounded self-hosted terrain with inspected source rights instead of introducing a paid map service. Keep clear performance budgets and a functional 2D/no-WebGL experience. The historical research extent may be displayed as a provisional research rectangle; it must not become an official forest boundary or a claim of live alert eligibility.

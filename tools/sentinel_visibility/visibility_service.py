@@ -10,6 +10,7 @@ from http.client import HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from xml.sax.saxutils import escape
+from urllib.parse import parse_qs, urlsplit
 
 from tools.sentinel_visibility.build_home_page import render_home
 from tools.sentinel_visibility.build_atlas_page import render_atlas
@@ -129,7 +130,7 @@ def refresh(path, *, clock=lambda: datetime.now(UTC), inspect=fetch):
     return failed
 
 
-def response_for(path, *, now, route="/visibility"):
+def response_for(path, *, now, route="/visibility", query=None):
     if route in PRODUCT_PAGES:
         return 200, render_product_page(PRODUCT_PAGES[route]).encode("utf-8")
     if route == "/tour":
@@ -142,10 +143,11 @@ def response_for(path, *, now, route="/visibility"):
     if route == "/welcome":
         return 200, render_home(snapshot, now=now, failed_at=failed_at).encode("utf-8")
     if route == "/atlas/geta":
-        return 200, render_atlas(snapshot, now=now, failed_at=failed_at).encode("utf-8")
+        return 200, render_atlas(snapshot, now=now, failed_at=failed_at, requested=query).encode("utf-8")
     if route == "/discovery":
         return 200, render_discovery(snapshot, now=now, failed_at=failed_at).encode("utf-8")
-    body = render(snapshot, now=now, public=True, failed_at=failed_at)
+    body = render(snapshot, now=now, public=True, failed_at=failed_at,
+                  requested=query if route == "/visibility" else None)
     return (200 if snapshot else 503), body.encode("utf-8")
 
 
@@ -163,7 +165,8 @@ def serve(path, port, hostname):
             if self.headers.get("Host") not in allowed_hosts:
                 self.send_error(400)
                 return
-            route = self.path.partition('?')[0]
+            parsed = urlsplit(self.path)
+            route = parsed.path
             if route not in PUBLIC_PATHS:
                 self.send_error(404)
                 return
@@ -174,7 +177,8 @@ def serve(path, port, hostname):
                 elif route in DOCUMENT_PATHS:
                     status, body, content_type = public_document(route, hostname)
                 else:
-                    status, body = response_for(path, now=datetime.now(UTC), route=route)
+                    query = parse_qs(parsed.query, keep_blank_values=True, max_num_fields=8)
+                    status, body = response_for(path, now=datetime.now(UTC), route=route, query=query)
                     content_type = "text/html; charset=utf-8"
             except ERRORS:
                 self.send_error(503)

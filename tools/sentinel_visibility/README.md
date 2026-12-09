@@ -32,6 +32,14 @@ Keep the test listener on loopback with only the generated HTML in its served di
 
 The owner approved aggregate publication under the label **Provisional Geta research area**. The [published page](https://vmi3711898.contaboserver.net/visibility) uses the timer, loopback web process and exact HTTPS route in the [Contabo release runbook](../../infrastructure/deployment/sentinel-visibility/README.md). The service evaluates stale and failed-check status independently of the static preview.
 
+## Stable links and Environmental Memory candidate — 9 December 2026
+
+The public Atlas, Discovery results and observation laboratory carry a ForestProof observation key in exact links. When a key is no longer in the currently published rolling report, Atlas and the laboratory explain that it is unavailable and do not choose a replacement pass. The report still contains only one to three acquisitions; this behavior does not create a historical archive.
+
+`environmental_memory.py` is an opt-in local SQLite foundation for retaining a previously validated SCL report. It does not query the provider. Before any record is retained or exported, the operator must supply a currently reviewed, source/product/area-specific policy with a pinned HTTPS terms document and digest, reviewed attribution, and explicit source-metadata and measurement retention/publication permissions. There is no approved ForestProof policy for this use and no real record has been ingested. Do not create a policy from general dataset availability or from this example contract.
+
+When permitted, record versions are keyed by source item/date/grid/product and content, repeated checks add verification events without generating new source versions, and changed source content appends a version. The export is an allowlisted public projection and excludes full receipts, credentials and raster bytes. SQLite here is a local prototype; it has not been connected to Atlas, Discovery or the serving process and has no production backup/restore or PostGIS guarantees. Production setup requires reviewed terms, a service design, independent recovery and integration/regression validation first.
+
 
 ## Self-contained public product
 

@@ -59,7 +59,9 @@ class TestGeographicPublication(TestCase):
         self.assertIn('data-time-date="2026-11-08"',page)
         self.assertIn('23.2% visible',page)
         self.assertIn('6,424 of 27,722 sampled centres',page)
-        self.assertIn('href="/atlas/geta?grid=T36MZE&amp;date=2026-11-08#pass-2026-11-08"',page)
+        self.assertIn('href="/atlas/geta?observation=fp-s2-scl-geta-20261108-t36mze&amp;grid=T36MZE&amp;date=2026-11-08#obs-fp-s2-scl-geta-20261108-t36mze"',page)
+        self.assertIn('data-observation-id="fp-s2-scl-geta-20261108-t36mze"',page)
+        self.assertIn("Evidence X-Ray",page)
         self.assertIn('id="pass-2026-11-13"',page)
         self.assertIn("A gap between these stops is a gap in this published sample",page)
         self.assertIn('src="/assets/atlas.js"',page)
@@ -72,3 +74,30 @@ class TestGeographicPublication(TestCase):
         self.assertNotIn("6,424",missing)
         stale=render_atlas(project(data,now=now),now=now+timedelta(hours=37))
         self.assertIn("Source check overdue",stale)
+
+    def test_unavailable_exact_link_is_never_replaced_by_a_current_date(self):
+        now=datetime.now(UTC)
+        data=fixture()["report"]
+        now=datetime.fromisoformat(data["checked_at"])+timedelta(seconds=1)
+        snapshot=project(data,now=now)
+        page=render_atlas(snapshot,now=now,requested={
+            "observation":["fp-s2-scl-geta-20261001-t36mze"],
+            "date":["2026-10-01"],"grid":["T36MZE"],
+        })
+        self.assertIn("Exact observation unavailable",page)
+        self.assertIn("cumulative archive is not connected",page)
+        self.assertIn("Search the observations currently published",page)
+        timeline = page.split('<section class="atlas-time"', 1)[1].split('</section>', 1)[0]
+        self.assertNotIn('aria-current=', timeline)
+
+        exact=render_atlas(snapshot,now=now,requested={
+            "observation":["fp-s2-scl-geta-20261108-t36mze"],
+            "date":["2026-11-08"],"grid":["T36MZE"],
+        })
+        self.assertNotIn("Exact observation unavailable",exact)
+
+        duplicate=render_atlas(snapshot,now=now,requested={
+            "observation":["fp-s2-scl-geta-20261108-t36mze", "fp-s2-scl-geta-20261108-t36mze"],
+            "date":["2026-11-08"],"grid":["T36MZE"],
+        })
+        self.assertIn("Exact observation unavailable",duplicate)

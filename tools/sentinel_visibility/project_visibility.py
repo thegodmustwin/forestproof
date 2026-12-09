@@ -1,10 +1,46 @@
 """Project a fixed Sentinel-2 research report onto fields safe for a read-only page."""
 
 from datetime import date, datetime, timedelta
+import re
 
 
 BOUNDS = [36.60, -0.49, 36.63, -0.46]
 GRID_COUNTS = {"36MZE": 27_722, "37MBV": 27_724}
+SOURCE_ITEM = re.compile(r"(?P<platform>S2[ABC])_(?P<grid>[0-9A-Z]{5})_(?P<day>[0-9]{8})_(?P<sequence>[0-9]+)_L2A\Z")
+SOURCE_COLLECTION = "sentinel-2-l2a"
+
+
+def observation_id(day: date, grid: str, source_record_id: str | None = None) -> str:
+    """Return a stable key for one Sentinel-2 product/date/native-grid view.
+
+    This is not a provider-native ID. A report may be refreshed or aged out while
+    the key remains stable. When available, the provider item ID contributes its
+    platform and product sequence so two same-day items cannot collide. A
+    date/grid-only key is retained for safe, non-archival fixtures without a
+    validated provider identity.
+    """
+    if grid not in {f"T{name}" for name in GRID_COUNTS}:
+        raise ValueError("Unsupported Sentinel-2 research grid")
+    if not isinstance(day, date):
+        raise ValueError("Expected an acquisition date")
+    prefix = f"fp-s2-scl-geta-{day:%Y%m%d}-{grid.lower()}"
+    if source_record_id is None:
+        return prefix
+    match = SOURCE_ITEM.fullmatch(source_record_id) if isinstance(source_record_id, str) else None
+    if (not match or match.group("grid") != grid[1:]
+            or match.group("day") != day.strftime("%Y%m%d")):
+        raise ValueError("Provider item identity does not match the observation date and grid")
+    return f"{prefix}-{match.group('platform').lower()}-{match.group('sequence')}"
+
+
+def _public_source_identity(tile: dict, *, day: date, grid: str) -> dict | None:
+    """Keep only validated, non-secret catalog identity in the public projection."""
+    item_id = tile.get("item_id")
+    match = SOURCE_ITEM.fullmatch(item_id) if isinstance(item_id, str) else None
+    if not match or match.group("grid") != grid[1:] or match.group("day") != day.strftime("%Y%m%d"):
+        return None
+    catalog_url = f"https://earth-search.aws.element84.com/v1/collections/{SOURCE_COLLECTION}/items/{item_id}"
+    return {"provider_record_id": item_id, "catalog_url": catalog_url}
 
 
 def project(report: dict, *, now: datetime) -> dict:
@@ -52,7 +88,17 @@ def project(report: dict, *, now: datetime) -> dict:
                     or sampled != GRID_COUNTS[grid] or sampled != sum(counts)
                     or visible != sum(counts[4:7]) or vegetation != counts[4]):
                 raise ValueError("Native grid counts did not reconcile")
-            by_grid[grid] = {"grid": f"T{grid}", "sampled": sampled, "visible": visible, "vegetation": vegetation}
+            source_identity = _public_source_identity(tile, day=day, grid=f"T{grid}")
+            public_tile = {
+                "grid": f"T{grid}", "sampled": sampled, "visible": visible,
+                "vegetation": vegetation,
+                "observation_id": observation_id(day, f"T{grid}", tile.get("item_id") if source_identity else None),
+                "identity_basis": (
+                    "forestproof-source-date-grid-item" if source_identity
+                    else "forestproof-derived-date-grid"
+                ),
+            }
+            by_grid[grid] = public_tile
         acquisitions[day] = {"date": day, "tiles": [by_grid[grid] for grid in GRID_COUNTS]}
 
     return {"checked": checked, "acquisitions": [acquisitions[day] for day in sorted(acquisitions, reverse=True)]}

@@ -5,6 +5,7 @@ from pathlib import Path
 from string import Template
 
 from tools.sentinel_visibility.build_visibility_page import CHECK_MAX_AGE, percent_label, scene
+from tools.sentinel_visibility.observation_selection import resolve_request
 from tools.source_status.build_source_status import day_label, time_label
 
 
@@ -37,8 +38,9 @@ def time_rail(snapshot):
             f"in {grid}, {visible:,} of {sampled:,} centres.",
             quote=True,
         )
+        identifier = tile["observation_id"]
         href = escape(
-            f"/atlas/geta?grid={grid}&date={date}#pass-{date}",
+            f"/atlas/geta?observation={identifier}&grid={grid}&date={date}#obs-{identifier}",
             quote=True,
         )
         stops.append(f'''<li><a class="atlas-time-stop" href="{href}" data-atlas-time-choice
@@ -61,7 +63,32 @@ def time_rail(snapshot):
 </section>'''
 
 
-def render_atlas(snapshot, *, now, failed_at=None):
+def _request_unavailable(snapshot, requested):
+    """Explain an exact deep link that cannot be resolved in the current report."""
+    selection, has_request, unavailable = resolve_request(snapshot, requested)
+    if not has_request or not unavailable:
+        return ""
+
+    grid = selection.get("grid") if selection else None
+    requested_date = selection.get("date") if selection else None
+
+    detail = ""
+    if isinstance(requested_date, str) and len(requested_date) == 10 and requested_date[4:5] == "-":
+        try:
+            from datetime import date
+            parsed = date.fromisoformat(requested_date)
+            if parsed.isoformat() == requested_date:
+                detail = f" Requested date: {requested_date}."
+        except ValueError:
+            pass
+    if isinstance(grid, str) and len(grid) == 6 and grid.startswith("T") and grid[1:].isalnum():
+        detail += f" Grid: {escape(grid)}."
+    return f'''<section class="atlas-request-status" role="status" data-atlas-request-status>
+<strong>Exact observation unavailable.</strong><span>{detail} This exact record is not in the currently published report. The page keeps the latest report only; a cumulative archive is not connected, so ForestProof will not substitute another observation.</span>
+<a href="/discovery">Search the observations currently published →</a></section>'''
+
+
+def render_atlas(snapshot, *, now, failed_at=None, requested=None):
     if snapshot is None:
         status = '<p class="status overdue"><strong>Observation report unavailable.</strong> Geography remains contextual; open the report to check its status.</p>'
         archive = '<p>No verified observation report is available. <a href="/visibility">View report status</a>.</p>'
@@ -74,11 +101,15 @@ def render_atlas(snapshot, *, now, failed_at=None):
         else:
             prefix = '<strong>Report verified</strong> '
         status = f'<p class="status">{prefix}{time_label(checked)}. Observation dates are separate.</p>'
-        archive = "\n".join(scene(day, latest=index == 0) for index, day in enumerate(snapshot["acquisitions"]))
+        archive = "\n".join(
+            scene(day, latest=index == 0, exact_links=True)
+            for index, day in enumerate(snapshot["acquisitions"])
+        )
     return Template(TEMPLATE.read_text(encoding="utf-8")).substitute(
         atlas_styles='<link rel="stylesheet" href="/assets/atlas.css"><link rel="stylesheet" href="/assets/maplibre-gl.css">',
         atlas_script='<script type="module" src="/assets/atlas.js"></script>',
         observation_archive=archive,
         observation_timeline=time_rail(snapshot),
+        observation_request_status=_request_unavailable(snapshot, requested),
         status=status,
     )

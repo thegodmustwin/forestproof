@@ -4,7 +4,9 @@
 
 The current design milestone connects the public observatory to readable source coverage and the protected evidence workflow. It includes canonical tokens, a NASA-based orbital entry, dated pass exploration, map lifecycle repair, on-demand terrain and selected-case lineage. Source qualification and production owner/recovery work continue as launch requirements.
 
-The 9 December Atlas time-rail candidate makes the observation dates and per-grid sampled visibility easier to browse from the map. It remains on a review branch until accepted and separately deployed. It is an Explore usability improvement, not a live-data or launch-readiness gate.
+**Explore 1.0 — PARTIAL, review candidate 9 December:** Atlas, Discovery and observation-laboratory links now carry stable exact observation IDs, and missing/aged-out IDs fail closed. The separate Environmental Memory module introduces reviewed-policy gates, idempotent ingestion, source-version history, append-only checks/grants and an allowlisted export. It has no approved policy or ingested real record and is not connected to the serving routes. Continue with a cumulative approved-catalog adapter across search, map and evidence inspection; support same-day multiple products without ambiguous selection; complete rendered desktop/mobile, accessibility and existing-data regression checks. This branch is unmerged and undeployed.
+
+The time rail remains one component of Explore, not the release destination. It uses the one-to-three-acquisition public rolling report and is not a live alert feed or cumulative archive.
 
 ## Public understanding milestone
 
