@@ -1,5 +1,11 @@
 # FORESTPROOF Project Brain
 
+## Exact-version memory and source-rights update — 10 December 2026
+
+The current `codex/forestproof-explore` candidate adds v3 public-catalog history: the same native observation can have multiple immutable source-derived versions, every generated link pins the version hash, and ambiguous unpinned links fail closed. It shows a local revision number and “latest captured” state without claiming that the upstream source is current. Thirty focused storage/catalog/route tests pass. The public archive stays disabled; no real records, paid source, production deployment, or policy approval exist. See `docs/ENVIRONMENTAL_MEMORY_SOURCE_REVIEW_20261210.md`: Copernicus terms allow lawful public reuse with attribution, while Earth Search has no guaranteed service and AWS registry reports a historical-backfill pause; our hosting cost and repeated access are still unmeasured.
+
+Near-term objective: verify this version-pinned contract with CI and rendered routes, inspect PR #65 compatibility, then present the draft PRs for owner review. Next qualify bounded source access and hosting cost; only after that create an owner-approved scope policy and ingest genuine visibility records. Keep disturbance-alert qualification, production identity, isolated live storage, genuine case workflow and independent recovery as separate live-launch gates.
+
 ## Explore continuity and Environmental Memory — 9 December 2026
 
 The `codex/forestproof-explore` review candidate now connects one public path: place → exact dated observation → shared Evidence X-Ray → observation laboratory → exact Atlas return, with Discovery results entering the same exact-record path. Stable source/date/grid/product IDs follow links; stale IDs fail closed with a clear unavailable message. The X-Ray distinguishes source/check/acquisition dates, sampled coverage, available context images and methodological limits. This protects evidence meaning when the rolling report advances.

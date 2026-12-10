@@ -206,6 +206,14 @@ class EnvironmentalMemoryTests(TestCase):
             with closing(sqlite3.connect(database)) as connection:
                 self.assertEqual(connection.execute("SELECT count(*) FROM observation_versions").fetchone()[0], 4)
                 self.assertEqual(connection.execute("SELECT MAX(revision) FROM observation_versions").fetchone()[0], 2)
+            projection = public_projection(policy=approved_policy(), database=database, now=revised_time)
+            self.assertEqual(projection["schema"], "forestproof.environmental_memory.public_catalog.v3")
+            self.assertEqual(len(projection["observations"]), 4)
+            for identifier in {item["id"] for item in projection["observations"]}:
+                versions = [item for item in projection["observations"] if item["id"] == identifier]
+                self.assertEqual({item["revision"] for item in versions}, {1, 2})
+                self.assertEqual(sum(item["latest_captured"] for item in versions), 1)
+                self.assertEqual(len({item["version"] for item in versions}), 2)
 
     def test_distinct_native_item_on_the_same_date_is_preserved_separately(self):
         with TemporaryDirectory() as tmp:
@@ -234,7 +242,7 @@ class EnvironmentalMemoryTests(TestCase):
             policy = approved_policy()
             ingest(report(), policy=policy, database=database, now=NOW)
             projection = public_projection(policy=policy, database=database, now=NOW)
-            self.assertEqual(projection["schema"], "forestproof.environmental_memory.public_catalog.v2")
+            self.assertEqual(projection["schema"], "forestproof.environmental_memory.public_catalog.v3")
             self.assertEqual(projection["publication_policy"]["status"], "approved")
             self.assertTrue(all(projection["publication_policy"]["permissions"].values()))
             self.assertEqual(len(projection["observations"]), 2)

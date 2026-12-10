@@ -102,12 +102,14 @@ def _policy(value: dict, *, now: datetime) -> dict:
 
 def _observation(value: dict, *, generated_at: datetime, policy: dict) -> dict:
     _keys(value, {
-        "id", "version", "last_checked_at", "acquisition", "area", "grid",
-        "source", "measurement", "limitations",
+        "id", "version", "revision", "latest_captured", "last_checked_at",
+        "acquisition", "area", "grid", "source", "measurement", "limitations",
     }, "observation")
     identifier, version = value["id"], value["version"]
     if (not isinstance(identifier, str) or len(identifier) > 200
-            or not isinstance(version, str) or not HEX_256.fullmatch(version)):
+            or not isinstance(version, str) or not HEX_256.fullmatch(version)
+            or type(value["revision"]) is not int or value["revision"] < 1
+            or type(value["latest_captured"]) is not bool):
         raise ValueError("Published catalog observation identity is invalid")
     checked_at = _timestamp(value["last_checked_at"], "observation check time", no_later_than=generated_at)
 
@@ -224,10 +226,20 @@ def validate_public_catalog(projection: dict, *, now: datetime | None = None) ->
     if not isinstance(observations, list) or len(observations) > MAX_CATALOG_RECORDS:
         raise ValueError("Published catalog record count is invalid")
     records = [_observation(item, generated_at=generated_at, policy=policy) for item in observations]
-    identifiers = [record["id"] for record in records]
-    if len(identifiers) != len(set(identifiers)):
-        raise ValueError("Published catalog contains duplicate observation identities")
-    records.sort(key=lambda item: (item["acquisition"]["date"], item["grid"]["id"], item["id"]), reverse=True)
+    version_keys = [(record["id"], record["version"]) for record in records]
+    revisions = [(record["id"], record["revision"]) for record in records]
+    if len(version_keys) != len(set(version_keys)):
+        raise ValueError("Published catalog contains duplicate observation versions")
+    if len(revisions) != len(set(revisions)):
+        raise ValueError("Published catalog contains duplicate revision numbers")
+    latest_counts = {}
+    for record in records:
+        latest_counts[record["id"]] = latest_counts.get(record["id"], 0) + int(record["latest_captured"])
+    if any(count > 1 for count in latest_counts.values()):
+        raise ValueError("Published catalog marks multiple latest captured versions")
+    records.sort(key=lambda item: (
+        item["acquisition"]["date"], item["grid"]["id"], item["id"], item["revision"],
+    ), reverse=True)
     return {
         "state": "available",
         "schema": CATALOG_SCHEMA,
@@ -262,7 +274,7 @@ def load_public_catalog(path: str | Path | None, *, now: datetime | None = None)
 
 
 def resolve_memory_request(catalog: dict | None, requested: dict | None) -> tuple[dict | None, bool, bool]:
-    """Resolve ?memory=<stable ID> exactly; duplicate or absent IDs never fall back."""
+    """Resolve an exact observation/version pair; unpinned multi-version IDs fail closed."""
     if not isinstance(requested, dict) or "memory" not in requested:
         return None, False, False
     raw = requested.get("memory")
@@ -270,6 +282,17 @@ def resolve_memory_request(catalog: dict | None, requested: dict | None) -> tupl
         return None, True, True
     records = catalog.get("observations", []) if catalog and catalog.get("state") == "available" else []
     matches = [record for record in records if record["id"] == raw[0]]
-    if len(matches) != 1:
+    requested_version = requested.get("version")
+    if requested_version is None:
+        # Legacy unpinned links remain valid only while the ID maps to one revision.
+        if len(matches) != 1:
+            return None, True, True
+        return matches[0], True, False
+    if (not isinstance(requested_version, list) or len(requested_version) != 1
+            or not isinstance(requested_version[0], str)
+            or not HEX_256.fullmatch(requested_version[0])):
         return None, True, True
-    return matches[0], True, False
+    exact = [record for record in matches if record["version"] == requested_version[0]]
+    if len(exact) != 1:
+        return None, True, True
+    return exact[0], True, False

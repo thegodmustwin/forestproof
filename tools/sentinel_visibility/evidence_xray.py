@@ -60,7 +60,8 @@ def select_record(records: list[dict], *, identifier=None, acquired_date=None, g
 def _exact_href(record: dict) -> str:
     if record.get("record_kind") == "environmental-memory":
         identifier = quote(record["observation_id"], safe="")
-        return f"/atlas/geta?memory={identifier}#environmental-memory-record"
+        version = quote(record["version"], safe="")
+        return f"/atlas/geta?memory={identifier}&version={version}#environmental-memory-record"
     identifier = quote(record["observation_id"], safe="")
     grid = quote(record["grid"], safe="")
     acquired = quote(record["date"], safe="")
@@ -71,7 +72,7 @@ def _route_href(record: dict, destination: str) -> str:
     """Build a route link that carries one exact observation selection."""
     if record.get("record_kind") == "environmental-memory":
         target = "/visibility" if destination == "laboratory" else "/atlas/geta"
-        query = urlencode({"memory": record["observation_id"]})
+        query = urlencode({"memory": record["observation_id"], "version": record["version"]})
         return f"{target}?{query}#environmental-memory-record"
     if destination == "laboratory":
         query = urlencode({
@@ -230,6 +231,21 @@ def render_evidence_xray(
             "A shared key may later resolve to an explicit unavailable notice if its record is no longer published."
         )
 
+    revisions = []
+    if record and memory_record:
+        revisions = [item for item in records
+                     if item["observation_id"] == observation_id and item["version"] != record["version"]]
+    revision_markup = "".join(
+        f'<li><a href="{escape(_exact_href(item), quote=True)}">'
+        f'Revision {item["revision"]} · {escape(item["version"][:12])} · '
+        f'{"latest captured" if item["latest_captured"] else "earlier captured"} · exact version</a></li>'
+        for item in revisions[:8]
+    )
+    if len(revisions) > 8:
+        revision_markup += f'<li>{len(revisions) - 8:,} more retained revisions are not listed here.</li>'
+    if not revision_markup:
+        revision_markup = '<li data-xray-revisions-empty>No other captured revision is included in the reviewed archive.</li>'
+
     related = []
     if record:
         related = [item for item in records
@@ -263,6 +279,7 @@ def render_evidence_xray(
 <div><dt>Method and publication</dt><dd>{method_markup}</dd></div>
 <div><dt>Sample and uncertainty</dt><dd><span{attr("visible")}>{escape(visible)}</span> visible of <span{attr("sampled")}>{escape(sampled)}</span> sampled centres; <span{attr("vegetation")}>{escape(vegetation)}</span> classified as vegetation; <span{attr("unassessed")}>{escape(unassessed)}</span> remain unassessed.</dd></div>
 <div><dt>SCL code counts, 0–11</dt><dd>{classification_markup}</dd></div>
+{f'<div><dt>Other captured revisions</dt><dd><ul data-xray-revisions>{revision_markup}</ul></dd></div>' if memory_record else ''}
 <div><dt>Image context</dt><dd><span data-xray-image>{escape(image_text)}</span> {image_link}</dd></div>
 <div><dt>Related observations</dt><dd><ul data-xray-related>{related_markup}</ul></dd></div>
 <div><dt>Investigation relationship</dt><dd>No public investigation or outcome is linked to this observation.</dd></div>

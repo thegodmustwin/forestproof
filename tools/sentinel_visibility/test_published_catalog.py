@@ -46,6 +46,8 @@ class PublishedCatalogTests(unittest.TestCase):
         item_id = "S2A_36MZE_20261108_1_L2A"
         second["id"] = observation_id(datetime.fromisoformat(second["acquisition"]["date"]).date(), "T36MZE", item_id)
         second["version"] = "c" * 64
+        second["revision"] = 1
+        second["latest_captured"] = True
         second["source"]["native_record_id"] = item_id
         second["source"]["datatake_id"] = "GS2A_20261108T081122_010000_N05.13"
         second["source"]["asset_uri"] = (
@@ -96,8 +98,30 @@ class PublishedCatalogTests(unittest.TestCase):
     def test_duplicate_observation_ids_are_rejected(self):
         projection = projection_fixture()
         projection["observations"].append(copy.deepcopy(projection["observations"][0]))
-        with self.assertRaisesRegex(ValueError, "duplicate"):
+        with self.assertRaisesRegex(ValueError, "duplicate observation versions"):
             validate_public_catalog(projection, now=NOW)
+
+    def test_multiple_revisions_of_one_observation_are_valid_but_unpinned_links_are_ambiguous(self):
+        projection = projection_fixture()
+        original = projection["observations"][0]
+        newer = copy.deepcopy(original)
+        original["latest_captured"] = False
+        newer["version"] = "f" * 64
+        newer["revision"] = original["revision"] + 1
+        newer["latest_captured"] = True
+        projection["observations"].append(newer)
+        catalog = validate_public_catalog(projection, now=NOW)
+
+        found, requested, unavailable = resolve_memory_request(
+            catalog, {"memory": [original["id"],], "version": [original["version"]]},
+        )
+        self.assertTrue(requested)
+        self.assertFalse(unavailable)
+        self.assertEqual(found["version"], original["version"])
+        self.assertEqual(resolve_memory_request(catalog, {"memory": [original["id"]]}), (None, True, True))
+        self.assertEqual(resolve_memory_request(
+            catalog, {"memory": [original["id"]], "version": ["0" * 64]},
+        ), (None, True, True))
 
     def test_absent_or_invalid_file_does_not_activate_catalog(self):
         self.assertEqual(load_public_catalog(None, now=NOW)["state"], "disabled")

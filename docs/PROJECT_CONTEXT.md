@@ -8,6 +8,8 @@ Begin with [the public product guide](PUBLIC_GUIDE.md) for a plain-language tour
 **Repository:** public GitHub repository thegodmustwin/forestproof, default branch main
 **Purpose:** let a new person or coding agent understand the idea, its origin, what exists, what is only planned, and what must not be claimed.
 
+**Latest candidate context — 10 December 2026:** The `codex/forestproof-explore` draft now supports exact version-pinned Environmental Memory links and an all-approved-revisions catalog v3, with 30 focused local tests passing. It is still unmerged and undeployed. The catalog stays disabled and no real archive or production policy is active. See [current status](../execution/CURRENT_STATUS.md), [the repository map](PROJECT_MAP.md), and [the 10 December source-rights review](ENVIRONMENTAL_MEMORY_SOURCE_REVIEW_20261210.md) before treating any candidate as a public launch.
+
 ## One-sentence definition
 
 ForestProof helps organizations turn environmental observations into source-grounded evidence, human-owned investigations, documented responses, and measured follow-up. It is not another satellite globe and does not automatically decide that an observed change is illegal.

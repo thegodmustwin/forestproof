@@ -24,7 +24,7 @@ from tools.sentinel_visibility.project_visibility import BOUNDS, GRID_COUNTS, ob
 
 
 POLICY_SCHEMA = "forestproof.environmental_memory.policy.v1"
-CATALOG_SCHEMA = "forestproof.environmental_memory.public_catalog.v2"
+CATALOG_SCHEMA = "forestproof.environmental_memory.public_catalog.v3"
 OBSERVATION_SCHEMA = "forestproof.environmental_memory.observation.v1"
 SOURCE_PRODUCT = "copernicus-sentinel-2-l2a-scl"
 AREA_ID = "geta-provisional-research-rectangle-v1"
@@ -412,7 +412,7 @@ def ingest(report: dict, *, policy: dict, database: Path, now: datetime | None =
 
 
 def public_projection(*, policy: dict, database: Path, now: datetime | None = None) -> dict:
-    """Project only latest versions covered by the currently approved publication policy."""
+    """Project approved exact versions while preserving their captured revision history."""
     now = (now or datetime.now(UTC)).astimezone(UTC)
     policy_digest, normalized_policy = validate_policy(policy, now=now)
     if not database.is_file():
@@ -425,20 +425,26 @@ def public_projection(*, policy: dict, database: Path, now: datetime | None = No
         if connection.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
             raise ValueError("Environmental Memory archive integrity check failed")
         rows = connection.execute("""
-            SELECT o.observation_id, o.latest_version_id, o.last_checked_at,
-                   v.payload_json, c.asset_retrieved_at, c.measurement_at
+            SELECT o.observation_id, o.latest_version_id, v.version_id, v.revision,
+                   c.checked_at AS last_checked_at, v.payload_json,
+                   c.asset_retrieved_at, c.measurement_at
             FROM observations AS o
             JOIN observation_versions AS v
-              ON v.observation_id = o.observation_id AND v.version_id = o.latest_version_id
+              ON v.observation_id = o.observation_id
             JOIN source_checks AS c
               ON c.observation_id = o.observation_id
-             AND c.version_id = o.latest_version_id
-             AND c.checked_at = o.last_checked_at
+             AND c.version_id = v.version_id
+             AND c.checked_at = (
+                SELECT MAX(c2.checked_at)
+                FROM source_checks AS c2
+                WHERE c2.observation_id = o.observation_id
+                  AND c2.version_id = v.version_id
+             )
             JOIN publication_grants AS g
               ON g.observation_id = o.observation_id
-             AND g.version_id = o.latest_version_id
+             AND g.version_id = v.version_id
              AND g.policy_sha256 = ?
-            ORDER BY o.acquired_on DESC, o.grid_id ASC
+            ORDER BY o.acquired_on DESC, o.grid_id ASC, o.observation_id ASC, v.revision DESC
         """, (policy_digest,)).fetchall()
     finally:
         connection.close()
@@ -450,7 +456,9 @@ def public_projection(*, policy: dict, database: Path, now: datetime | None = No
         # Explicit published fields only. Internal policy/audit tables never reach the browser.
         observations.append({
             "id": row["observation_id"],
-            "version": row["latest_version_id"],
+            "version": row["version_id"],
+            "revision": row["revision"],
+            "latest_captured": row["version_id"] == row["latest_version_id"],
             "last_checked_at": row["last_checked_at"],
             "acquisition": payload["acquisition"],
             "area": payload["area"],
