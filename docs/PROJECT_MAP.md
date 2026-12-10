@@ -4,6 +4,8 @@
 
 The local `codex/release-candidate-20261211` worktree integrates PR #65 followed by PR #66 and preserves both dated documentation histories. It has no effect on GitHub or Contabo. See [the current bounded source report](SENTINEL2_BOUNDED_ACCESS_20261211.md) for the side-by-side Earth Search legacy/C1 query, small C1 object checks, terms/metadata discrepancy and remaining gates. The current implementation only selects the legacy collection; C1 has not been integrated or selected.
 
+Current Contabo routing was checked read-only on 11 December: `/welcome`, `/visibility`, `/atlas/geta`, `/discovery`, `/tour`, and `/guide` returned 200; `/` returned 401. This is reachability evidence for the hosted research preview, not a deployment of the local candidate or proof of fresh data.
+
 ## Version-pinned Environmental Memory adapter — 10 December 2026
 
 The `codex/forestproof-explore` candidate connects `/atlas/geta`, `/discovery`, and `/visibility` with stable observation identity. The separate retained-record path accepts only the v3 allowlisted projection exported by `tools/sentinel_visibility/environmental_memory.py`, and only when an operator explicitly sets `FORESTPROOF_PUBLIC_CATALOG_PATH`. The default is disabled. A missing, invalid, or expired file makes the archive unavailable without replacing or disabling the rolling report. The web process never reads the private SQLite ledger or its source receipts.

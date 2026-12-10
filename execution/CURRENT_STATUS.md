@@ -8,6 +8,8 @@ The bounded [Sentinel-2 access report](../docs/SENTINEL2_BOUNDED_ACCESS_20261211
 
 The public archive stays disabled. Sentinel-2 SCL is a surface-visibility layer, not a disturbance alert. The hosted Contabo version was not changed. No credentials, subscription, payment, or provider account was used.
 
+**Current Contabo read-only route check (11 December):** `/welcome`, `/visibility`, `/atlas/geta`, `/discovery`, `/tour`, and `/guide` returned HTTP 200; `/` returned HTTP 401. This confirms the research preview pages are reachable and the root route is gated. It does not identify the deployed commit, verify data freshness, test an authenticated private case route, or show the local release candidate on the host.
+
 **Local verification on the integration candidate:** 39 focused Environmental Memory, catalog, Atlas-route, and Discovery tests passed. `node --check` passed for the public-atlas smoke script and the three changed browser scripts; the staged whitespace check passed. The PR #65 NASA decoder tests could not start because NumPy is not installed. Full Node 20/24 web checks, API dependency/audit jobs, browser/owner smoke and Docker-dependent CI steps were not run locally: this machine has Node 22 and no web `node_modules`. The separate PR heads have passing hosted checks, but that does not substitute for combined CI on this candidate.
 
 ## Version-pinned Environmental Memory candidate — 10 December 2026

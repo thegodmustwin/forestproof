@@ -10,6 +10,8 @@ A bounded same-window Sentinel-2 comparison found 7 paired dates in the current 
 
 Release order: complete the combined candidate checks; review the candidate; get owner authorization before external merge/deploy; verify Contabo routes and rollback; then, separately, qualify and approve one source/area policy before any genuine archive activation. Public Explore research release and operational Live launch remain distinct milestones.
 
+The 11 December read-only Contabo check found `/welcome`, `/visibility`, `/atlas/geta`, `/discovery`, `/tour`, and `/guide` online (HTTP 200), while `/` is gated (HTTP 401). It verifies current route reachability only; it does not identify the deployed revision or verify the unpushed candidate.
+
 ## 2026-12-08 deployment and recovery checkpoint
 
 The public research route and protected synthetic app are reachable on Contabo; no live feed is active. The owner's private review archive restores locally but is not part of the shared demo database or a verified independent server backup. Continue source/area qualification and implement a separate LIVE identity/storage path before the owner-only pilot. See [the full checkpoint](LAUNCH_CHECKPOINT_20261208.md).
