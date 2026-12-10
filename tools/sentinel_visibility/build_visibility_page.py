@@ -4,10 +4,14 @@ from __future__ import annotations
 
 import argparse
 from datetime import UTC, datetime, timedelta
+from html import escape
 from pathlib import Path
 from string import Template
 
 from tools.sentinel_visibility.project_visibility import project
+from tools.sentinel_visibility.evidence_xray import render_evidence_xray, report_records, select_record
+from tools.sentinel_visibility.catalog_views import render_catalog_section
+from tools.sentinel_visibility.observation_selection import resolve_request
 from tools.source_status.build_source_status import day_label, read_report, time_label, write_page
 
 
@@ -40,9 +44,9 @@ TIME_MACHINE = r'''
    <p class="time-help" data-time-help>Two published crops share the same source window and grid. Their dates and source images remain distinct.</p>
    <p class="time-failure" role="status" data-time-failure hidden></p>
   </div><div class="time-evidence"><p class="eyebrow">Read the evidence</p><h3>What can we actually see?</h3><dl>
-    <div><dt>08 November 2026 · T36MZE</dt><dd data-time-coverage="2026-11-08">See the dated report above for coverage.</dd></div>
-    <div><dt>13 November 2026 · T36MZE</dt><dd data-time-coverage="2026-11-13">See the dated report above for coverage.</dd></div>
-   </dl><p class="time-limit"><strong>Visibility is not forest loss.</strong> Clouds and other unassessed areas limit comparison. Different appearances alone do not establish change, its cause or legality.</p>
+    <div><dt>08 November 2026 · T36MZE</dt><dd><span data-time-coverage="2026-11-08">See the dated report above for coverage.</span><a class="time-exact" data-time-exact="2026-11-08" href="/atlas/geta?observation=fp-s2-scl-geta-20261108-t36mze&amp;grid=T36MZE&amp;date=2026-11-08#obs-fp-s2-scl-geta-20261108-t36mze" aria-label="Open the exact 8 November 2026 T36MZE report record in the Atlas">Open this report record in Atlas →</a></dd></div>
+    <div><dt>13 November 2026 · T36MZE</dt><dd><span data-time-coverage="2026-11-13">See the dated report above for coverage.</span><a class="time-exact" data-time-exact="2026-11-13" href="/atlas/geta?observation=fp-s2-scl-geta-20261113-t36mze&amp;grid=T36MZE&amp;date=2026-11-13#obs-fp-s2-scl-geta-20261113-t36mze" aria-label="Open the exact 13 November 2026 T36MZE report record in the Atlas">Open this report record in Atlas →</a></dd></div>
+   </dl><p class="time-help">Each link keeps its own date and grid. If that record has left the rolling report, Atlas will say it is unavailable instead of substituting a different pass.</p><p class="time-limit"><strong>Visibility is not forest loss.</strong> Clouds and other unassessed areas limit comparison. Different appearances alone do not establish change, its cause or legality.</p>
    <p class="time-source">Same 335 × 333 pixel source window, UTM grid and 10 m image resolution; coverage is sampled at 20 m. <a href="/assets/geta-context.json">View published source identities and provenance</a> · <a href="/guide#satellite-imagery">How to interpret imagery</a>.</p>
   </div></div>
  </div>
@@ -59,33 +63,48 @@ def percent_label(visible: int, sampled: int) -> str:
     return f"{percent:.1f}%"
 
 
-def grid_row(tile: dict) -> str:
+def grid_row(tile: dict, *, acquired_on: str | None = None) -> str:
     visible, sampled = tile["visible"], tile["sampled"]
     percent = 100 * visible / sampled
     display = percent_label(visible, sampled)
+    observation_id = tile.get("observation_id")
+    exact_link = ""
+    attributes = ""
+    if acquired_on and isinstance(observation_id, str):
+        basis = escape(str(tile.get("identity_basis", "forestproof-derived-date-grid")), quote=True)
+        safe_id = escape(observation_id, quote=True)
+        attributes = f' id="obs-{safe_id}" data-observation-id="{safe_id}" data-identity-basis="{basis}"'
+        href = f"/atlas/geta?observation={observation_id}&grid={tile['grid']}&date={acquired_on}#obs-{observation_id}"
+        exact_link = f'<a class="observation-exact-link" href="{href}">Open this exact observation →</a>'
+    vegetation_detail = f"{tile['vegetation']:,} classified as vegetation"
+    if exact_link:
+        vegetation_detail += f" · {exact_link}"
     return f"""
-<li class="grid-row" data-grid="{tile["grid"]}" data-visible="{visible}"
+<li class="grid-row"{attributes} data-grid="{tile["grid"]}" data-visible="{visible}"
     data-sampled="{sampled}" data-vegetation="{tile["vegetation"]}">
   <span class="grid-name">{tile["grid"]}</span>
   <div class="track" aria-hidden="true"><span style="width:{percent:.6f}%"></span></div>
   <span class="reading"><strong>{display}</strong><span>{visible:,} of {sampled:,} visible</span></span>
-  <span class="vegetation">{tile["vegetation"]:,} classified as vegetation</span>
+  <span class="vegetation">{vegetation_detail}</span>
 </li>"""
 
 
-def scene(day: dict, *, latest: bool = False) -> str:
+def scene(day: dict, *, latest: bool = False, exact_links: bool = False) -> str:
     date = day["date"]
-    pass_time = f'<time datetime="{date.isoformat()}">{day_label(date)}</time>'
+    pass_time = day_label(date)
     caption = '<p class="eyebrow">Latest pass in this report</p>' if latest else ""
-    rows = "\n".join(grid_row(tile) for tile in day["tiles"])
+    rows = "\n".join(
+        grid_row(tile, acquired_on=date.isoformat() if exact_links else None)
+        for tile in day["tiles"]
+    )
     return f"""
-<article class="pass{' latest' if latest else ''}" data-observation-date="{date.isoformat()}">
+<article class="pass{' latest' if latest else ''}" id="pass-{date.isoformat()}" data-observation-date="{date.isoformat()}">
   <header>{caption}<h2>{pass_time}</h2></header>
   <ul class="grids" aria-label="Visibility by tile">{rows}</ul>
 </article>"""
 
 
-def explorer(acquisitions: list) -> str:
+def explorer(acquisitions: list, evidence_xray: str) -> str:
     latest = acquisitions[0]
     grid_buttons = "\n".join(
         f'<button class="grid-choice" type="button" data-select-grid="{tile["grid"]}" '
@@ -168,12 +187,29 @@ def explorer(acquisitions: list) -> str:
     </div>
   </div>
   </div>
+  {evidence_xray}
   <div class="continue-workflow"><div><p class="eyebrow">From a signal to a decision</p><h3>Now try the human part.</h3><p>Practise reviewing a fictional signal, choosing a response and recording what to check next. Your selected real observation is not imported into the practice case.</p></div><a class="continue-link" href="/tour">Try the case walkthrough</a></div>
   <p class="sr-only" role="status" aria-live="polite" data-selection-announcement></p>
 </section>"""
 
 
-def render(snapshot: dict | None, *, now: datetime, public: bool = False, failed_at: datetime | None = None) -> str:
+def _request_notice(snapshot, requested):
+    selection, has_request, unavailable = resolve_request(snapshot, requested)
+    if not has_request or not unavailable:
+        return ""
+    details = []
+    if selection and selection.get("date"):
+        details.append(f"Requested date: {escape(selection['date'])}.")
+    if selection and selection.get("grid"):
+        details.append(f"Grid: {escape(selection['grid'])}.")
+    detail = " ".join(details)
+    return f'''<section class="request-status" role="status" data-visibility-request-status>
+<strong>Exact observation unavailable.</strong> {detail} This record is not in the current published report. ForestProof will not replace it with a different date. <a href="/discovery">Search observations currently published →</a>
+</section>'''
+
+
+def render(snapshot: dict | None, *, now: datetime, public: bool = False,
+           failed_at: datetime | None = None, requested=None, catalog=None) -> str:
     template = Template(TEMPLATE.read_text(encoding="utf-8"))
     masthead = (
         '<nav class="public-nav" aria-label="Page navigation">'
@@ -206,10 +242,13 @@ def render(snapshot: dict | None, *, now: datetime, public: bool = False, failed
     if snapshot is None:
         return template.substitute(
             **chrome,
-            content="""<section class="unavailable">
+            content=_request_notice(None, requested) + """<section class="unavailable">
 <h2>Visibility report unavailable</h2>
 <p>Check back after ForestProof has verified a Sentinel-2 report for this area.</p>
-</section>""",
+</section>""" + (render_catalog_section(
+                catalog, requested=requested, destination="atlas", include_entries=False,
+                heading="Historical archive",
+            ) if public else ""),
             attribution="Copernicus Sentinel-2 Level-2A",
         )
 
@@ -230,7 +269,10 @@ def render(snapshot: dict | None, *, now: datetime, public: bool = False, failed
     else:
         status = f'<p class="status"><strong>Report verified</strong> {time_label(checked)}.</p>'
 
-    archive = "\n".join(scene(day, latest=index == 0) for index, day in enumerate(acquisitions))
+    archive = "\n".join(
+        scene(day, latest=index == 0, exact_links=public)
+        for index, day in enumerate(acquisitions)
+    )
     history = f"""
 <details class="archive" data-observation-archive open>
 <summary>All sampled passes</summary>
@@ -246,9 +288,35 @@ def render(snapshot: dict | None, *, now: datetime, public: bool = False, failed
 </details>"""
     years = sorted({day["date"].year for day in acquisitions})
     attribution = " · ".join(f"Contains modified Copernicus Sentinel data [{year}]" for year in years)
+    records = report_records(acquisitions)
+    selection, has_request, unavailable = resolve_request(snapshot, requested)
+    if has_request:
+        selected_record = None if unavailable else select_record(
+            records,
+            identifier=selection.get("observation"),
+            acquired_date=selection.get("date"),
+            grid=selection.get("grid"),
+        )
+    else:
+        selected_record = select_record(records)
+    evidence_xray = render_evidence_xray(
+        records,
+        record=selected_record,
+        checked=checked,
+        dynamic=True,
+        destination="atlas",
+    )
     return template.substitute(
         **chrome,
-        content=status + (explorer(acquisitions) if public else "") + READING_GUIDE + history + method,
+        content=(
+            _request_notice(snapshot, requested) + status
+            + (render_catalog_section(
+                catalog, requested=requested, destination="atlas", include_entries=False,
+                heading="Historical archive",
+            ) if public else "")
+            + (explorer(acquisitions, evidence_xray) if public else "")
+            + READING_GUIDE + history + method
+        ),
         attribution=attribution,
     )
 
