@@ -62,6 +62,18 @@
     for (const name of ['type', 'place', 'date', 'source', 'quality']) fields[name].value = '';
     update();
   }));
+  document.querySelectorAll('[data-quality-suggestion]').forEach(button => button.addEventListener('click', () => {
+    fields.q.value = '';
+    for (const name of ['type', 'place', 'date', 'source', 'quality']) fields[name].value = '';
+    fields.quality.value = button.dataset.qualitySuggestion;
+    update();
+  }));
+  document.querySelectorAll('[data-quality-suggestion]').forEach(button => button.addEventListener('click', () => {
+    fields.q.value = '';
+    for (const name of ['type', 'place', 'date', 'source', 'quality']) fields[name].value = '';
+    fields.quality.value = button.dataset.qualitySuggestion;
+    update();
+  }));
   if (navigator.clipboard?.writeText && window.isSecureContext) {
     copy.hidden = false;
     copy.addEventListener('click', async () => {

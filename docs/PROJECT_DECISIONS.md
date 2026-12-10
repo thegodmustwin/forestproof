@@ -1,5 +1,17 @@
 # ForestProof — decision and context ledger
 
+## Exact-version public memory and Sentinel rights checkpoint — 10 December 2026
+
+Public archive links identify both the stable observation and the exact SHA-256 version. The public catalog projects every version with an explicit grant under the active policy, records its revision number and whether it is the latest revision captured in the ledger, and never maps an ambiguous unpinned legacy URL to a preferred version. Expired, missing or invalid catalogs disable the archive while leaving the rolling report separate. This contract is v3 and remains an unmerged, undeployed candidate.
+
+The Copernicus Sentinel legal notice provides a strong general basis for lawful public reuse of derived Sentinel-2 visibility measurements with the required modified-data attribution. Earth Search is free-to-use but best-effort; the AWS dataset registry reports historical backfill paused. Public access without an AWS account does not settle ForestProof's transfer/hosting costs. Record the exact review and remaining evidence in [the 10 December source review](ENVIRONMENTAL_MEMORY_SOURCE_REVIEW_20261210.md). Do not treat this research as approval to ingest or activate a production archive: retain the fail-closed gate, provisional-area label and owner's explicit policy decision.
+
+## Durable observation identity and gated memory — 9 December 2026
+
+Treat a public observation link as a request for one exact source/date/grid/product record. Stable identity must include a validated provider item when available; date/grid fallback is limited to non-archival report cases. If the record is outside the current report/archive, explain that it is unavailable and never silently choose a clearer or newer pass. The current report remains a one-to-three-acquisition rolling projection.
+
+Environmental Memory is a separate, source-and-area-specific capability. Retention, derived measurements, source metadata publication and measurement publication need explicit reviewed permission, pinned terms and attribution. The first SQLite module is a local candidate and may not ingest or publish until policy is actually verified; it does not imply that source ownership, licensing or the provisional Geta rectangle authorizes retention or redistribution. Keep the service on the current rolling projection until a reviewed cumulative catalog is available. No deployment or launch scope changes by this decision.
+
 ## Planet to landscape to evidence — 20 November 2026
 
 The owner supplied a detailed Living Atlas 2 transformation directive and authorized replacing misaligned visual elements. Deliver a connected planetary entrance and real Geta atlas first; preserve the existing observation report, source semantics and protected workflows. MapLibre stays within the existing stack. Use bounded self-hosted terrain with inspected source rights instead of introducing a paid map service. Keep clear performance budgets and a functional 2D/no-WebGL experience. The historical research extent may be displayed as a provisional research rectangle; it must not become an official forest boundary or a claim of live alert eligibility.

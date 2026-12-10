@@ -1,5 +1,26 @@
 # Next Actions
 
+## Current priority — release stabilization and source qualification — 11 December 2026
+
+1. Complete and verify the local combined #65 → #66 release candidate. Keep PRs draft and production untouched until the owner reviews the combined result.
+2. Inspect a bounded set of C1 pixels with a reproducible raster environment; the current 4 KiB reads validate file signatures only. Preserve the default install path and do not add large dependencies without need.
+3. Resolve the source-policy ambiguity: C1's live STAC metadata says `proprietary`, its license link points to the Copernicus notice, and the current Element84 collection notes label the C1 public-dataset mapping `tbd`. Decide an exact collection and source/area retention/publication policy only after this is reconciled. Do not switch the existing legacy adapter silently.
+4. Repeat the bounded refresh on the intended host to measure catalog and asset failures, retries, host transfer/CPU/storage use, and stale behavior. Current measurements came from the Windows workstation and do not estimate Contabo cost.
+5. Only after owner approval, ingest a small genuine sample into Environmental Memory, replay it to prove no duplicate records and exact-version retrieval, publish only the allowlisted projection, and independently restore the ledger plus permitted source receipt.
+6. Keep the disturbance-alert pilot separate: qualify native eligibility, repeat useful alert records, access/quota/cost, attribution and reuse for an approved operating area; then complete owner authentication, isolated LIVE storage and the real review→response→follow-up→dossier loop.
+
+**Current release boundary:** the existing public research preview can be shared with its research limits. A cumulative genuine archive is not active. A live public forest-monitoring product and owner-only live pilot are not ready.
+
+## Current product and launch checkpoint — 10 December 2026
+
+The `codex/forestproof-explore` candidate connects the public research journey and includes a fail-closed optional archive reader. Catalog v3 retains every exact source version approved by the current policy; Atlas, Discovery and Evidence X-Ray links carry both observation ID and version hash. Unpinned legacy URLs become unavailable when an observation has multiple revisions instead of silently selecting the latest. `FORESTPROOF_PUBLIC_CATALOG_PATH` stays unset by default; tests use temporary synthetic projections only. No production policy, real archive or live source is active. The rolling one-to-three-pass report and hosted site are unchanged. PR #66 remains draft/unmerged; PR #65 is separate and draft/unmerged. No paid service, secret, deployment or public data release was activated.
+
+The 10 December [source-rights and access review](../docs/ENVIRONMENTAL_MEMORY_SOURCE_REVIEW_20261210.md) finds a strong general basis in Copernicus terms for lawful public communication of derived Sentinel-2 measurements with the prescribed attribution. It also records that Earth Search's API is best-effort, the AWS registry reports historical backfill paused, and ForestProof's actual bandwidth/compute costs and repeat access remain unmeasured. This is a rights assessment, not the owner-approved production policy.
+
+**Next steps, in order:** (1) Review the two passing draft PRs and choose their merge order. Their implementation files do not overlap, but a branch-to-branch merge simulation found content conflicts in `PROJECT_BRAIN.md`, `execution/CURRENT_STATUS.md`, and `execution/NEXT_ACTIONS.md`; preserve both dated checkpoints and rerun CI after resolving them. Neither PR was merged or marked ready. (2) Keep the real archive disabled while measuring a small consecutive-date retrieval through the intended access route, including gaps, retries, lag, bytes transferred, and cost on the owner's hosting plan; use no paid service. (3) Once that evidence is reviewed, create an explicitly scoped owner-approved source/area policy and ingest a small genuine history only under it; replay to verify idempotency and exact revision retrieval. (4) Separately qualify a record-level disturbance feed and operating area. (5) Finish production owner identity, isolated live storage, one genuine observation through review/action/follow-up/dossier, and independently controlled recovery. No merge, deployment, paid service, or production data activation is included in this code milestone.
+
+The live public launch remains governed by the [7 December launch checkpoint](LAUNCH_CHECKPOINT_20261207.md). The operational gates remain: source eligibility over a clearly described area; repeat usable observations; costs, quota, attribution and reuse; production owner identity and isolated live storage; one approved genuine record through human review and follow-up; and independent restore of its dossier and permitted receipt. A source key, source footprints, synthetic test records, or public visibility page do not satisfy those gates.
+
 ## Current priority sequence — 8 December 2026
 
 The [8 December launch checkpoint](LAUNCH_CHECKPOINT_20261208.md) records the completed local recovery test and read-only Contabo audit. Keep the private owner-review database separate from the shared synthetic preview database; do not copy it into that volume.

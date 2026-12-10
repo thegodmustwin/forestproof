@@ -1,5 +1,15 @@
 # ForestProof Roadmap
 
+## Release stabilization — 11 December 2026
+
+**Explore 1.0 remains PARTIAL.** A local release candidate combines PR #65 then #66 and keeps both historical checkpoints after resolving the three shared documentation conflicts. Combined checks and owner review remain. Neither GitHub PR was merged; the Contabo release was not changed. The exact PRs and branch are attached to this Codex chat.
+
+A bounded same-window Sentinel-2 comparison found 7 paired dates in the current legacy collection and 8 in C1; six C1 SCL objects passed limited range checks. Pixel usefulness, stable repeat access, host cost, C1 source-policy interpretation, and real archive replay/recovery are still open. The public archive is disabled. Sentinel-2 coverage must not be presented as a forest-disturbance alert feed. See [bounded access qualification](../docs/SENTINEL2_BOUNDED_ACCESS_20261211.md).
+
+**Local verification on the integration candidate:** 39 focused Environmental Memory, catalog, Atlas-route, and Discovery tests passed. `node --check` passed for the public-atlas smoke script and the three changed browser scripts; the staged whitespace check passed. The PR #65 NASA decoder tests could not start because NumPy is not installed. Full Node 20/24 web checks, API dependency/audit jobs, browser/owner smoke and Docker-dependent CI steps were not run locally: this machine has Node 22 and no web `node_modules`. The separate PR heads have passing hosted checks, but that does not substitute for combined CI on this candidate.
+
+Release order: complete the combined candidate checks; review the candidate; get owner authorization before external merge/deploy; verify Contabo routes and rollback; then, separately, qualify and approve one source/area policy before any genuine archive activation. Public Explore research release and operational Live launch remain distinct milestones.
+
 ## 2026-12-08 deployment and recovery checkpoint
 
 The public research route and protected synthetic app are reachable on Contabo; no live feed is active. The owner's private review archive restores locally but is not part of the shared demo database or a verified independent server backup. Continue source/area qualification and implement a separate LIVE identity/storage path before the owner-only pilot. See [the full checkpoint](LAUNCH_CHECKPOINT_20261208.md).
@@ -11,6 +21,10 @@ Freeze nonessential feature work while qualifying one complete operational slice
 ## Living Atlas product experience
 
 The current design milestone connects the public observatory to readable source coverage and the protected evidence workflow. It includes canonical tokens, a NASA-based orbital entry, dated pass exploration, map lifecycle repair, on-demand terrain and selected-case lineage. Source qualification and production owner/recovery work continue as launch requirements.
+
+**Explore 1.0 — PARTIAL, review candidate updated 10 December:** Atlas, Discovery and the observation laboratory share an Evidence X-Ray; exact IDs, dates and grids follow records between Atlas and lab. Catalog v3 preserves every policy-granted version of an observation, pins every generated archive link to its exact version hash, and fails closed for ambiguous unpinned links. The catalog path remains opt-in and disabled; no production policy or real cumulative record is approved or loaded. Thirty focused Environmental Memory, catalog and route tests pass locally; all six hosted Actions jobs pass on commit `363707c` ([run 48500003269](https://github.com/thegodmustwin/forestproof/actions/runs/48500003269)). The exact-version route was rendered locally with a prominent synthetic-fixture warning; mobile rendering remains unchecked. The source-rights review finds a strong general Copernicus basis for lawful public reuse with attribution, but Earth Search is best-effort, historical backfill is paused, and our host cost/repeated access are not measured. See [source review](../docs/ENVIRONMENTAL_MEMORY_SOURCE_REVIEW_20261210.md). PR #66 remains draft/unmerged; PR #65 is separate. Their implementation files are separate, but three shared status/context files conflict in a merge simulation and need a careful merge order and CI rerun. Do not call this a live feed, cumulative public archive, or Explore 1.0 release; no deployment occurred.
+
+The time rail remains one component of Explore, not the release destination. It uses the one-to-three-acquisition public rolling report and is not a live alert feed or cumulative archive. The reviewed Environmental Memory history is opt-in, exact-versioned and still unactivated.
 
 ## Public understanding milestone
 
