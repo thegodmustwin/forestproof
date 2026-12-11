@@ -1,5 +1,9 @@
 # ForestProof — decision and context ledger
 
+## Pre-merge archive integrity clarification — 11 December 2026
+
+The public reader recomputes the canonical content digest for each exact archived observation version, excluding later check/retrieval timestamps. This detects a mismatch between published record content and its version ID. A plain SHA-256 digest is not a signature and cannot prove source authenticity, capture provenance, policy approval, or the truth of a measurement. Keep the reader opt-in and the real archive disabled until source/area approval and the separate operational controls exist.
+
 ## Exact-version public memory and Sentinel rights checkpoint — 10 December 2026
 
 Public archive links identify both the stable observation and the exact SHA-256 version. The public catalog projects every version with an explicit grant under the active policy, records its revision number and whether it is the latest revision captured in the ledger, and never maps an ambiguous unpinned legacy URL to a preferred version. Expired, missing or invalid catalogs disable the archive while leaving the rolling report separate. This contract is v3 and remains an unmerged, undeployed candidate.

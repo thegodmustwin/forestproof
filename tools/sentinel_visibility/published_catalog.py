@@ -19,8 +19,11 @@ from tools.sentinel_visibility.environmental_memory import (
     AREA_LABEL,
     ASSET_HOST,
     CATALOG_SCHEMA,
+    OBSERVATION_IDENTITY_KIND,
+    OBSERVATION_SCHEMA,
     ITEM_ID,
     SOURCE_PRODUCT,
+    content_version_id,
 )
 from tools.sentinel_visibility.project_visibility import BOUNDS, GRID_COUNTS, observation_id
 
@@ -205,6 +208,29 @@ def _observation(value: dict, *, generated_at: datetime, policy: dict) -> dict:
     if (not isinstance(limitations, list) or not limitations or len(limitations) > 20
             or any(not isinstance(item, str) or not item.strip() or len(item) > 500 for item in limitations)):
         raise ValueError("Published catalog limitations are missing")
+
+    # The version ID is the canonical digest of the immutable observation
+    # payload written by Environmental Memory. Retrieval/check timestamps are
+    # intentionally attached by the projection and do not create a new version.
+    versioned_source = {
+        **source,
+        "asset_evidence": {key: item for key, item in evidence.items() if key != "retrieved_at"},
+    }
+    versioned_measurement = {key: item for key, item in measurement.items() if key != "measured_at"}
+    versioned_payload = {
+        "schema": OBSERVATION_SCHEMA,
+        "observation_id": identifier,
+        "identity_kind": OBSERVATION_IDENTITY_KIND,
+        "area": area,
+        "acquisition": {"date": acquired.isoformat(), "datetime": acquired_at.isoformat()},
+        "grid": grid,
+        "source": versioned_source,
+        "measurement": versioned_measurement,
+        "limitations": limitations,
+    }
+    if content_version_id(versioned_payload) != version:
+        raise ValueError("Published catalog content digest does not match its exact version")
+
     return {
         **value,
         "acquisition": {"date": acquired.isoformat(), "datetime": acquired_at.isoformat()},

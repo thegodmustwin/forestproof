@@ -44,6 +44,11 @@ jobs:
         env:
           FORESTPROOF_CHROME_EXECUTABLE: /usr/bin/google-chrome
           FORESTPROOF_SCREENSHOT_DIR: ${{ runner.temp }}/forestproof-public-atlas
+      - name: Verify exact-version archive on desktop and mobile
+        run: node apps/web/scripts/smoke-public-archive.mjs
+        env:
+          FORESTPROOF_CHROME_EXECUTABLE: /usr/bin/google-chrome
+          FORESTPROOF_SCREENSHOT_DIR: ${{ runner.temp }}/forestproof-public-atlas
       - uses: actions/upload-artifact@v4
         if: always()
         with:

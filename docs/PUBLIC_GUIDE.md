@@ -1,6 +1,6 @@
 # ForestProof public product guide
 
-Updated 7 December 2026, Africa/Nairobi.
+Updated 11 December 2026, Africa/Nairobi.
 
 ## Geographic product evolution
 
@@ -41,6 +41,16 @@ The public visibility report covers the Provisional Geta research area in Kenya.
 Visitors can compare recent sampled Sentinel-2 passes, see how much of the sampled area was usable on each pass, and read the source-check timestamp. The report has an explicit unavailable state. It retains the last verified report if a refresh fails and labels failed or overdue checks.
 
 The homepage links directly to the report and describes an illustrative review and follow-up workflow. Public access uses HTTPS. The report service is read-only and separate from the protected case application.
+
+The public preview does **not** publish current forest-disturbance alerts. Its Sentinel-2 measurements describe sampled optical visibility: they show where a scene could support a surface observation, not whether a forest changed. The interactive case walkthrough is fictional, and the protected case application remains a synthetic DEMO.
+
+## Trace an observation and its limits
+
+Atlas, Discovery and the observation laboratory can carry a stable observation key across pages. Open **Evidence X-Ray** to inspect the source and product, acquisition and grid, ForestProof's report-check time, measured counts and their limits. An observation key identifies a record in ForestProof; it does not prove that a disturbance occurred or establish its cause or legality.
+
+ForestProof also has an optional, version-pinned Environmental Memory archive reader. It is not connected to the hosted preview: no public archive path, approved publication policy or cumulative real record is configured. If a reviewed archive is enabled later, each link will name both the observation and its exact content version. A missing or unverifiable version is shown as unavailable rather than silently replaced. Opening an archived record does not change the current rolling map or its measurements; the archive and rolling report are separate views.
+
+A version's SHA-256 digest checks that its published measurement payload matches the named version. It is not a digital signature, proof of source authenticity, proof of legal permission, or proof that the measurement is true. Source, policy and acquisition claims still need their own evidence and review.
 
 ## Read the report in five minutes
 

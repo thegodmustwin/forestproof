@@ -26,6 +26,7 @@ from tools.sentinel_visibility.project_visibility import BOUNDS, GRID_COUNTS, ob
 POLICY_SCHEMA = "forestproof.environmental_memory.policy.v1"
 CATALOG_SCHEMA = "forestproof.environmental_memory.public_catalog.v3"
 OBSERVATION_SCHEMA = "forestproof.environmental_memory.observation.v1"
+OBSERVATION_IDENTITY_KIND = "forestproof-source-date-grid-item"
 SOURCE_PRODUCT = "copernicus-sentinel-2-l2a-scl"
 AREA_ID = "geta-provisional-research-rectangle-v1"
 AREA_LABEL = "Provisional Geta research area"
@@ -51,6 +52,11 @@ def _aware(value, label: str) -> datetime:
 
 def _canonical(value) -> str:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def content_version_id(payload: dict) -> str:
+    """Return the stable digest for one canonical, immutable observation payload."""
+    return sha256(_canonical(payload).encode("utf-8")).hexdigest()
 
 
 def validate_policy(policy: dict, *, now: datetime | None = None) -> tuple[str, dict]:
@@ -183,7 +189,7 @@ def _record(report: dict, day: dict, tile: dict, *, now: datetime) -> dict:
     payload = {
         "schema": OBSERVATION_SCHEMA,
         "observation_id": record_id,
-        "identity_kind": "forestproof-source-date-grid-item",
+        "identity_kind": OBSERVATION_IDENTITY_KIND,
         "area": {
             "id": AREA_ID,
             "label": AREA_LABEL,
@@ -234,7 +240,7 @@ def _record(report: dict, day: dict, tile: dict, *, now: datetime) -> dict:
         "measurement_at": measured_at.isoformat(),
         "payload": payload,
         "payload_json": _canonical(payload),
-        "version_id": sha256(_canonical(payload).encode("utf-8")).hexdigest(),
+        "version_id": content_version_id(payload),
     }
 
 

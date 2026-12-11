@@ -9,7 +9,13 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from tools.sentinel_visibility.environmental_memory import ingest, public_projection
+from tools.sentinel_visibility.environmental_memory import (
+    OBSERVATION_IDENTITY_KIND,
+    OBSERVATION_SCHEMA,
+    content_version_id,
+    ingest,
+    public_projection,
+)
 from tools.sentinel_visibility.project_visibility import observation_id
 from tools.sentinel_visibility.published_catalog import (
     load_public_catalog,
@@ -26,6 +32,31 @@ def projection_fixture():
         policy = approved_policy()
         ingest(report(), policy=policy, database=database, now=NOW)
         return public_projection(policy=policy, database=database, now=NOW)
+
+
+def _version_for(record):
+    """Mirror the immutable payload boundary; check timestamps are excluded."""
+    source = copy.deepcopy(record["source"])
+    source["asset_evidence"].pop("retrieved_at")
+    measurement = copy.deepcopy(record["measurement"])
+    measurement.pop("measured_at")
+    return content_version_id({
+        "schema": OBSERVATION_SCHEMA,
+        "observation_id": record["id"],
+        "identity_kind": OBSERVATION_IDENTITY_KIND,
+        "area": record["area"],
+        "acquisition": record["acquisition"],
+        "grid": record["grid"],
+        "source": source,
+        "measurement": measurement,
+        "limitations": record["limitations"],
+    })
+
+
+def _make_new_revision(record, digest_char):
+    record["source"]["entity_tag"] = '"' + digest_char * 32 + '"'
+    record["source"]["source_sha256"] = digest_char * 64
+    record["version"] = _version_for(record)
 
 
 class PublishedCatalogTests(unittest.TestCase):
@@ -45,7 +76,6 @@ class PublishedCatalogTests(unittest.TestCase):
         second = copy.deepcopy(original)
         item_id = "S2A_36MZE_20261108_1_L2A"
         second["id"] = observation_id(datetime.fromisoformat(second["acquisition"]["date"]).date(), "T36MZE", item_id)
-        second["version"] = "c" * 64
         second["revision"] = 1
         second["latest_captured"] = True
         second["source"]["native_record_id"] = item_id
@@ -54,6 +84,7 @@ class PublishedCatalogTests(unittest.TestCase):
             "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/"
             f"36/M/ZE/2026/11/{item_id}/SCL.tif"
         )
+        _make_new_revision(second, "c")
         projection["observations"].append(second)
         catalog = validate_public_catalog(projection, now=NOW)
         same_day_grid = [
@@ -95,6 +126,30 @@ class PublishedCatalogTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "do not reconcile"):
             validate_public_catalog(projection, now=NOW)
 
+    def test_exact_version_digest_rejects_validly_shaped_content_tampering(self):
+        projection = projection_fixture()
+        projection["observations"][0]["source"]["source_sha256"] = "f" * 64
+        with self.assertRaisesRegex(ValueError, "content digest"):
+            validate_public_catalog(projection, now=NOW)
+
+        projection = projection_fixture()
+        projection["observations"][0]["version"] = "f" * 64
+        with self.assertRaisesRegex(ValueError, "content digest"):
+            validate_public_catalog(projection, now=NOW)
+
+    def test_check_and_retrieval_timestamps_do_not_change_content_version(self):
+        projection = projection_fixture()
+        record = projection["observations"][0]
+        observation_id = record["id"]
+        original_version = record["version"]
+        record["last_checked_at"] = NOW.isoformat()
+        record["source"]["asset_evidence"]["retrieved_at"] = NOW.isoformat()
+        record["measurement"]["measured_at"] = NOW.isoformat()
+        projection["generated_at"] = NOW.isoformat()
+        validated = validate_public_catalog(projection, now=NOW)
+        same_record = next(item for item in validated["observations"] if item["id"] == observation_id)
+        self.assertEqual(same_record["version"], original_version)
+
     def test_duplicate_observation_ids_are_rejected(self):
         projection = projection_fixture()
         projection["observations"].append(copy.deepcopy(projection["observations"][0]))
@@ -106,9 +161,9 @@ class PublishedCatalogTests(unittest.TestCase):
         original = projection["observations"][0]
         newer = copy.deepcopy(original)
         original["latest_captured"] = False
-        newer["version"] = "f" * 64
         newer["revision"] = original["revision"] + 1
         newer["latest_captured"] = True
+        _make_new_revision(newer, "f")
         projection["observations"].append(newer)
         catalog = validate_public_catalog(projection, now=NOW)
 

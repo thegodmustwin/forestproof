@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from tools.sentinel_visibility.test_environmental_memory import NOW, report
-from tools.sentinel_visibility.test_published_catalog import projection_fixture
+from tools.sentinel_visibility.test_published_catalog import _make_new_revision, projection_fixture
 from tools.sentinel_visibility.visibility_service import response_for
 
 
@@ -63,13 +63,13 @@ class EnvironmentalMemoryRouteTests(unittest.TestCase):
         second = copy.deepcopy(first)
         native_id = "S2A_36MZE_20261108_1_L2A"
         second["id"] = "fp-s2-scl-geta-20261108-t36mze-s2a-1"
-        second["version"] = "d" * 64
         second["source"]["native_record_id"] = native_id
         second["source"]["datatake_id"] = "GS2A_20261108T081122_010000_N05.13"
         second["source"]["asset_uri"] = (
             "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/"
             f"36/M/ZE/2026/11/{native_id}/SCL.tif"
         )
+        _make_new_revision(second, "d")
         self.projection["observations"].append(second)
         self.catalog_path.write_text(json.dumps(self.projection), encoding="utf-8")
         _, page = self.page("/discovery", catalog_path=self.catalog_path)
@@ -113,9 +113,9 @@ class EnvironmentalMemoryRouteTests(unittest.TestCase):
         original = self.projection["observations"][0]
         newer = copy.deepcopy(original)
         original["latest_captured"] = False
-        newer["version"] = "e" * 64
         newer["revision"] = original["revision"] + 1
         newer["latest_captured"] = True
+        _make_new_revision(newer, "e")
         self.projection["observations"].append(newer)
         self.catalog_path.write_text(json.dumps(self.projection), encoding="utf-8")
 
