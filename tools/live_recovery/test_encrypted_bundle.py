@@ -488,7 +488,7 @@ class TestEncryptedBundle(unittest.TestCase):
         recovery.write_new_envelope(destination, envelope)
         self.assertEqual(stat.S_IMODE(destination.stat().st_mode), 0o600)
         with self.assertRaises(FileExistsError):
-            recovery.write_new_envelope(destination, b"other")
+            recovery.write_new_envelope(destination, envelope)
 
     @unittest.skipUnless(os.name == "posix", "LIVE bundle creation is Linux-only")
     def test_symlink_inside_evidence_tree_is_rejected(self) -> None:
