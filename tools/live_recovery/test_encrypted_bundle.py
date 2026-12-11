@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from contextlib import closing
 from datetime import datetime, timezone
+import hashlib
 import io
 import json
 import os
@@ -15,6 +16,8 @@ import zipfile
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
+from services.worker.source_policy import SourcePolicy
+from services.worker.source_receipts import SourceReceipt
 from tools.live_recovery import encrypted_bundle as recovery
 
 
@@ -26,6 +29,70 @@ def private_file(path: Path, data: bytes) -> None:
     path.write_bytes(data)
     if os.name == "posix":
         path.chmod(0o600)
+
+
+def fixture_policy() -> SourcePolicy:
+    evidence = {
+        "uri": "https://example.invalid/fixture-evidence",
+        "sha256": "b" * 64,
+        "reviewed_at": "2026-12-01T00:00:00Z",
+        "reviewed_by": "reviewer",
+    }
+    return SourcePolicy.from_mapping({
+        "schema_version": 1,
+        "policy_id": "fixture-policy",
+        "revision": 1,
+        "status": "APPROVED",
+        "source_id": "fixture-source",
+        "product_id": "fixture-product",
+        "area_id": "fixture-area",
+        "area_sha256": "a" * 64,
+        "access_mode": "PUBLIC",
+        "terms_evidence": evidence,
+        "coverage_evidence": evidence,
+        "access_evidence": evidence,
+        "cost_evidence": evidence,
+        "quota_evidence": evidence,
+        "attribution": "Fixture-only; no provider data.",
+        "retain_source_bytes": "ALLOW",
+        "retain_normalized_records": "ALLOW",
+        "retain_receipt_metadata": "ALLOW",
+        "publish_record_level": "DENY",
+        "publish_aggregates": "DENY",
+        "retention_days": 30,
+        "max_requests_per_cycle": 4,
+        "max_transfer_bytes_per_cycle": 1024 * 1024,
+        "max_storage_bytes": 10 * 1024 * 1024,
+        "max_vendor_cost_minor": 0,
+        "currency": "USD",
+        "valid_from": "2026-12-02T00:00:00Z",
+        "expires_at": "2027-01-01T00:00:00Z",
+        "approved_by": "owner",
+        "approved_at": "2026-12-02T00:00:00Z",
+    })
+
+
+def fixture_receipt() -> SourceReceipt:
+    policy = fixture_policy()
+    return SourceReceipt.create(
+        source_id=policy.source_id,
+        product_id=policy.product_id,
+        area_id=policy.area_id,
+        area_sha256=policy.area_sha256,
+        source_record_id="fixture-record",
+        source_version="fixture-v1",
+        observed_at="2026-12-01T00:00:00Z",
+        acquired_at="2026-12-03T00:00:00Z",
+        policy_id=policy.policy_id,
+        policy_revision=policy.revision,
+        policy_sha256=policy.fingerprint(),
+        validator_id="fixture-validator",
+        validator_version="v1",
+        quality_status="PASS",
+        quality_checks=["PAYLOAD_NONEMPTY"],
+        media_type="application/octet-stream",
+        payload=b"original-receipt-fixture",
+    )
 
 
 def make_case_database(path: Path) -> None:
@@ -87,16 +154,47 @@ def make_case_database(path: Path) -> None:
         db.execute(
             "INSERT INTO observations (id, organization_id, source_id, source_product, source_record_id, "
             "observation_type, classification, observed_at, ingested_at, processing_version, "
-            "quality_flags_json, geometry_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "quality_flags_json, geometry_json, raw_evidence_ref, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             ("fixture-live-observation", "forestproof", "fixture-source", "fixture-product", "fixture-record",
              "DISTURBANCE", "UNKNOWN", "2026-12-01T00:00:00Z", "2026-12-02T00:00:00Z", "fixture-v1",
-             "[]", "{}", "2026-12-02T00:00:00Z"),
+             "[]", "{}", fixture_receipt().receipt_id, "2026-12-02T00:00:00Z"),
         )
         db.execute(
             "INSERT INTO investigation_cases (id, organization_id, observation_id, title, status, "
             "owner_organization, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             ("fixture-live-case", "forestproof", "fixture-live-observation", "Fixture case", "NEW",
              "ForestProof", "2026-12-02T00:00:00Z", "2026-12-02T00:00:00Z"),
+        )
+        db.execute(
+            "INSERT INTO case_events VALUES (?, ?, ?, ?, ?, ?)",
+            ("fixture-event", "fixture-live-case", "OWNER_REVIEW", "owner", "2026-12-03T00:00:00Z", "{}"),
+        )
+        db.execute(
+            "INSERT INTO evidence_assets VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            ("fixture-evidence", "fixture-live-case", "receipt.bin", "application/octet-stream",
+             "source/receipt.bin", hashlib.sha256(b"original-receipt-fixture").hexdigest(),
+             len(b"original-receipt-fixture"), "Original source receipt", "2026-12-01T00:00:00Z",
+             "2026-12-03T00:00:00Z", "owner", "VERIFIED"),
+        )
+        db.execute(
+            "INSERT INTO case_assignments VALUES (?, ?, ?, ?, ?, ?)",
+            ("fixture-assignment", "fixture-live-case", "owner", "REVIEWER", "owner", "2026-12-03T00:00:00Z"),
+        )
+        db.execute(
+            "INSERT INTO case_actions VALUES (?, ?, ?, ?, ?, ?, ?)",
+            ("fixture-action", "fixture-live-case", "REQUEST_RECHECK", "Check a later usable pass.",
+             "2026-12-03T00:00:00Z", "2026-12-03T00:00:00Z", "owner"),
+        )
+        db.execute(
+            "INSERT INTO follow_up_assessments VALUES (?, ?, ?, ?, ?, ?, ?)",
+            ("fixture-follow-up", "fixture-live-case", "UNCONFIRMED", "No later observation reviewed yet.",
+             "2026-12-03T00:00:00Z", "2026-12-03T00:00:00Z", "owner"),
+        )
+        db.execute(
+            "INSERT INTO audit_events VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            ("fixture-audit", "forestproof", "CASE", "fixture-live-case", "REVIEW_RECORDED", "owner",
+             "2026-12-03T00:00:00Z", "{}"),
         )
     if os.name == "posix":
         path.chmod(0o600)
@@ -134,22 +232,42 @@ def make_queue_database(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(path)) as db, db:
         db.executescript("""
-            CREATE TABLE queue_control (singleton INTEGER PRIMARY KEY, enabled INTEGER, updated_at TEXT);
+            PRAGMA foreign_keys = ON;
+            CREATE TABLE queue_control (
+                singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+                enabled INTEGER NOT NULL CHECK (enabled IN (0, 1)), updated_at TEXT NOT NULL
+            );
             CREATE TABLE ingestion_jobs (
-                id TEXT PRIMARY KEY, idempotency_key TEXT, source_id TEXT, product_id TEXT,
-                area_id TEXT, operation TEXT, status TEXT, result_json TEXT
+                id TEXT PRIMARY KEY, idempotency_key TEXT NOT NULL UNIQUE,
+                request_sha256 TEXT NOT NULL, source_id TEXT NOT NULL, product_id TEXT NOT NULL,
+                area_id TEXT NOT NULL, operation TEXT NOT NULL, request_json TEXT NOT NULL,
+                status TEXT NOT NULL, attempts INTEGER NOT NULL, max_attempts INTEGER NOT NULL,
+                request_limit INTEGER NOT NULL, byte_limit INTEGER NOT NULL,
+                requests_used INTEGER NOT NULL DEFAULT 0, bytes_used INTEGER NOT NULL DEFAULT 0,
+                available_at TEXT NOT NULL, lease_owner TEXT, lease_token TEXT, lease_expires_at TEXT,
+                last_error_code TEXT, result_json TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+                CHECK (
+                    (status = 'LEASED' AND lease_owner IS NOT NULL AND lease_token IS NOT NULL AND lease_expires_at IS NOT NULL)
+                    OR (status <> 'LEASED' AND lease_owner IS NULL AND lease_token IS NULL AND lease_expires_at IS NULL)
+                )
             );
             CREATE TABLE source_checkpoints (
-                source_id TEXT, product_id TEXT, area_id TEXT, name TEXT, version INTEGER,
-                value_json TEXT, last_job_id TEXT
+                source_id TEXT NOT NULL, product_id TEXT NOT NULL, area_id TEXT NOT NULL,
+                name TEXT NOT NULL, version INTEGER NOT NULL, value_json TEXT NOT NULL,
+                updated_at TEXT NOT NULL, last_job_id TEXT NOT NULL REFERENCES ingestion_jobs(id),
+                PRIMARY KEY (source_id, product_id, area_id, name)
             );
             CREATE TABLE queue_audit_events (
-                action TEXT, operator_id TEXT, reason_code TEXT, occurred_at TEXT, metadata_json TEXT
+                id INTEGER PRIMARY KEY AUTOINCREMENT, action TEXT NOT NULL, operator_id TEXT NOT NULL,
+                reason_code TEXT NOT NULL, job_id TEXT REFERENCES ingestion_jobs(id),
+                occurred_at TEXT NOT NULL, metadata_json TEXT NOT NULL
             );
             CREATE TABLE source_receipts (
-                receipt_id TEXT PRIMARY KEY, policy_id TEXT, source_id TEXT, product_id TEXT,
-                area_id TEXT, metadata_json TEXT, envelope_sha256 TEXT, payload_sha256 TEXT,
-                payload_bytes INTEGER, payload BLOB, recorded_at TEXT
+                receipt_id TEXT PRIMARY KEY, policy_id TEXT NOT NULL, source_id TEXT NOT NULL,
+                product_id TEXT NOT NULL, area_id TEXT NOT NULL, metadata_json TEXT NOT NULL,
+                envelope_sha256 TEXT NOT NULL, payload_sha256 TEXT NOT NULL,
+                payload_bytes INTEGER NOT NULL CHECK (payload_bytes > 0),
+                payload BLOB NOT NULL, recorded_at TEXT NOT NULL
             );
             CREATE TRIGGER queue_audit_events_no_update BEFORE UPDATE ON queue_audit_events
                 BEGIN SELECT RAISE(ABORT, 'queue audit events are append-only'); END;
@@ -161,6 +279,35 @@ def make_queue_database(path: Path) -> None:
                 BEGIN SELECT RAISE(ABORT, 'source receipts are append-only'); END;
             PRAGMA user_version = 2;
         """)
+        stamp = "2026-12-01T00:00:00.000000Z"
+        job_id = "fixture-worker-job"
+        db.execute("INSERT INTO queue_control VALUES (1, 0, ?)", (stamp,))
+        db.execute(
+            "INSERT INTO ingestion_jobs (id, idempotency_key, request_sha256, source_id, product_id, "
+            "area_id, operation, request_json, status, attempts, max_attempts, request_limit, byte_limit, "
+            "requests_used, bytes_used, available_at, lease_owner, lease_token, lease_expires_at, "
+            "last_error_code, result_json, created_at, updated_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, NULL, NULL, ?, ?, ?)",
+            (job_id, "fixture-idempotency-key", "a" * 64, "fixture-source", "fixture-product",
+             "fixture-area", "import", "{}", "SUCCEEDED", 1, 3, 1, 1024, 1, 128,
+             stamp, "{}", stamp, stamp),
+        )
+        db.execute(
+            "INSERT INTO source_checkpoints VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            ("fixture-source", "fixture-product", "fixture-area", "observed-through", 1, "{}", stamp, job_id),
+        )
+        db.execute(
+            "INSERT INTO queue_audit_events(action, operator_id, reason_code, job_id, occurred_at, metadata_json) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            ("JOB_SUCCEEDED", "owner", "FIXTURE_REPLAY", job_id, stamp, "{}"),
+        )
+        receipt = fixture_receipt()
+        db.execute(
+            "INSERT INTO source_receipts VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (receipt.receipt_id, receipt.policy_id, receipt.source_id, receipt.product_id, receipt.area_id,
+             receipt.canonical_json(), receipt.envelope_sha256(), receipt.payload_sha256,
+             receipt.payload_bytes, receipt.payload, stamp),
+        )
     if os.name == "posix":
         path.chmod(0o600)
 
@@ -175,6 +322,10 @@ def make_policy_database(path: Path) -> None:
                    "BEGIN SELECT RAISE(ABORT, 'policy revisions are append-only'); END")
         db.execute(f"PRAGMA application_id = {recovery.POLICY_APPLICATION_ID}")
         db.execute("PRAGMA user_version = 1")
+        policy = fixture_policy()
+        db.execute("INSERT INTO policy_revisions VALUES (?, ?, ?, ?, ?)",
+                   (policy.policy_id, policy.revision, policy.canonical_json(), policy.fingerprint(),
+                    "2026-12-02T00:00:00.000000Z"))
     if os.name == "posix":
         path.chmod(0o600)
 
@@ -267,12 +418,20 @@ class TestEncryptedBundle(unittest.TestCase):
         self.assertEqual((target / "evidence" / "source" / "receipt.bin").read_bytes(), b"original-receipt-fixture")
         with closing(sqlite3.connect(target / "case.sqlite3")) as db:
             self.assertEqual(db.execute("SELECT id FROM investigation_cases").fetchone()[0], "fixture-live-case")
+            self.assertEqual(db.execute("SELECT id FROM case_actions").fetchone()[0], "fixture-action")
+            self.assertEqual(db.execute("SELECT id FROM follow_up_assessments").fetchone()[0], "fixture-follow-up")
+            evidence = db.execute("SELECT storage_key, sha256 FROM evidence_assets").fetchone()
+            self.assertEqual(evidence[0], "source/receipt.bin")
+            self.assertEqual(evidence[1], hashlib.sha256((target / "evidence" / evidence[0]).read_bytes()).hexdigest())
         with closing(sqlite3.connect(target / "owner-auth.sqlite3")) as db:
             self.assertEqual(db.execute("SELECT session_hash FROM owner_sessions").fetchone()[0], "hash-only-fixture")
             self.assertIsNotNone(db.execute("SELECT revoked_at FROM owner_sessions").fetchone()[0])
             self.assertEqual(db.execute("SELECT reason_code FROM owner_auth_events ORDER BY id DESC LIMIT 1").fetchone()[0], "RECOVERY_RESTORE")
-        self.assertEqual(recovery._validate_database((target / "queue-receipts.sqlite3").read_bytes(), kind="queue-receipts"), None)
-        self.assertEqual(recovery._validate_database((target / "source-policies.sqlite3").read_bytes(), kind="source-policies"), None)
+        with closing(sqlite3.connect(target / "queue-receipts.sqlite3")) as db:
+            self.assertEqual(db.execute("SELECT receipt_id FROM source_receipts").fetchone()[0], fixture_receipt().receipt_id)
+            self.assertEqual(db.execute("SELECT last_job_id FROM source_checkpoints").fetchone()[0], "fixture-worker-job")
+        with closing(sqlite3.connect(target / "source-policies.sqlite3")) as db:
+            self.assertEqual(db.execute("SELECT policy_id, revision FROM policy_revisions").fetchone(), ("fixture-policy", 1))
         self.assertEqual((target / "secrets" / "api-secrets.env").read_bytes(), self.api_secrets.read_bytes())
         self.assertEqual((target / "config" / "runtime.json").read_bytes(), self.runtime_config.read_bytes())
 
@@ -367,6 +526,36 @@ class TestEncryptedBundle(unittest.TestCase):
         self.assertEqual(len(key), 32)
         with self.assertRaises(recovery.RecoveryError):
             recovery._key("too-short", b"0123456789abcdef")
+
+    def test_recovery_rechecks_receipt_digests_and_exact_policy_revision(self) -> None:
+        queue_data = self.queue_db.read_bytes()
+        policy_data = self.policy_db.read_bytes()
+        recovery._validate_policy_receipt_links(queue_data, policy_data)
+
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.deserialize(policy_data)
+            db.execute("DROP TRIGGER policy_revisions_no_update")
+            changed_policy = SourcePolicy.from_mapping({
+                **fixture_policy().as_dict(),
+                "attribution": "A different immutable policy revision.",
+            })
+            db.execute(
+                "UPDATE policy_revisions SET payload_json = ?, sha256 = ?",
+                (changed_policy.canonical_json(), changed_policy.fingerprint()),
+            )
+            db.commit()
+            changed_policy_data = db.serialize()
+        with self.assertRaises(recovery.RecoveryError):
+            recovery._validate_policy_receipt_links(queue_data, changed_policy_data)
+
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.deserialize(queue_data)
+            db.execute("DROP TRIGGER source_receipts_no_update")
+            db.execute("UPDATE source_receipts SET payload_sha256 = ?", ("f" * 64,))
+            db.commit()
+            changed_receipt_data = db.serialize()
+        with self.assertRaises(recovery.RecoveryError):
+            recovery._validate_policy_receipt_links(changed_receipt_data, policy_data)
 
     def test_archive_path_validation_rejects_traversal_and_platform_paths(self) -> None:
         for name in ("../escape", "evidence/../escape", "evidence\\receipt", "/absolute", "evidence/", "evidence/receipt\x00.bin"):

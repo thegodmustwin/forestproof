@@ -35,6 +35,8 @@ import zipfile
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
+from services.worker.source_policy import PolicyError, SourcePolicy
+from services.worker.source_receipts import ReceiptIntegrityError, SourceReceipt
 
 
 MAGIC = b"FPLB1\x00"
@@ -224,6 +226,52 @@ def _validate_database(data: bytes, *, kind: str) -> None:
         raise RecoveryError("A database snapshot could not be validated.") from error
     finally:
         memory.close()
+
+
+def _validate_policy_receipt_links(queue_data: bytes, policy_data: bytes) -> None:
+    """Verify every stored receipt against its exact immutable policy revision."""
+    queue = sqlite3.connect(":memory:")
+    policies_db = sqlite3.connect(":memory:")
+    try:
+        queue.deserialize(queue_data)
+        policies_db.deserialize(policy_data)
+        policies: dict[tuple[str, int], SourcePolicy] = {}
+        latest_revision: dict[str, int] = {}
+        for row in policies_db.execute(
+            "SELECT policy_id, revision, payload_json, sha256 FROM policy_revisions ORDER BY policy_id, revision"
+        ):
+            policy = SourcePolicy.from_json(row[2])
+            if (policy.policy_id != row[0] or policy.revision != row[1]
+                    or policy.canonical_json() != row[2]
+                    or not hmac.compare_digest(policy.fingerprint(), row[3])):
+                raise RecoveryError("A stored source policy failed its identity or digest check.")
+            expected_revision = latest_revision.get(policy.policy_id, 0) + 1
+            if policy.revision != expected_revision:
+                raise RecoveryError("Stored source-policy history has a missing revision.")
+            latest_revision[policy.policy_id] = policy.revision
+            policies[(policy.policy_id, policy.revision)] = policy
+
+        for row in queue.execute(
+            "SELECT receipt_id, policy_id, source_id, product_id, area_id, metadata_json, "
+            "envelope_sha256, payload_sha256, payload_bytes, payload FROM source_receipts"
+        ):
+            receipt = SourceReceipt.from_stored(row[5], bytes(row[9]), row[6])
+            if ((row[0], row[1], row[2], row[3], row[4])
+                    != (receipt.receipt_id, receipt.policy_id, receipt.source_id, receipt.product_id, receipt.area_id)
+                    or row[7] != receipt.payload_sha256 or row[8] != receipt.payload_bytes):
+                raise RecoveryError("A stored source receipt failed its identity or payload check.")
+            policy = policies.get((receipt.policy_id, receipt.policy_revision))
+            if (policy is None or policy.fingerprint() != receipt.policy_sha256
+                    or (policy.source_id, policy.product_id, policy.area_id, policy.area_sha256)
+                    != (receipt.source_id, receipt.product_id, receipt.area_id, receipt.area_sha256)):
+                raise RecoveryError("A source receipt does not match its exact stored policy revision.")
+    except (PolicyError, ReceiptIntegrityError, sqlite3.Error, TypeError, ValueError, UnicodeError) as error:
+        if isinstance(error, RecoveryError):
+            raise
+        raise RecoveryError("Stored source-policy and receipt history could not be validated.") from error
+    finally:
+        queue.close()
+        policies_db.close()
 
 
 def _snapshot_database(path: Path, *, kind: str) -> bytes:
@@ -513,6 +561,7 @@ def create_bundle(
         "config/runtime.json": runtime_config,
         **_evidence_files(resolved[4]),
     }
+    _validate_policy_receipt_links(files["queue-receipts.sqlite3"], files["source-policies.sqlite3"])
     plaintext = _build_plaintext(files, created_at or datetime.now(timezone.utc))
     salt, nonce = secrets.token_bytes(SALT_SIZE), secrets.token_bytes(NONCE_SIZE)
     header = MAGIC + salt + nonce
@@ -623,6 +672,7 @@ def decrypt_bundle(envelope: bytes, passphrase: str) -> dict[str, bytes]:
     _validate_database(result["owner-auth.sqlite3"], kind="owner-auth")
     _validate_database(result["queue-receipts.sqlite3"], kind="queue-receipts")
     _validate_database(result["source-policies.sqlite3"], kind="source-policies")
+    _validate_policy_receipt_links(result["queue-receipts.sqlite3"], result["source-policies.sqlite3"])
     _validate_secret_pair(result["secrets/api-secrets.env"], result["secrets/web-secrets.env"])
     _validate_runtime_config(result["config/runtime.json"])
     return result
