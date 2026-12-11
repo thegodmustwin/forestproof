@@ -302,8 +302,78 @@ try {
         await page.getByText("Catalog checked", { exact: false }).waitFor();
         if (scenePayload.scenes.length > 0) await page.getByText(scenePayload.scenes[0].id, { exact: true }).waitFor();
       } else await page.getByText("The owner-only scene lookup is disabled or temporarily unavailable.", { exact: false }).waitFor();
+
+      // Verify the private sign-in page in both its disabled public-preview
+      // state and its configured form/session states. The enabled-state API
+      // is intercepted with synthetic responses; no credential reaches the API.
+      await page.goto(`${entryBase}/owner/sign-in`, { waitUntil: "domcontentloaded" });
+      await page.getByRole("heading", { name: "Owner sign-in is not enabled here." }).waitFor();
+      assert.equal(await page.getByLabel("Password").count(), 0, "A disabled preview must not collect credentials");
+      if (process.env.FORESTPROOF_SCREENSHOT_DIR) {
+        for (const [name, viewport] of [["desktop", { width: 1440, height: 1000 }], ["mobile", { width: 390, height: 844 }], ["narrow", { width: 320, height: 740 }]]) {
+          await page.setViewportSize(viewport);
+          await page.screenshot({ path: join(resolve(process.env.FORESTPROOF_SCREENSHOT_DIR), `forestproof-owner-disabled-${name}.png`), fullPage: true, animations: "disabled" });
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1), false, `Owner disabled view overflows ${name}`);
+        }
+      }
+
+      let authWebPort = await freePort();
+      while (authWebPort === apiPort || authWebPort === webPort || authWebPort === gatewayPort) authWebPort = await freePort();
+      const authWebBase = `http://127.0.0.1:${authWebPort}`;
+      const authWeb = start(process.execPath, [join(process.cwd(), "node_modules", "next", "dist", "bin", "next"),
+        "start", "-H", "127.0.0.1", "-p", String(authWebPort)], {
+        cwd: process.cwd(),
+        env: { ...process.env, NODE_ENV: "production", FORESTPROOF_API_MODE: "live", FORESTPROOF_OWNER_AUTH_ENABLED: "true",
+          FORESTPROOF_INTERNAL_API_TOKEN: token, FORESTPROOF_API_INTERNAL_BASE_URL: `${apiBase}/api/v1`,
+          WEB_ORIGIN: "https://forestproof.test" },
+      });
+      await waitFor(`${authWebBase}/owner/sign-in`, authWeb);
+      const authPageErrors = [];
+      const authContext = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: "reduce" });
+      const authPage = await authContext.newPage();
+      authPage.on("pageerror", (error) => authPageErrors.push(error.message));
+      const uiCsrf = "S".repeat(48);
+      const uiSessionCookie = "C".repeat(43);
+      const uiSession = { subject: "owner", csrf_token: uiCsrf, expires_at: "2026-12-11T12:00:00Z" };
+      const uiPassword = "synthetic-owner-password-01";
+      syntheticSecrets.push(uiPassword, uiCsrf, uiSessionCookie);
+      await authPage.route("**/*", async (route) => {
+        const url = new URL(route.request().url());
+        if (url.origin !== authWebBase) return route.abort();
+        if (url.pathname === "/api/owner/session" && route.request().method() === "GET") {
+          return route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ detail: "Synthetic signed-out fixture" }) });
+        }
+        if (url.pathname === "/api/owner/session/login" && route.request().method() === "POST") {
+          return route.fulfill({ status: 200, contentType: "application/json",
+            headers: { "Set-Cookie": `forestproof_owner_session=${uiSessionCookie}; Max-Age=43200; Path=/; SameSite=Strict; Secure; HttpOnly` },
+            body: JSON.stringify(uiSession) });
+        }
+        if (url.pathname === "/api/owner/session/logout" && route.request().method() === "POST") {
+          return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ status: "signed_out" }) });
+        }
+        return route.continue();
+      });
+      await authPage.goto(`${authWebBase}/owner/sign-in`, { waitUntil: "networkidle" });
+      await authPage.getByLabel("Owner username").waitFor();
+      assert.equal(await authPage.getByLabel("Password").getAttribute("autocomplete"), "current-password");
+      await authPage.getByLabel("Owner username").fill("owner");
+      await authPage.getByLabel("Password").fill(uiPassword);
+      await authPage.getByRole("button", { name: "Sign in securely" }).click();
+      await authPage.getByRole("heading", { name: "You are signed in, owner." }).waitFor();
+      await authPage.getByText("Live case access is still disabled.", { exact: true }).waitFor();
+      if (process.env.FORESTPROOF_SCREENSHOT_DIR) {
+        for (const [name, viewport] of [["desktop", { width: 1440, height: 1000 }], ["mobile", { width: 390, height: 844 }], ["narrow", { width: 320, height: 740 }]]) {
+          await authPage.setViewportSize(viewport);
+          await authPage.screenshot({ path: join(resolve(process.env.FORESTPROOF_SCREENSHOT_DIR), `forestproof-owner-session-${name}.png`), fullPage: true, animations: "disabled" });
+          assert.equal(await authPage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1), false, `Owner session view overflows ${name}`);
+        }
+      }
+      await authPage.getByRole("button", { name: "Sign out" }).click();
+      await authPage.getByLabel("Owner username").waitFor();
+      assert.deepEqual(authPageErrors, []);
+      await authContext.close();
       assert.deepEqual(pageErrors, []);
-      console.log("Browser workflow passed through the saved demo case, action, follow-up and closure.");
+      console.log("Browser workflow passed through the demo case and owner access states using synthetic fixtures.");
     } finally { await browser.close(); }
   }
   console.log(caddyPath ? "Owner gateway and web/API boundary smoke passed with synthetic data and loopback services."

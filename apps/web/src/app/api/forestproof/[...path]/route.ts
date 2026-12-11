@@ -20,6 +20,12 @@ async function proxy(request: NextRequest, context: RouteContext): Promise<NextR
       { status: 503 },
     );
   }
+  if (config.ownerSession) {
+    return NextResponse.json(
+      { detail: "The LIVE data proxy is not implemented. No live case data is available." },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
+  }
 
   let ownerSubject: string | null = null;
   if (config.owner) {

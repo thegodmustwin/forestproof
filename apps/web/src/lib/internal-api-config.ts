@@ -2,7 +2,8 @@ import { timingSafeEqual } from "node:crypto";
 
 /** Server-side configuration for the synthetic owner gateway and API proxy. */
 type OwnerAccess = { apiToken: string; gatewayToken: string; origin: string; subject: string };
-export type InternalApiConfig = { base: string; owner?: OwnerAccess };
+type OwnerSessionAccess = { apiToken: string; origin: string };
+export type InternalApiConfig = { base: string; owner?: OwnerAccess; ownerSession?: OwnerSessionAccess };
 
 const invalidTokenCharacter = /[^A-Za-z0-9_-]/;
 const invalidSubjectCharacter = /[^a-z0-9_-]/;
@@ -33,13 +34,39 @@ function loopbackOwnerOrigin(configured: string | undefined): string | null {
   }
 }
 
+function httpsOwnerOrigin(configured: string | undefined): string | null {
+  if (!configured) return null;
+  try {
+    const url = new URL(configured);
+    // This origin is the browser-facing HTTPS site. Refuse path prefixes,
+    // credentials, query strings, fragments, and noncanonical origins.
+    if (url.protocol !== "https:" || configured !== url.origin) return null;
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+
+function liveApiLoopback(url: URL): boolean {
+  return url.protocol === "http:" && Boolean(url.port)
+    && ["127.0.0.1", "[::1]"].includes(url.hostname)
+    && url.pathname.replace(/\/$/, "") === "/api/v1";
+}
+
 export function internalApiConfig(env: NodeJS.ProcessEnv): InternalApiConfig | null {
   const configured = env.FORESTPROOF_API_INTERNAL_BASE_URL?.trim();
   const mode = env.FORESTPROOF_API_MODE ?? "demo";
-  if (!configured || (mode !== "demo" && mode !== "owner_demo")) return null;
+  if (!configured || (mode !== "demo" && mode !== "owner_demo" && mode !== "live")) return null;
   try {
     const url = new URL(configured);
     if ((url.protocol !== "http:" && url.protocol !== "https:") || url.username || url.password || url.search || url.hash) return null;
+    if (mode === "live") {
+      const apiToken = env.FORESTPROOF_INTERNAL_API_TOKEN;
+      const origin = httpsOwnerOrigin(env.WEB_ORIGIN);
+      if (env.FORESTPROOF_OWNER_AUTH_ENABLED?.toLowerCase() !== "true"
+          || !validToken(apiToken) || !origin || !liveApiLoopback(url)) return null;
+      return { base: configured.replace(/\/$/, ""), ownerSession: { apiToken, origin } };
+    }
     if (mode === "owner_demo") {
       const apiToken = env.FORESTPROOF_INTERNAL_API_TOKEN;
       const gatewayToken = env.FORESTPROOF_OWNER_GATEWAY_TOKEN;

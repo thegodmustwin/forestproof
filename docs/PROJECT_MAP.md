@@ -2,9 +2,9 @@
 
 ## Owner authentication foundation — current candidate — 11 December 2026
 
-Branch `codex/operation-living-earth-owner-auth` is a code-and-test slice stacked on receipt PR #70 and separate from Explore PR #67. `services/api/app/owner_sessions.py` implements a single-owner scrypt verifier, opaque HMAC-hashed sessions, strict HTTPS Origin/CSRF checks, bounded login attempts, append-only auth events, and private POSIX SQLite permissions. `services/api/app/main.py` exposes login/session/logout routes behind the private service token and keeps every LIVE case/data route unavailable. The full API suite passed locally (174 tests on Python 3.13); implementation commit `a1c123c` passed all six jobs in [hosted workflow run 48753301800](https://github.com/thegodmustwin/forestproof/actions/runs/48753301800). Review is open as [draft PR #71](https://github.com/thegodmustwin/forestproof/pull/71). See [the auth boundary and next gates](OWNER_AUTH_FOUNDATION.md) and [current status](../execution/CURRENT_STATUS.md).
+Draft PR #71, `codex/operation-living-earth-owner-auth`, is the API session slice stacked on receipt PR #70 and separate from Explore PR #67. `services/api/app/owner_sessions.py` implements a single-owner scrypt verifier, opaque HMAC-hashed sessions, strict HTTPS Origin/CSRF checks, bounded login attempts, append-only auth events, and private POSIX SQLite permissions. `services/api/app/main.py` exposes login/session/logout routes behind the private service token and keeps every LIVE case/data route unavailable. The full API suite passed locally (174 tests on Python 3.13); implementation commit `a1c123c` passed all six jobs in [hosted workflow run 48753301800](https://github.com/thegodmustwin/forestproof/actions/runs/48753301800). See [draft PR #71](https://github.com/thegodmustwin/forestproof/pull/71).
 
-This is not integrated human login or production authentication. There is no Next.js login/proxy, credential provisioning, LIVE case/evidence store, backup integration, or independent restore. A valid session cannot read cases. No secrets, provider data, or production settings are included.
+The child `codex/operation-living-earth-owner-web-auth` candidate is draft [PR #72](https://github.com/thegodmustwin/forestproof/pull/72). It adds `apps/web/src/app/owner/sign-in/page.tsx`, the `OwnerSignIn` interface, same-origin `apps/web/src/app/api/owner/session/*` routes and `owner-session-proxy.ts`. It keeps the API service token server-side, forwards only the owner session cookie and CSRF proof, and requires explicit LIVE-mode auth config with a canonical HTTPS origin and private loopback API URL. The general LIVE data proxy remains HTTP 503. All six hosted jobs passed on `9ca135c` in [run 48763599863](https://github.com/thegodmustwin/forestproof/actions/runs/48763599863), including focused Node tests and a rendered browser smoke. Production credential provisioning, LIVE case/evidence storage, backup integration and independent restore remain unfinished. A valid session cannot read cases. No secrets, provider data, or production settings are included.
 
 ## Operation Living Earth — source policy and receipt pipeline — 11 December 2026
 
@@ -220,7 +220,7 @@ The command center provides explicit demo observation and case entry points and 
 
 The optional `owner_demo` configuration relies on Caddy's owner authentication and trusted loopback listeners. The web proxy checks the gateway assertion before accessing the API, and the API verifies the distinct service token and expected owner subject. The mode is synthetic only and blocks evidence uploads. LIVE is still disabled.
 
-The separate `live` owner-session candidate is not part of `owner_demo`: the API requires an exact HTTPS site origin plus a private service token, issues an opaque Secure/HttpOnly/SameSite=Strict cookie, and checks CSRF for mutations. Its login/session/logout endpoints are not wired to the web app. Protected LIVE data endpoints still return unavailable even after login because the LIVE repository and evidence store are not implemented.
+The separate `live` owner-session candidate is not part of `owner_demo`: the API requires an exact HTTPS site origin plus a private service token, issues an opaque Secure/HttpOnly/SameSite=Strict cookie, and checks CSRF for mutations. Its child web candidate wires login/session/logout to the same-origin UI. Protected LIVE data endpoints still return unavailable even after login because the LIVE repository and evidence store are not implemented.
 
 Shared UI pieces are under apps/web/src/components/; API normalization and HTTP helpers are in apps/web/src/lib/api.ts; synthetic UI fixtures and labels are in apps/web/src/lib/demo.ts.
 
@@ -232,11 +232,11 @@ The app is declared in services/api/app/main.py; request contracts are in models
 - Optional scene context: GET /api/v1/context/copernicus-scenes; only available with owner-demo service authentication and an explicit enable flag, never a forest-alert endpoint.
 - Observations: GET /observations, GET /observations/{id}, and idempotent DEMO ingestion at POST /ingestion/demo.
 - Live-provider guard: POST /ingestion/live/gfw currently returns NOT_STARTED/HTTP 409 with prerequisites; no active feed is claimed.
-- Candidate owner session: POST /owner/session/login, GET /owner/session, and POST /owner/session/logout require the private web-to-API token; actual web proxy/UI is not implemented, and this foundation does not enable LIVE records.
+- Candidate owner session: POST /owner/session/login, GET /owner/session, and POST /owner/session/logout require the private web-to-API token. Draft PR #72 connects these routes to `/owner/sign-in` through a same-origin proxy; no LIVE records are enabled.
 - Cases: collection/detail, transitions, assignments, actions, follow-ups, evidence attachment, and dossier under /cases.
 - Context/learning: /legal-context, /operations, and /outcome-graph.
 
-In DEMO mode the API exposes only the seeded DEMO organization; a caller-supplied organization header is not authentication. The candidate LIVE session path has a single owner subject but no LIVE store or web integration, and all LIVE case/data operations fail closed. No production multi-tenancy is implemented.
+In DEMO mode the API exposes only the seeded DEMO organization; a caller-supplied organization header is not authentication. The candidate LIVE session path has a single owner subject and a web sign-in integration in draft PR #72, but no LIVE store; all LIVE case/data operations fail closed. No production multi-tenancy is implemented.
 
 ## Data and trust boundaries
 

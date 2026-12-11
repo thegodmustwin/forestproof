@@ -67,3 +67,29 @@ test("demo mode never forwards the secret; unknown and live modes fail closed", 
   assert.equal(internalApiConfig({ ...env, FORESTPROOF_API_MODE: "live" }), null);
   assert.equal(internalApiConfig({ ...env, FORESTPROOF_API_MODE: "typo" }), null);
 });
+
+test("live owner session proxy requires explicit auth, HTTPS site origin, and loopback API", () => {
+  const live = {
+    FORESTPROOF_API_MODE: "live",
+    FORESTPROOF_OWNER_AUTH_ENABLED: "true",
+    FORESTPROOF_INTERNAL_API_TOKEN: token,
+    FORESTPROOF_API_INTERNAL_BASE_URL: "http://127.0.0.1:8000/api/v1",
+    WEB_ORIGIN: "https://forestproof.example",
+  };
+  assert.deepEqual(internalApiConfig(live), {
+    base: "http://127.0.0.1:8000/api/v1",
+    ownerSession: { apiToken: token, origin: "https://forestproof.example" },
+  });
+  for (const invalid of [
+    { FORESTPROOF_OWNER_AUTH_ENABLED: "false" },
+    { FORESTPROOF_OWNER_AUTH_ENABLED: undefined },
+    { WEB_ORIGIN: "http://forestproof.example" },
+    { WEB_ORIGIN: "https://forestproof.example/path" },
+    { WEB_ORIGIN: "https://user:pass@forestproof.example" },
+    { FORESTPROOF_API_INTERNAL_BASE_URL: "http://api:8000/api/v1" },
+    { FORESTPROOF_API_INTERNAL_BASE_URL: "https://127.0.0.1:8000/api/v1" },
+    { FORESTPROOF_API_INTERNAL_BASE_URL: "http://127.0.0.1:8000/other" },
+    { FORESTPROOF_API_INTERNAL_BASE_URL: "http://127.0.0.1:8000/api/v1?token=x" },
+    { FORESTPROOF_INTERNAL_API_TOKEN: "short" },
+  ]) assert.equal(internalApiConfig({ ...live, ...invalid }), null);
+});

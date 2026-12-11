@@ -2,9 +2,9 @@
 
 ## Operation Living Earth — current build state — 11 December 2026
 
-The current review stack is Explore PR #67, queue PR #68, source policy PR #69, receipt runner PR #70, and owner-auth PR #71 stacked on #70. The owner-auth slice adds a single-owner session boundary but no web login or LIVE store. The full API suite passed locally (174 tests on Python 3.13); Python 3.12 compileall passed. Implementation commit `a1c123c` passed all six jobs in [hosted workflow run 48753301800](https://github.com/thegodmustwin/forestproof/actions/runs/48753301800). Earlier hosted PR #70 workflow passed at run 48740159010. No operational branch is merged or deployed; the queue remains disabled and all acquisition tests are fixture-only.
+The review stack is Explore PR #67, queue PR #68, source policy PR #69, receipt runner PR #70, backend owner auth PR #71, and same-origin web owner sign-in PR #72 stacked on #71. PR #71's implementation adds the owner session boundary but no LIVE store. All six hosted checks passed for PR #72 head `9ca135c` at [workflow run 48763599863](https://github.com/thegodmustwin/forestproof/actions/runs/48763599863), including Node 20/24 web tests, typecheck, build, browser smoke, API and public geographic checks. The API suite also passed locally on #71 (174 tests on Python 3.13); Python 3.12 compileall passed. No operational branch is merged or deployed; the queue remains disabled and all acquisition tests are fixture-only.
 
-Next: same-origin web session proxy and owner sign-in; isolated LIVE case/evidence persistence; independent recovery; continued source/product/area qualification; then a guarded adapter/scheduler, one genuine owner case, and an approved public projection. See [next actions](NEXT_ACTIONS.md) and [owner-auth design](../docs/OWNER_AUTH_FOUNDATION.md) for boundaries and acceptance gates.
+Next: isolated LIVE case/evidence persistence plus a permitted manual import path; independent recovery; continued source/product/area qualification; then a guarded adapter/scheduler, one genuine owner case, and an approved public projection. See [next actions](NEXT_ACTIONS.md) and [owner-auth design](../docs/OWNER_AUTH_FOUNDATION.md) for boundaries and acceptance gates.
 
 ### Earlier queue-only checkpoint (superseded)
 
