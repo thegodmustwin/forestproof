@@ -30,6 +30,7 @@ from tools.live_recovery import encrypted_bundle as recovery
 _REQUIRED_BUNDLE_MEMBERS = recovery.REQUIRED_ENTRIES
 _MAX_BUNDLE_BYTES = recovery.MAX_ENVELOPE_BYTES
 _MAX_SNAPSHOT_BYTES = recovery.MAX_DATABASE_BYTES
+_MAX_BUNDLES_PER_RUN = 100
 _RETENTION_RIGHTS = ("retain_source_bytes", "retain_normalized_records", "retain_receipt_metadata")
 
 
@@ -461,6 +462,35 @@ def inventory_envelope(
     )
 
 
+def combine_snapshot_reports(
+    reports: list[dict[str, object]],
+    *,
+    as_of: str | datetime,
+) -> dict[str, object]:
+    """Keep multiple backup snapshots distinct so duplicated records are not summed."""
+    if not 2 <= len(reports) <= _MAX_BUNDLES_PER_RUN:
+        raise ValueError(f"A multi-snapshot inventory requires between 2 and {_MAX_BUNDLES_PER_RUN} reports.")
+    if any(report.get("mode") != "READ_ONLY_DRY_RUN" for report in reports):
+        raise ValueError("Every snapshot must be a completed read-only inventory.")
+    now = _instant(as_of)
+    return {
+        "report_schema_version": 2,
+        "mode": "READ_ONLY_DRY_RUN",
+        "as_of": now.isoformat().replace("+00:00", "Z"),
+        "snapshot_count": len(reports),
+        "automatic_deletions": 0,
+        "planned_mutations": 0,
+        "snapshots": [
+            {"snapshot_index": index + 1, "inventory": report}
+            for index, report in enumerate(reports)
+        ],
+        "scope_note": (
+            "Each authenticated backup is reported separately. Counts are not summed or deduplicated across "
+            "snapshots; the same record may appear in more than one backup. This does not discover other copy types."
+        ),
+    }
+
+
 def _read_private_bundle(path: Path) -> bytes:
     absolute = Path(os.path.abspath(path))
     if any(component.is_symlink() for component in (absolute, *absolute.parents)):
@@ -505,9 +535,12 @@ def _read_private_bundle(path: Path) -> bytes:
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Create an aggregate-only, read-only retention plan from one encrypted LIVE backup."
+        description="Create an aggregate-only, read-only retention review from encrypted LIVE backups."
     )
-    parser.add_argument("--bundle", required=True, type=Path, help="private encrypted .fpor recovery bundle")
+    parser.add_argument(
+        "--bundle", required=True, action="append", type=Path,
+        help="private encrypted .fpor recovery bundle; repeat to inspect multiple snapshots separately",
+    )
     parser.add_argument(
         "--as-of", help="review time as a timezone-qualified ISO 8601 timestamp (defaults to current UTC time)"
     )
@@ -516,17 +549,23 @@ def _parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
+    if len(args.bundle) > _MAX_BUNDLES_PER_RUN:
+        print("Retention inventory supports at most 100 encrypted bundles per run.", file=sys.stderr)
+        return 2
     if not sys.stdin.isatty():
         print("A private interactive terminal is required for the hidden recovery prompt.", file=sys.stderr)
         return 2
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("error", getpass.GetPassWarning)
-            passphrase = getpass.getpass("Recovery passphrase (hidden): ")
-        review_time = args.as_of or datetime.now(timezone.utc)
-        report = inventory_envelope(
-            _read_private_bundle(args.bundle), passphrase, as_of=review_time,
-        )
+            review_time = args.as_of or datetime.now(timezone.utc)
+            reports: list[dict[str, object]] = []
+            for index, bundle_path in enumerate(args.bundle, start=1):
+                envelope = _read_private_bundle(bundle_path)
+                passphrase = getpass.getpass(f"Recovery passphrase for snapshot {index} (hidden): ")
+                reports.append(inventory_envelope(envelope, passphrase, as_of=review_time))
+                del passphrase, envelope
+        report = reports[0] if len(reports) == 1 else combine_snapshot_reports(reports, as_of=review_time)
         print(json.dumps(report, indent=2, sort_keys=True))
         return 0
     except (recovery.RecoveryError, OSError, sqlite3.Error, ValueError, UnicodeError, getpass.GetPassWarning):

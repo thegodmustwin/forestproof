@@ -10,7 +10,7 @@ Before any retention erasure is designed, ForestProof needs to see what depends 
 
 ## What the implementation inspects
 
-`python -m tools.live_retention.inventory --bundle <private-encrypted-bundle>` prompts for the hidden recovery passphrase and uses `tools.live_recovery.encrypted_bundle.decrypt_bundle` to authenticate, decrypt, and validate one snapshot. Decrypted bytes stay in process memory. The tool opens SQLite images as in-memory, `query_only` databases and returns an aggregate JSON report.
+`python -m tools.live_retention.inventory --bundle <private-encrypted-bundle>` prompts for the hidden recovery passphrase and uses `tools.live_recovery.encrypted_bundle.decrypt_bundle` to authenticate, decrypt, and validate that snapshot. Repeat `--bundle` (up to 100 total) to inspect multiple snapshots; each is prompted separately and returned as a separate report. Decrypted bytes stay in process memory. The tool opens SQLite images as in-memory, `query_only` databases and returns aggregate JSON only.
 
 The report covers:
 
@@ -19,13 +19,13 @@ The report covers:
 - For every receipt, the recorded acquisition time plus the exact linked policy's retention period, alongside whether that revision remains the latest currently approved and in-date revision with all three source-retention rights set to `ALLOW`.
 - Cases, case events, actions, follow-ups, and evidence metadata that depend on lineage-bound observations or receipts requiring review.
 - Evidence object count/bytes and storage-key, byte-length, and SHA-256 agreement with evidence metadata.
-- Data classes whose lifecycle has no policy in the current schemas, and copies the supplied snapshot cannot find.
+- Data classes whose lifecycle has no policy in the current schemas, and copies the supplied snapshots cannot find.
 
 The receipt result is a review category, not an instruction. A passed deadline, a superseded/withdrawn policy, a missing retention period, or unclear permission always requires an owner rights and case-retention review. Nothing is automatically deleted. The output includes no record identifiers, source record IDs, geometry, case text, evidence filenames, usernames, secrets, recovery phrase, or filesystem paths.
 
 ## What the tool does not inspect
 
-One bundle is one point-in-time view. It cannot discover another encrypted bundle, a hosting-provider snapshot, a laptop copy, an object-store version, a published projection, or an exported dossier. Environmental Memory is a separate archive candidate and is outside the LIVE recovery format. No complete-erasure conclusion can be drawn until those places are enumerated.
+Each encrypted bundle is one point-in-time view. The command can inspect several explicitly supplied bundles, but it reports them separately and cannot discover a hosting-provider snapshot, a laptop copy, an object-store version, a published projection, or an exported dossier. Environmental Memory is a separate archive candidate and is outside the LIVE recovery format. No complete-erasure conclusion can be drawn until those places are enumerated.
 
 The current source validator registry is empty. If a bundle contains a LIVE import, the same recovery validator gate requires its exact trusted source validator to be present; otherwise bundle inspection fails closed. This keeps inventory aligned with recovery rather than accepting a saved `PASS` label alone.
 
@@ -39,4 +39,4 @@ Do not remove an immutable receipt or its queue job before a versioned tombstone
 
 ## Current verification boundary
 
-Local Windows Python 3.12 checks cover the policy date/supersession classifier and sanitized failure handling. Hosted Verify ForestProof run [48836832249](https://github.com/thegodmustwin/forestproof/actions/runs/48836832249) passed all seven jobs, including the Linux-only bundle create/authenticate/decrypt/no-mutation integration. CI used generated fixtures. This tool has not been run against a production bundle or the Contabo server. No source records, owner credentials, real case, public projection, or personal evidence were used.
+The Windows Python 3.12 inventory suite now runs 5 cases (4 passed; the Linux-only bundle fixture test is skipped on Windows), and `compileall` passes. Hosted Verify ForestProof run [48836832249](https://github.com/thegodmustwin/forestproof/actions/runs/48836832249) passed all seven jobs for the initial implementation, including the Linux-only bundle create/authenticate/decrypt/no-mutation integration with generated fixtures. Hosted verification of multi-snapshot handling is pending on the current draft. This tool has not been run against a production bundle or the Contabo server. No source records, owner credentials, real case, public projection, or personal evidence were used.

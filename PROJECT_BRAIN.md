@@ -2,7 +2,7 @@
 
 ## Operation Living Earth — retention review foundation — 11 December 2026
 
-`tools/live_retention/inventory.py` is a read-only, aggregate-only inspection of one encrypted LIVE recovery bundle. It decrypts only in process memory, reuses recovery validation, checks receipt/policy deadlines and links to human cases/evidence, and always reports zero mutations/deletions. It cannot see other backup copies or exports, and source expiry does not authorize deleting the human case. Its branch is stacked on area-validation PR #76 and does not alter Explore PR #67. Current launch remains NOT READY: no source validator, verified source/area policy, genuine LIVE record, independent-host restore, or public live projector is active.
+`tools/live_retention/inventory.py` is a read-only, aggregate-only inspection of up to 100 explicitly supplied encrypted LIVE recovery bundles per run. It decrypts each only in process memory, reuses recovery validation, checks receipt/policy deadlines and links to human cases/evidence, and always reports zero mutations/deletions. It emits separate per-snapshot counts because records may overlap; it does not discover other backup copies or exports, and source expiry does not authorize deleting the human case. Its branch is stacked on area-validation PR #76 and does not alter Explore PR #67. Current launch remains NOT READY: no source validator, verified source/area policy, genuine LIVE record, independent-host restore, or public live projector is active.
 
 Read [the retention inventory contract](docs/LIVE_RETENTION_INVENTORY.md) and [current actions](execution/NEXT_ACTIONS.md) before touching source or case data.
 

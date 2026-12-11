@@ -1,6 +1,6 @@
 # LIVE retention inventory
 
-This is a **read-only review tool** for one authenticated ForestProof LIVE recovery bundle. It is not a retention policy, deletion command, backup catalog, or proof that all copies have been found.
+This is a **read-only review tool** for one or more authenticated ForestProof LIVE recovery bundles. It is not a retention policy, deletion command, complete backup catalog, or proof that all copies have been found.
 
 The command prompts for the bundle's recovery passphrase without echoing it, authenticates/decrypts through `tools.live_recovery.encrypted_bundle`, and inspects validated SQLite snapshots and evidence objects in process memory. It writes only the aggregate JSON report to stdout. It never writes plaintext recovery files, changes a database, expires a backup, or deletes evidence.
 
@@ -10,6 +10,14 @@ Install the already-required LIVE recovery dependencies in the private operator 
 
 ```sh
 python -m tools.live_retention.inventory --bundle /private/path/forestproof-live.fpor
+```
+
+To inspect several encrypted snapshots in one run, repeat `--bundle`. Each hidden passphrase is requested separately. Snapshot reports remain separate because the same records may be present in multiple backups; their counts are never added together.
+
+```sh
+python -m tools.live_retention.inventory \
+  --bundle /private/path/forestproof-live-2026-12-01.fpor \
+  --bundle /private/path/forestproof-live-2026-12-08.fpor
 ```
 
 Optionally pin the evaluation instant for a reproducible report:
@@ -26,7 +34,7 @@ The bundle path must be a regular file. On Linux it and its parent directory mus
 - For each retained receipt, an aggregate state based on its recorded retention period and the latest immutable policy revision: within the recorded window, deadline passed, policy superseded/not active, or retention rule missing.
 - Counts and bytes for source receipt payloads, expired-by-date source and normalized material, and their dependent case/action/follow-up/evidence metadata.
 - Evidence object counts/bytes and whether object hashes and sizes match their case metadata.
-- The exact scope gaps: the command sees only the one supplied encrypted snapshot. Other host snapshots, recovery bundles, exports, Environmental Memory archives, laptop copies and external services need separate inventory.
+- The exact scope gaps: the command sees only the supplied encrypted snapshots. Host snapshots, exports, Environmental Memory archives, laptop copies and external services still need separate inventory.
 
 ## How to read a `review_required` result
 
@@ -36,4 +44,4 @@ The output is aggregate-only: it includes no record IDs, source record IDs, geom
 
 ## Current limitation
 
-Only a single recovery bundle can be inspected per invocation. The tool does not search a server, backup account, laptop, object store, Bitwarden, or other archives. Repeat inspection of all copies and a separately approved purge process are later work. The currently registered LIVE source-validator set is empty, so an imported LIVE record will fail recovery/inventory validation until its exact approved source validator is installed. This is intentional fail-closed behavior.
+The tool accepts at most 100 recovery bundles per invocation and reports each independently. It does not search a server, backup account, laptop, object store, Bitwarden, or other archives, and it cannot identify overlap between distinct snapshots. A separate copy catalog and separately approved purge process are later work. The currently registered LIVE source-validator set is empty, so an imported LIVE record will fail recovery/inventory validation until its exact approved source validator is installed. This is intentional fail-closed behavior.

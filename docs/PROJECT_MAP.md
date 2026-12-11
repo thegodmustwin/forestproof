@@ -2,7 +2,7 @@
 
 ## LIVE retention inventory — 11 December 2026
 
-`tools/live_retention/inventory.py` authenticates one encrypted LIVE recovery bundle using `tools/live_recovery/encrypted_bundle.py`, inspects validated SQLite/evidence contents in memory, then emits only aggregate JSON counts. It evaluates receipt acquisition time plus the exact recorded policy retention period, flags superseded/inactive/unclear policy states for human review, counts dependent cases/actions/follow-ups/evidence rows, and checks evidence object hashes and lengths. It never mutates a source or produces a delete command. See [`docs/LIVE_RETENTION_INVENTORY.md`](LIVE_RETENTION_INVENTORY.md).
+`tools/live_retention/inventory.py` authenticates up to 100 explicitly supplied encrypted LIVE recovery bundles using `tools/live_recovery/encrypted_bundle.py`, inspects validated SQLite/evidence contents in memory, then emits separate aggregate JSON counts per snapshot (never summed across copies). It evaluates receipt acquisition time plus the exact recorded policy retention period, flags superseded/inactive/unclear policy states for human review, counts dependent cases/actions/follow-ups/evidence rows, and checks evidence object hashes and lengths. It never mutates a source or produces a delete command. It does not discover other backup/export classes. See [`docs/LIVE_RETENTION_INVENTORY.md`](LIVE_RETENTION_INVENTORY.md).
 
 This tool cannot discover other bundles or host snapshots, external dossier exports, the separate Environmental Memory archive, or off-host copies. Case notes, decisions, audit records, authentication history, backup expiry and evidence-withdrawal rules still need explicit policy. It is not a complete erasure system or proof that every copy has been removed.
 

@@ -10,7 +10,13 @@ import unittest
 from services.worker.source_policy import SourcePolicy
 from tools.live_recovery import encrypted_bundle as recovery
 from tools.live_recovery import test_encrypted_bundle as fixtures
-from tools.live_retention.inventory import classify_receipt_retention, inventory_envelope
+from tools.live_retention.inventory import (
+    _MAX_BUNDLES_PER_RUN,
+    _parser,
+    classify_receipt_retention,
+    combine_snapshot_reports,
+    inventory_envelope,
+)
 
 
 class TestLiveRetentionInventory(unittest.TestCase):
@@ -83,8 +89,19 @@ class TestLiveRetentionInventory(unittest.TestCase):
         report = inventory_envelope(
             envelope, fixtures.PASSPHRASE, as_of="2026-12-11T12:00:00Z",
         )
+        repeated_snapshot = inventory_envelope(
+            envelope, fixtures.PASSPHRASE, as_of="2026-12-11T12:00:00Z",
+        )
+        combined = combine_snapshot_reports(
+            [report, repeated_snapshot], as_of="2026-12-11T12:00:00Z",
+        )
 
         self.assertEqual(report["mode"], "READ_ONLY_DRY_RUN")
+        self.assertEqual(combined["snapshot_count"], 2)
+        self.assertEqual(combined["snapshots"][0]["inventory"]["source_receipts"]["count"], 1)
+        self.assertEqual(combined["snapshots"][1]["inventory"]["source_receipts"]["count"], 1)
+        self.assertEqual(combined["automatic_deletions"], 0)
+        self.assertEqual(combined["planned_mutations"], 0)
         self.assertEqual(report["retention_plan"]["automatic_deletions"], 0)
         self.assertEqual(report["retention_plan"]["planned_mutations"], 0)
         self.assertEqual(report["source_receipts"]["count"], 1)
@@ -131,6 +148,29 @@ class TestLiveRetentionInventory(unittest.TestCase):
     def test_malformed_recovery_bundle_never_returns_an_inventory(self) -> None:
         with self.assertRaises(recovery.RecoveryError):
             inventory_envelope(b"not-a-recovery-bundle", "unused-long-recovery-phrase", as_of="2026-12-11T00:00:00Z")
+
+    def test_multiple_snapshots_remain_separate_and_are_not_summed(self) -> None:
+        snapshot = {
+            "mode": "READ_ONLY_DRY_RUN",
+            "source_receipts": {"count": 3},
+            "retention_plan": {"automatic_deletions": 0, "planned_mutations": 0},
+        }
+        report = combine_snapshot_reports(
+            [snapshot, snapshot], as_of="2026-12-11T12:00:00Z",
+        )
+        self.assertEqual(report["snapshot_count"], 2)
+        self.assertEqual(report["snapshots"][0]["inventory"]["source_receipts"]["count"], 3)
+        self.assertEqual(report["snapshots"][1]["inventory"]["source_receipts"]["count"], 3)
+        self.assertEqual(report["automatic_deletions"], 0)
+        self.assertEqual(report["planned_mutations"], 0)
+        self.assertIn("not summed or deduplicated", report["scope_note"])
+
+    def test_multi_snapshot_limit_and_repeated_bundle_cli_argument(self) -> None:
+        report = {"mode": "READ_ONLY_DRY_RUN"}
+        with self.assertRaises(ValueError):
+            combine_snapshot_reports([report] * (_MAX_BUNDLES_PER_RUN + 1), as_of="2026-12-11T12:00:00Z")
+        args = _parser().parse_args(["--bundle", "one.fpor", "--bundle", "two.fpor"])
+        self.assertEqual([path.name for path in args.bundle], ["one.fpor", "two.fpor"])
 
 
 if __name__ == "__main__":
