@@ -1,5 +1,11 @@
 # ForestProof Roadmap
 
+## Operation Living Earth — current build state — 11 December 2026
+
+Draft PR #68 provides the disabled-by-default SQLite queue; stacked draft PR #69 provides the append-only, fail-closed source-policy registry. Thirty-four combined queue/policy tests passed locally on Python 3.13, and the complete hosted workflows passed at PR #68 and #69 heads (https://github.com/thegodmustwin/forestproof/actions/runs/48726455956 and https://github.com/thegodmustwin/forestproof/actions/runs/48729658175). Neither PR is merged or deployed. The policy has no real approvals and is not yet wired into the queue.
+
+Next milestones: (1) review PRs #67–#69 in stack order; (2) implement immutable source receipts and a fixture-only runner; (3) integrate policy → queue claim → receipt → atomic checkpoint and test replay/recovery boundaries; (4) implement person-level owner identity and isolated LIVE storage; (5) make permitted manual evidence imports recoverable; (6) qualify a real source and exact area; (7) complete one genuine owner case and independent restore; (8) publish an approved, source-attributed public projection. No scheduler, feed, source policy, LIVE receipt, production identity or public live alert is active. The existing preview remains research/demo scope. See [Operation Living Earth](../docs/OPERATION_LIVING_EARTH.md).
+
 ## Operation Living Earth — staged operational build — 11 December 2026
 
 The owner approved implementation of the three operational capabilities without weakening source, owner, privacy or recovery gates. This is a separate campaign from the Explore release candidate; PR #67 remains unchanged. Pushed branch `codex/operation-living-earth-queue` is open as draft PR #68 and begins from candidate commit `6887bfe`. It implements the first queue foundation: file-backed SQLite, disabled by default, idempotent jobs, lease-based restart recovery, request/byte budgets, bounded retry/dead-letter, emergency disable, replay/cancel, append-only lifecycle events, and transactional source checkpoints. Fourteen tests pass locally on Python 3.13; the queue's Python 3.12 job and full shared workflow pass at `2f8300a` ([run](https://github.com/thegodmustwin/forestproof/actions/runs/48724937267)). No merge or deployment occurred.

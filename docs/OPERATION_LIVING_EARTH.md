@@ -26,6 +26,14 @@ A publication projector exposes only approved fields from approved records, with
 
 ## Current baseline and work completed
 
+### Current implementation update — 11 December 2026
+
+Two operational foundations now exist in a reviewable stack, separate from the Explore release candidate. Draft PR #68 adds the disabled-by-default, idempotent SQLite queue. Draft PR #69 adds an append-only, versioned source-policy registry with fail-closed checks for exact source, product, operating-area identity and area digest, approval state, validity period, and recorded evidence for terms, native coverage, access, price and quota. The policy also records attribution, retention and publication rights, budgets and a maximum charge. PR #69 is based on PR #68; PR #67 remains unchanged.
+
+The combined queue/policy suite passed 34 cases locally on Python 3.13. The full hosted workflow passed for PR #68 at head 9f03c63 (https://github.com/thegodmustwin/forestproof/actions/runs/48726455956) and PR #69 at head 93c1aa3 (https://github.com/thegodmustwin/forestproof/actions/runs/48729658175). Both operational PRs remain draft and unmerged. No provider request, source approval, payment, deployment or activation occurred.
+
+The policy registry is empty and not wired into queue claims. Its evidence URLs and hashes are operator-entered assertions, the approval actor is not authenticated, area geometry is not independently checked, and recorded budgets/deletion duties are not enforced at runtime. There is no scheduler, provider adapter, immutable live receipt store or production owner identity. Existing offline RADD and OPERA receipt rehearsals remain disconnected. The next build is a private immutable source-receipt store plus a fixture-only runner, followed by integration of policy authorization, queue claim, receipt persistence and checkpoint commit.
+
 - Draft [PR #67](https://github.com/thegodmustwin/forestproof/pull/67) is the separate Explore release candidate, based on PR #65 followed by PR #66. Its hosted workflows passed on `d9c132f`; the candidate is not merged or deployed. This campaign must not widen that PR.
 - Pushed branch `codex/operation-living-earth-queue` is based on PR #67’s reviewed candidate commit `6887bfe` and is open as draft [PR #68](https://github.com/thegodmustwin/forestproof/pull/68), stacked on PR #67. PR #67 itself is unchanged.
 - `services/worker/ingestion_queue.py` now supplies a file-backed SQLite job queue that is disabled by default. It includes stable idempotency, bounded requests and bytes, expiring leases, restart recovery, exponential retry, dead letters, explicit cancellation/replay, emergency disablement, append-only lifecycle audit events, and compare-and-swap source checkpoints committed atomically with job completion.
