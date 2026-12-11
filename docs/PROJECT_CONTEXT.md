@@ -1,5 +1,11 @@
 # ForestProof — canonical project context
 
+## Operation Living Earth extension — retention visibility — 11 December 2026
+
+The current follow-up implementation is a read-only retention inventory for up to 100 explicitly supplied encrypted LIVE recovery bundles per invocation. It reuses the recovery verifier and reports aggregate receipt/policy deadlines, linked owner cases and follow-ups, evidence-object integrity, and the queue/auth/policy metadata that lacks its own retention rule. Decryption remains in memory; each bundle gets a separate hidden recovery-phrase prompt and a separate aggregate report, so overlapping counts are never summed. No secret, identifier, geometry, evidence name, or note is printed. No file is deleted or changed.
+
+This work addresses an engineering gap without pretending that retention decisions are settled. Source-data expiry and human-case retention are different questions. Even inspecting several explicit bundles cannot reveal unlisted copies, exports, Contabo/host snapshots, or Environmental Memory archives. Therefore this report can create a review queue but cannot prove erasure. The production validator registry remains empty, and the report will fail closed on imported records that cannot pass the same validator used by recovery. See [LIVE retention inventory](LIVE_RETENTION_INVENTORY.md) and [current status](../execution/CURRENT_STATUS.md).
+
 ## Latest Operation Living Earth extension — area-bound import — 11 December 2026
 
 Draft [PR #76](https://github.com/thegodmustwin/forestproof/pull/76), branch `codex/operation-living-earth-area-validator`, builds on the source-bound LIVE import candidate PR #75 without changing the Explore release candidate PR #67 or the original checkout. It pins canonical WGS84 area geometry and its digest in source-policy schema v2, and requires a code-trusted validator for the exact source/product/validator/version tuple. Historical v1 policies remain readable, but cannot authorize new LIVE imports. The same empty-by-default validator registry is used for import, owner reads, and encrypted recovery; recovery reruns the exact validator on retained source bytes. No real source validator is registered yet, so production import remains closed.

@@ -1,5 +1,11 @@
 # FORESTPROOF Project Brain
 
+## Operation Living Earth — retention review foundation — 11 December 2026
+
+`tools/live_retention/inventory.py` is a read-only, aggregate-only inspection of up to 100 explicitly supplied encrypted LIVE recovery bundles per run. It decrypts each only in process memory, reuses recovery validation, checks receipt/policy deadlines and links to human cases/evidence, and always reports zero mutations/deletions. It emits separate per-snapshot counts because records may overlap; it does not discover other backup copies or exports, and source expiry does not authorize deleting the human case. Its branch is stacked on area-validation PR #76 and does not alter Explore PR #67. Current launch remains NOT READY: no source validator, verified source/area policy, genuine LIVE record, independent-host restore, or public live projector is active.
+
+Read [the retention inventory contract](docs/LIVE_RETENTION_INVENTORY.md) and [current actions](execution/NEXT_ACTIONS.md) before touching source or case data.
+
 ## Operation Living Earth — exact area and validator boundary — 11 December 2026
 
 Draft [PR #76](https://github.com/thegodmustwin/forestproof/pull/76) is the next import-safety slice, stacked on PR #75 and independent of Explore PR #67. Policy schema v2 stores the canonical operating geometry and binds its SHA-256 digest in the immutable policy revision; v1 stays readable but cannot authorize LIVE import. The importer checks that the normalized observation is fully covered by the exact geometry, then reruns code-registered validation for the exact source, product, validator and version. The same production registry is used on owner reads and recovery, where the validator is rerun on the retained receipt. The live registry is empty, so no provider data can enter yet.

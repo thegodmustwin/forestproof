@@ -1,5 +1,11 @@
 # ForestProof Roadmap
 
+## Operation Living Earth — read-only retention inventory — 11 December 2026
+
+The next independent slice is `tools/live_retention/inventory.py` on `codex/operation-living-earth-retention-inventory`, stacked on PR #76. It inspects one encrypted recovery snapshot through the existing bundle verifier, writes only a redacted aggregate report to stdout, checks source receipt retention dates and case/evidence dependencies, and always plans zero deletions. Local isolated Python 3.12 checks passed (two unit checks; one Linux-only bundle integration skipped on Windows), as did compileall and diff checks. Hosted Linux CI is pending. This is a visibility and review tool, not a purge mechanism or an all-copies inventory.
+
+**Next gates:** verify the Linux bundle path; define separate retention rules for source bytes, normalized observations, human case material, owner-auth/audit logs, and exports; inventory all backup destinations; then implement and verify a policy-approved, append-only purge/withdrawal workflow. Keep real intake closed until the exact source/area and rights are qualified. No owner-only pilot or public live launch readiness is claimed.
+
 ## Operation Living Earth — exact area/validator code gate — 11 December 2026
 
 Implemented locally and published as draft [PR #76](https://github.com/thegodmustwin/forestproof/pull/76), stacked on #75. Source-policy v2 pins exact canonical WGS84 area geometry, import/read/recovery enforce containment, and one immutable source-specific validator registry is shared across live ingestion, owner reads and encrypted restore. Legacy policy v1 is readable but cannot import. The production validator registry is empty; no feed is enabled. Local checks pass (61 worker, 198 API: 188 passed/10 platform skips, 18 recovery: 10 passed/8 Windows-only skips, compileall). All seven hosted jobs passed on implementation commit `168d3f9` ([run 48829304655](https://github.com/thegodmustwin/forestproof/actions/runs/48829304655)); use PR #76 for current-head status. See [LIVE_AREA_VALIDATION.md](../docs/LIVE_AREA_VALIDATION.md).

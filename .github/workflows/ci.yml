@@ -19,6 +19,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -r tools/live_recovery/requirements.txt
       - run: python -m unittest tools.live_recovery.test_encrypted_bundle -v
+      - run: python -m unittest tools.live_retention.test_inventory -v
 
   owner-review-backup:
     name: Owner review encrypted backup

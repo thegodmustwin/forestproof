@@ -1,5 +1,11 @@
 # ForestProof — decision and context ledger
 
+## Retention expiry is a review trigger, not a delete instruction — 11 December 2026
+
+Build the first retention tool as a read-only inventory over one authenticated encrypted recovery snapshot. It may identify records whose source retention deadline passed, policy was superseded/withdrawn, evidence objects do not match case metadata, or whose dependent owner-case records need review. It must not infer the appropriate retention of human-authored decisions from a satellite provider's source-byte term, and must not delete or rewrite append-only receipts, policies, or audit history.
+
+No erasure may be claimed from one bundle. Other recovery bundles, provider-hosted copies, machine snapshots, public projections, exported dossiers, and Environmental Memory must be enumerated and handled under separately reviewed rights. Any future purge must first define what can be removed versus retained as a digest/tombstone, preserve a defensible audit record, account for all copies, and prove recovery remains valid. The inventory's output is aggregate-only and plans zero mutations. This decision approves the tool, not any provider retention or publication term, source-data intake, deletion, or production activation.
+
 ## Exact operating geometry and trusted validator are import gates — 11 December 2026
 
 Every LIVE policy that can authorize an import must bind the exact WGS84 operating geometry to its immutable revision and digest. Every imported record must be fully covered by that geometry and accepted by code-registered validation for its exact source, product, validator ID and validator version. Receipt-supplied `PASS` values, runtime policy data and catalog footprints are not enough. Use one production registry for import, owner reads and recovery; keep it empty until the source adapter and validator are reviewed together. Recovery must re-run the validator on the retained receipt rather than trust only a stored validation label. Policy v1 may remain readable for historical compatibility but cannot authorize new LIVE imports.
