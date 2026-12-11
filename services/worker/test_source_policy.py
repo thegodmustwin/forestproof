@@ -13,11 +13,17 @@ from services.worker.source_policy import (
     SourcePolicy,
     SourcePolicyRegistry,
 )
+from services.worker.area_geometry import canonical_area_geometry
 
 
 NOW = datetime(2026, 12, 11, 12, 0, tzinfo=timezone.utc)
 AREA_HASH = "a" * 64
 EVIDENCE_HASH = "b" * 64
+AREA_GEOMETRY = {
+    "type": "Polygon",
+    "coordinates": [[[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]]],
+}
+_, AREA_GEOMETRY_SHA256 = canonical_area_geometry(AREA_GEOMETRY)
 
 
 def evidence(path: str) -> dict[str, str]:
@@ -66,6 +72,17 @@ def policy_mapping(**overrides) -> dict:
     return value
 
 
+def policy_mapping_v2(**overrides) -> dict:
+    value = policy_mapping()
+    value.update({
+        "schema_version": 2,
+        "area_sha256": AREA_GEOMETRY_SHA256,
+        "area_geometry": AREA_GEOMETRY,
+    })
+    value.update(overrides)
+    return value
+
+
 def authorize(registry: SourcePolicyRegistry, **overrides):
     args = {
         "policy_id": "fixture-policy-geta",
@@ -91,6 +108,34 @@ def test_approved_policy_is_exact_scope_and_time_bounded(tmp_path):
     assert snapshot.sha256 == policy.fingerprint()
     assert snapshot.policy.max_vendor_cost_minor == 0
     assert snapshot.policy.retain_source_bytes == "DENY"
+
+
+def test_v2_policy_pins_valid_wgs84_area_geometry_and_digest(tmp_path):
+    registry = SourcePolicyRegistry(tmp_path / "private" / "policy.sqlite3")
+    policy = SourcePolicy.from_mapping(policy_mapping_v2())
+    assert policy.schema_version == 2
+    assert policy.area_geometry == AREA_GEOMETRY
+    policy.area_geometry["coordinates"][0][0][0] = 0
+    assert policy.area_geometry == AREA_GEOMETRY
+    registry.record(policy, recorded_at=NOW)
+    assert registry.get(policy.policy_id).policy.area_geometry == AREA_GEOMETRY
+
+    tampered = policy_mapping_v2()
+    tampered["area_geometry"] = {
+        "type": "Polygon",
+        "coordinates": [[[-1, -1], [0.9, -1], [1, 1], [-1, 1], [-1, -1]]],
+    }
+    with pytest.raises(PolicyError, match="area_sha256"):
+        SourcePolicy.from_mapping(tampered)
+
+
+def test_v2_policy_rejects_invalid_polygon_topology():
+    bow_tie = {
+        "type": "Polygon",
+        "coordinates": [[[0, 0], [1, 1], [0, 1], [1, 0], [0, 0]]],
+    }
+    with pytest.raises(PolicyError, match="area_geometry"):
+        SourcePolicy.from_mapping(policy_mapping_v2(area_geometry=bow_tie))
 
 
 @pytest.mark.parametrize(

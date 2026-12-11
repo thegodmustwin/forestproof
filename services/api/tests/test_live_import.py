@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from datetime import datetime, timedelta, timezone
 
 from fastapi.testclient import TestClient
@@ -7,19 +8,25 @@ from fastapi.testclient import TestClient
 from services.api.app import main, owner_sessions
 from services.api.app.config import Settings
 from services.api.app.store import Store
+from services.worker.area_geometry import canonical_area_geometry
 from services.worker.ingestion_queue import JobQueue
 from services.worker.source_policy import SourcePolicy, SourcePolicyRegistry
 from services.worker.source_receipts import SourceReceipt
+from services.worker.trusted_validators import TrustedSourceValidatorRegistry, ValidatorRegistration
 
 
 ORIGIN = "https://forestproof.example"
 INTERNAL_TOKEN = "owner-test-internal-token-value-with-at-least-43-characters"
 PASSWORD = "a-long-test-owner-password-42"
 PASSWORD_VERIFIER = f"scrypt$32768$8$1${'00' * 16}${'00' * 32}"
-AREA_SHA256 = "a" * 64
+AREA_GEOMETRY = {
+    "type": "Polygon",
+    "coordinates": [[[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]]],
+}
+_, AREA_SHA256 = canonical_area_geometry(AREA_GEOMETRY)
 SOURCE_ID = "research-provider"
 PRODUCT_ID = "disturbance-product-v1"
-AREA_ID = "provisional-research-area"
+AREA_ID = "synthetic-test-area"
 POLICY_ID = "research-policy"
 
 
@@ -60,7 +67,7 @@ def policy_mapping(now: datetime) -> dict:
         "reviewed_by": "owner",
     }
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "policy_id": POLICY_ID,
         "revision": 1,
         "status": "APPROVED",
@@ -68,6 +75,7 @@ def policy_mapping(now: datetime) -> dict:
         "product_id": PRODUCT_ID,
         "area_id": AREA_ID,
         "area_sha256": AREA_SHA256,
+        "area_geometry": AREA_GEOMETRY,
         "access_mode": "PUBLIC",
         "terms_evidence": evidence,
         "coverage_evidence": evidence,
@@ -93,7 +101,7 @@ def policy_mapping(now: datetime) -> dict:
     }
 
 
-def provider_artifacts(now: datetime) -> tuple[SourceReceipt, dict]:
+def provider_artifacts(now: datetime, *, geometry=None, payload=b'{"source":"offline-test-fixture"}') -> tuple[SourceReceipt, dict]:
     normalized = {
         "schema_version": 1,
         "observation_type": "VEGETATION_SIGNAL",
@@ -104,7 +112,7 @@ def provider_artifacts(now: datetime) -> tuple[SourceReceipt, dict]:
         "published_at": iso(now - timedelta(minutes=5)),
         "forest_classification": None,
         "quality_flags": ["NORMALIZED_SHAPE_VALID", "SOURCE_QUALITY_PASS"],
-        "geometry": {"type": "Point", "coordinates": [36.62, -0.47]},
+        "geometry": geometry or {"type": "Point", "coordinates": [0, 0]},
         "record_key_kind": "PROVIDER_NATIVE",
     }
     policy = SourcePolicy.from_mapping(policy_mapping(now))
@@ -125,13 +133,14 @@ def provider_artifacts(now: datetime) -> tuple[SourceReceipt, dict]:
         quality_status="PASS",
         quality_checks=("NORMALIZED_SHAPE_VALID", "SOURCE_QUALITY_PASS"),
         media_type="application/json",
-        payload=b'{"source":"offline-test-fixture"}',
+        payload=payload,
         normalized_observation=normalized,
     )
     return receipt, policy_mapping(now)
 
 
-def prepare_provider_job(settings: Settings, *, execution_mode="PROVIDER", policy_status: str = "APPROVED") -> str:
+def prepare_provider_job(settings: Settings, *, execution_mode="PROVIDER", policy_status: str = "APPROVED",
+                         geometry=None, payload=b'{"source":"offline-test-fixture"}') -> str:
     now = datetime.now(timezone.utc)
     queue_path = settings.live_worker_database_path
     policy_path = settings.live_source_policy_database_path
@@ -144,7 +153,7 @@ def prepare_provider_job(settings: Settings, *, execution_mode="PROVIDER", polic
     mapping["status"] = policy_status
     policy = SourcePolicy.from_mapping(mapping)
     policies.record(policy, recorded_at=now)
-    receipt, _ = provider_artifacts(now)
+    receipt, _ = provider_artifacts(now, geometry=geometry, payload=payload)
     # Build the receipt against the exact policy object stored above.
     receipt = SourceReceipt.create(
         source_id=receipt.source_id, product_id=receipt.product_id, area_id=receipt.area_id,
@@ -197,10 +206,32 @@ def login(client: TestClient):
     return {**headers, "X-CSRF-Token": response.json()["csrf_token"]}
 
 
-def configure_app(monkeypatch, settings: Settings) -> None:
+def _validate_offline_test_payload(payload: bytes, normalized: dict) -> tuple[str, ...]:
+    if json.loads(payload) != {"source": "offline-test-fixture"}:
+        raise ValueError("unexpected fixture payload")
+    if normalized.get("observation_type") != "VEGETATION_SIGNAL":
+        raise ValueError("unexpected normalized observation")
+    return ("NORMALIZED_SHAPE_VALID", "SOURCE_QUALITY_PASS")
+
+
+def offline_test_validator_registry() -> TrustedSourceValidatorRegistry:
+    return TrustedSourceValidatorRegistry((ValidatorRegistration(
+        source_id=SOURCE_ID,
+        product_id=PRODUCT_ID,
+        validator_id="provider-validator",
+        validator_version="1.0.0",
+        validate=_validate_offline_test_payload,
+    ),))
+
+
+def configure_app(monkeypatch, settings: Settings, *, validators=None) -> None:
     monkeypatch.setattr(owner_sessions, "_verify_password", lambda password, _verifier: password == PASSWORD)
     monkeypatch.setattr(main, "settings", settings)
     monkeypatch.setattr(main, "store", Store(settings))
+    monkeypatch.setattr(
+        main, "trusted_live_validators",
+        validators if validators is not None else offline_test_validator_registry(),
+    )
 
 
 def test_owner_import_binds_worker_receipt_policy_and_case(monkeypatch, tmp_path):
@@ -260,6 +291,63 @@ def test_owner_import_binds_worker_receipt_policy_and_case(monkeypatch, tmp_path
         unavailable = client.get("/api/v1/observations", headers=owner_headers)
         assert unavailable.status_code == 503
         assert "provenance is unavailable" in unavailable.json()["detail"].lower()
+
+
+def test_live_import_rejects_observation_outside_policy_geometry(monkeypatch, tmp_path):
+    settings = make_settings(tmp_path)
+    job_id = prepare_provider_job(settings, geometry={"type": "Point", "coordinates": [2, 0]})
+    configure_app(monkeypatch, settings)
+    with TestClient(main.app, base_url=ORIGIN) as client:
+        owner_headers = login(client)
+        response = client.post("/api/v1/ingestion/live/import", json={"worker_job_id": job_id},
+                               headers=owner_headers)
+        assert response.status_code == 409
+        assert "outside" in response.json()["detail"].lower()
+        assert client.get("/api/v1/observations", headers=owner_headers).json()["items"] == []
+
+
+def test_live_import_fails_closed_without_registered_source_validator(monkeypatch, tmp_path):
+    settings = make_settings(tmp_path)
+    job_id = prepare_provider_job(settings)
+    configure_app(monkeypatch, settings, validators=TrustedSourceValidatorRegistry())
+    with TestClient(main.app, base_url=ORIGIN) as client:
+        owner_headers = login(client)
+        response = client.post("/api/v1/ingestion/live/import", json={"worker_job_id": job_id},
+                               headers=owner_headers)
+        assert response.status_code == 409
+        assert "trusted source-specific validator" in response.json()["detail"].lower()
+        assert client.get("/api/v1/observations", headers=owner_headers).json()["items"] == []
+
+
+def test_registered_source_validator_rejects_receipt_payload_that_does_not_match_normalized_record(
+    monkeypatch, tmp_path,
+):
+    settings = make_settings(tmp_path)
+    job_id = prepare_provider_job(settings, payload=b'{"source":"wrong-source"}')
+    configure_app(monkeypatch, settings)
+    with TestClient(main.app, base_url=ORIGIN) as client:
+        owner_headers = login(client)
+        response = client.post("/api/v1/ingestion/live/import", json={"worker_job_id": job_id},
+                               headers=owner_headers)
+        assert response.status_code == 409
+        assert "trusted source-specific validator" in response.json()["detail"].lower()
+        assert client.get("/api/v1/observations", headers=owner_headers).json()["items"] == []
+
+
+def test_owner_reads_fail_closed_when_the_exact_validator_is_unavailable(monkeypatch, tmp_path):
+    settings = make_settings(tmp_path)
+    job_id = prepare_provider_job(settings)
+    configure_app(monkeypatch, settings)
+    with TestClient(main.app, base_url=ORIGIN) as client:
+        owner_headers = login(client)
+        imported = client.post("/api/v1/ingestion/live/import", json={"worker_job_id": job_id},
+                               headers=owner_headers)
+        assert imported.status_code == 201, imported.text
+
+        monkeypatch.setattr(main, "trusted_live_validators", TrustedSourceValidatorRegistry())
+        unavailable = client.get("/api/v1/observations", headers=owner_headers)
+        assert unavailable.status_code == 503
+        assert "source provenance is unavailable" in unavailable.json()["detail"].lower()
 
 
 def test_fixture_job_and_superseded_policy_cannot_enter_live_store(monkeypatch, tmp_path):

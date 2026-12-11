@@ -29,12 +29,16 @@ from .providers.copernicus_stac import CatalogUnavailable, CopernicusCatalog
 from .providers.gfw import status as gfw_status
 from .source_provenance import demo_source_provenance
 from .store import Store
+from services.worker.trusted_validators import configured_live_source_validators
 
 
 settings = get_settings()
 store = Store(settings)
 copernicus_catalog = CopernicusCatalog()
 LIVE_OWNER_ORGANIZATION_ID = "forestproof-live-owner"
+# No production provider adapter has qualified yet. An empty registry keeps
+# LIVE imports closed until a version-pinned validator is implemented in code.
+trusted_live_validators = configured_live_source_validators()
 
 
 def _owner_auth_service() -> OwnerAuthService:
@@ -279,7 +283,7 @@ def with_source_provenance(observation: dict[str, Any]) -> dict[str, Any]:
     """Expose fixture provenance in DEMO and receipt-verified provenance in LIVE."""
     if settings.mode == "live":
         try:
-            provenance = LiveImportService(settings, store).source_provenance(observation)
+            provenance = LiveImportService(settings, store, validators=trusted_live_validators).source_provenance(observation)
         except LiveImportError:
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -416,7 +420,7 @@ def import_live_worker_job(payload: LiveImportRequest, response: Response, organ
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                             detail="Policy-bound LIVE import is unavailable")
     try:
-        observation, inserted = LiveImportService(settings, store).import_job(
+        observation, inserted = LiveImportService(settings, store, validators=trusted_live_validators).import_job(
             payload.worker_job_id,
             actor=recorded_actor("owner"),
         )
