@@ -2,9 +2,9 @@
 
 ## Current priority — review the source-bound LIVE import candidate — 11 December 2026
 
-The local branch `codex/operation-living-earth-live-import` extends draft PR #74 with a default-off authenticated import boundary and v2 recovery lineage checks. Its local API, worker and recovery checks pass, but hosted CI and code review have not yet run. No provider adapter or real source approval exists.
+Draft [PR #75](https://github.com/thegodmustwin/forestproof/pull/75), branch `codex/operation-living-earth-live-import`, is pushed on top of recovery PR #74. Local API, worker and recovery checks pass. Hosted Verify ForestProof run [48810015642](https://github.com/thegodmustwin/forestproof/actions/runs/48810015642) is in progress; the PR is still a draft and awaits review. No provider adapter or real source approval exists.
 
-1. Review the complete #73 → #74 → import stack and run hosted CI on the candidate before merge. Keep Explore PR #67 separate.
+1. Review the complete #73 → #74 → #75 stack and resolve hosted CI and code-review findings before considering merge. Keep Explore PR #67 separate.
 2. Build an approved area registry that stores the exact reviewed geometry alongside its digest, then require source-specific validation to prove every imported record is within that area. Register/allowlist a validator version and make its quality checks auditable; a receipt's `PASS` label alone is not independent scientific validation.
 3. Continue qualifying one exact source/product/area in parallel: native eligibility, repeated usable observations, latency, terms, attribution, access, quota, cost and retention/publication rights. No external feed or paid service is authorized by this code.
 4. Implement retention expiry/deletion and withdrawal handling across the case store, receipt ledger, worker database, backups and exports before retaining genuine records. Current behavior blocks exposure after expiry but does not purge stored copies.
