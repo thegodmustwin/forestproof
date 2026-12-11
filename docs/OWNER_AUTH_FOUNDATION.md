@@ -2,9 +2,9 @@
 
 ## Status
 
-This is the owner-identity foundation and a same-origin sign-in integration candidate in the Operation Living Earth stack. The backend foundation is in draft PR #71; the web integration is in draft [PR #72](https://github.com/thegodmustwin/forestproof/pull/72) on top of #71. Both are unmerged and undeployed. The default application remains `demo`; no production credentials have been provisioned, and no LIVE case store, LIVE evidence store, recovery integration, or deployment is included. A valid owner login does not expose case data: the LIVE case routes still fail closed with HTTP 503.
+This is the owner-identity foundation and a same-origin sign-in integration candidate in the Operation Living Earth stack. The backend foundation is in draft PR #71; the web integration is in draft [PR #72](https://github.com/thegodmustwin/forestproof/pull/72); draft [PR #73](https://github.com/thegodmustwin/forestproof/pull/73) adds the first empty LIVE case store on top. All are unmerged and undeployed. The default application remains `demo`; production credentials have not been provisioned. When the separate case-store flag and owner authentication are explicitly enabled together, the API can create an isolated, empty single-owner SQLite workspace. This does not enable a source or expose synthetic records.
 
-The purpose of this slice is to establish a small, single-owner identity boundary before connecting any genuine case records. It is not multi-user identity, organizational tenancy, a feed credential, or a launch-ready security system.
+The purpose is to establish a small, single-owner identity and storage boundary before connecting any genuine case records. It is not multi-user identity, organizational tenancy, a feed credential, or a launch-ready security system. The store cannot yet import observations or retain evidence uploads, and it has no integrated backup/restore; therefore an enabled store is empty and not safe for production use.
 
 ## Request path
 
@@ -16,7 +16,7 @@ owner's browser
   → server-side proxy (keeps the API service token out of browser code)
   → private API request with server-side service token
   → owner password verifier and session checks
-  → (future) isolated LIVE case/evidence store
+  → (candidate) isolated LIVE owner case store
 ```
 
 The API exposes these candidate routes:
@@ -40,11 +40,24 @@ The #72 candidate implements this web path. It accepts only bounded `{username,p
 - Authentication audit events are append-only at the SQLite trigger layer. They store action/reason, the owner subject when applicable, a keyed client identifier, and a UTC time; they do not store passwords, cookies, CSRF tokens, or raw client addresses.
 - On POSIX hosts, the dedicated auth directory is set to mode `0700` and the database file is created with mode `0600` before schema writes. The deployment host is Linux. Windows ACL protection is not configured by this code.
 
+### Local, one-time secret provisioning
+
+`services/api/app/provision_owner.py` creates private deployment secret files without exposing the generated values:
+
+```bash
+cd /path/to/forestproof/services/api
+python -m app.provision_owner --directory /absolute/private/path
+```
+
+Use this only in an interactive Linux terminal on the host that will keep the files. The command asks for a new owner password twice with terminal echo disabled. Passwords must be at least 14 characters. It writes two new, non-overwriting files in a directory owned by the current Linux account and restricted to mode `0700`: `api-secrets.env` and `web-secrets.env`, each mode `0600`. The API file contains the scrypt verifier, a random session pepper, and a random web-to-API token; the web file contains only that same web-to-API token. It prints paths and success status, never secret values. It refuses Windows, noninteractive input, symbolic-link paths, insecure existing directories, and existing output files.
+
+This creates credentials only. It deliberately does not set `FORESTPROOF_MODE`, `FORESTPROOF_OWNER_AUTH_ENABLED`, `FORESTPROOF_LIVE_ENABLED`, or `FORESTPROOF_LIVE_CASE_STORE_ENABLED`; it does not create a case database, activate a source, configure an import, or make the site public. The deployer's process manager still needs to load the API and web files into the correct server-side processes after the runtime architecture, file ownership, TLS, storage paths, and recovery procedure are reviewed. Keep both files out of Git and ordinary backups; incorporate them into the approved encrypted secret-recovery plan before enabling owner access.
+
 ## DEMO and LIVE separation
 
-The owner-auth database must be a distinct file from both the LIVE case database and the DEMO database. Startup rejects a LIVE/DEMO case-path alias when owner auth is configured. The current `Store` does not initialize storage in LIVE mode, and it never falls back to the DEMO SQLite file. Tests verify that a valid session cannot read the synthetic monitoring area, source list, observations, cases, legal context, outcome graph, or operations projection through LIVE routes.
+The owner-auth database must be a distinct file from both the LIVE case database and the DEMO database. The #73 `Store` initializes LIVE storage only when `FORESTPROOF_MODE=live`, owner authentication is configured, and the separate `FORESTPROOF_LIVE_CASE_STORE_ENABLED=true` flag is set. That flag defaults off and is independent of `FORESTPROOF_LIVE_ENABLED`; it does not authorize provider retrieval, publication, or external requests. The dedicated SQLite file carries a ForestProof application ID and schema version, rejects unmarked existing databases and path aliases to DEMO/auth storage, applies private POSIX directory/file modes, and never seeds DEMO records. LIVE routes return empty source/area/legal projections, not synthetic fixture data. Candidate tests exercise the authenticated empty-store API, no-store behavior, and the block on case creation without a dedicated verified LIVE receipt.
 
-These guards are intentionally incomplete for launch: there is no LIVE case/evidence repository, database migration, evidence-object storage, access review, export policy, encrypted backup integration, or independently controlled restore for this new store. Keep `FORESTPROOF_LIVE_ENABLED=false`; even if mistakenly set true, case routes still return unavailable because the LIVE store is not implemented.
+These guards are intentionally incomplete for launch: there is no observation import, source-policy/receipt bridge, LIVE evidence upload, reviewable migration tool, access review, export policy, encrypted backup integration, or independently controlled restore. An enabled store is empty. Do not enable it on a host until credential provisioning, policy-bound import, recovery, HTTPS deployment, and the complete request path have been reviewed together.
 
 ## Configuration names
 
@@ -59,12 +72,13 @@ The candidate API reads these server-side environment variables:
 - `FORESTPROOF_INTERNAL_API_TOKEN` for the private web-to-API boundary
 - `WEB_ORIGIN` for the exact production HTTPS origin
 - `FORESTPROOF_LIVE_SQLITE_PATH` and `FORESTPROOF_LIVE_EVIDENCE_PATH` for separate future LIVE storage paths
-- `FORESTPROOF_LIVE_ENABLED`, which is false by default and does not activate a store in this candidate
+- `FORESTPROOF_LIVE_ENABLED`, which remains false by default and does not activate a provider
+- `FORESTPROOF_LIVE_CASE_STORE_ENABLED`, a separate false-by-default gate for the empty owner-only case store; it does not enable import, evidence upload, backups, or public publication
 
-No actual values belong in Git, screenshots, logs, chat, or a browser bundle. Neither candidate includes a credential enrollment or secret-generation utility. Do not enable the variables on a host until credential provisioning, the web proxy, LIVE storage, recovery, HTTPS deployment, and the complete request path have been reviewed together. A committed example file must contain placeholders/comments only.
+No actual values belong in Git, screenshots, logs, chat, or a browser bundle. The provisioning helper creates private secret files but does not enroll or activate them. Do not load the files in a host process until the web proxy, LIVE storage, recovery, HTTPS deployment, and complete request path have been reviewed together. A committed example file must contain placeholders/comments only.
 
 ## Verification and remaining work
 
-The API suite verifies secure cookie attributes; generic login failures; password redaction; exact origin/CSRF behavior; logout revocation; idle expiry; rate limiting; append-only audit; hashed session/client identifiers; POSIX file modes; owner-auth path separation; and LIVE fail-closed behavior. One dedicated test uses real scrypt; flow tests use deterministic test-only password verification so the suite remains practical.
+The #71 API suite verifies secure cookie attributes; generic login failures; password redaction; exact origin/CSRF behavior; logout revocation; idle expiry; rate limiting; append-only audit; hashed session/client identifiers; POSIX file modes; owner-auth path separation; and LIVE fail-closed behavior. One dedicated test uses real scrypt; flow tests use deterministic test-only password verification so the suite remains practical. The #73 candidate adds checks for isolated LIVE initialization, empty/no-DEMO projections, owner-only API behavior, private no-store responses, path-alias and hard-link rejection, and refusal to adopt an unmarked or incorrectly permissioned database. Python 3.12 compileall, `git diff --check`, and the corrected focused fixture test passed locally. The full Windows API suite passed before the POSIX-only fixture adjustment; a repeat was stopped at 40% due to laptop slowness. Initial hosted run [48775437037](https://github.com/thegodmustwin/forestproof/actions/runs/48775437037) found a default permission issue in the POSIX fixture; corrected run [48777832593](https://github.com/thegodmustwin/forestproof/actions/runs/48777832593) passed all six jobs, including the full Linux API suite and POSIX checks.
 
-The web proxy and owner sign-in interface are implemented in #72. On commit `9ca135c`, all six jobs passed in [hosted workflow run 48763599863](https://github.com/thegodmustwin/forestproof/actions/runs/48763599863), including Node 20/24 tests, typecheck, production build, browser smoke, API tests, and public geographic checks. The browser smoke exercised disabled and synthetic signed-in states at desktop, mobile, and 320 px widths; it did not use real credentials or enable a LIVE case store. Next, add safe owner-only secret provisioning; implement isolated LIVE case/evidence persistence and migrations; extend encrypted backup/restore to those stores; and verify production HTTPS, session revocation, and independent recovery. Only then can one genuine, source-cleared observation enter the owner workflow. Source qualification and permission are still separate launch gates.
+The web proxy and owner sign-in interface are implemented in #72. On commit `9ca135c`, all six jobs passed in [hosted workflow run 48763599863](https://github.com/thegodmustwin/forestproof/actions/runs/48763599863), including Node 20/24 tests, typecheck, production build, browser smoke, API tests, and public geographic checks. The browser smoke used synthetic states, not real credentials. The #73 store candidate does not yet provide observation import, evidence retention, integrated backups, deployment, or a real source policy. Its provisioning helper writes split private API/web secret files but does not configure or enable them. Windows-focused tests passed for noninteractive refusal, password mismatch and redaction; hosted run [48781259464](https://github.com/thegodmustwin/forestproof/actions/runs/48781259464) passed all six jobs, including the Linux-only permission, symlink, non-overwrite, partial-write and Unicode-password cases. Next: add a policy-bound manual import and integrate encrypted recovery for owner auth/cases/receipts/permitted evidence before independent restore. Source qualification and permission remain separate launch gates.

@@ -3,7 +3,9 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import os
 import sqlite3
+import stat
 import threading
 from pathlib import Path
 from typing import Any, Iterable
@@ -127,29 +129,171 @@ VALID_TRANSITIONS = {
     "REOPENED": {"UNDER_REVIEW", "FIELD_VERIFICATION"},
 }
 
+_LIVE_DATABASE_APPLICATION_ID = 0x4650574C
+_LIVE_DATABASE_SCHEMA_VERSION = 1
+
 
 class Store:
     """Small, testable persistence adapter.
 
-    SQLite keeps the local demo self-contained. Production uses the matching
-    PostGIS migration under `migrations/`; geometries remain GeoJSON at the API
-    boundary so no source loses its original footprint.
+    SQLite keeps DEMO self-contained and provides an explicitly enabled,
+    single-owner LIVE store for the first operational stage. LIVE is not
+    multi-tenant or the final public production database; geometries remain
+    GeoJSON at the API boundary so no source loses its original footprint.
     """
 
     def __init__(self, settings: Settings):
         self.settings = settings
         self._lock = threading.RLock()
 
+    def _live_store_ready(self) -> bool:
+        return (
+            self.settings.mode == "live"
+            and self.settings.live_case_store_enabled
+            and self.settings.owner_auth_enabled
+            and bool(self.settings.owner_subject)
+            and bool(self.settings.internal_api_token)
+            and bool(self.settings.owner_password_verifier)
+            and bool(self.settings.owner_session_pepper)
+        )
+
+    @staticmethod
+    def _secure_directory(path: Path) -> None:
+        if any(ancestor.is_symlink() for ancestor in (path, *path.parents)):
+            raise RuntimeError("LIVE storage directories cannot be symbolic links")
+        created = False
+        try:
+            path.mkdir(parents=True, mode=0o700)
+            created = True
+        except FileExistsError:
+            pass
+        if not path.is_dir():
+            raise RuntimeError("LIVE storage directory is not a directory")
+        if os.name == "posix":
+            if created:
+                path.chmod(0o700)
+            metadata = path.stat()
+            if metadata.st_uid != os.geteuid():
+                raise RuntimeError("LIVE storage directories must be owned by the API service account")
+            if stat.S_IMODE(metadata.st_mode) != 0o700:
+                # Never chmod an operator-supplied existing directory: it could
+                # be a shared system path. Require the dedicated leaf to be private.
+                raise RuntimeError("Existing LIVE storage directories must already be private (mode 0700)")
+
+    @staticmethod
+    def _prepare_live_database_file(path: Path) -> bool:
+        """Create a new LIVE database as private before SQLite can open it."""
+        existed = path.exists()
+        if os.name != "posix":
+            return existed
+        if not existed:
+            try:
+                descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_RDWR, 0o600)
+            except FileExistsError:
+                # Another API worker may have created it during startup. The
+                # checks below still require a private, regular, single-link file.
+                existed = True
+            else:
+                try:
+                    os.fchmod(descriptor, 0o600)
+                finally:
+                    os.close(descriptor)
+                return False
+        metadata = path.stat(follow_symlinks=False)
+        if not stat.S_ISREG(metadata.st_mode):
+            raise RuntimeError("LIVE database path must be a regular file")
+        if metadata.st_nlink != 1:
+            raise RuntimeError("LIVE database cannot be a hard link to another file")
+        if metadata.st_uid != os.geteuid():
+            raise RuntimeError("LIVE database must be owned by the API service account")
+        if stat.S_IMODE(metadata.st_mode) != 0o600:
+            raise RuntimeError("Existing LIVE database files must already be private (mode 0600)")
+        return existed
+
+    def _validate_live_paths(self) -> tuple[Path, Path]:
+        database = self.settings.database_path
+        evidence = self.settings.evidence_directory
+        if str(database) == ":memory:" or any(
+            ancestor.is_symlink() for path in (database, evidence) for ancestor in (path, *path.parents)
+        ):
+            raise RuntimeError("LIVE storage paths must be file-backed and cannot be symbolic links")
+        database_target = database.resolve(strict=False)
+        evidence_target = evidence.resolve(strict=False)
+        protected_files = [self.settings.demo_database_path, self.settings.owner_auth_database_path]
+        if self._paths_overlap(database_target, evidence_target):
+            raise RuntimeError("LIVE case and evidence storage must use separate paths")
+        for protected_file in protected_files:
+            if protected_file is not None:
+                protected_target = protected_file.resolve(strict=False)
+                if self._paths_overlap(database_target, protected_target):
+                    raise RuntimeError("LIVE case storage must be separate from DEMO and owner-auth databases")
+                if self._paths_overlap(evidence_target, protected_target):
+                    raise RuntimeError("LIVE evidence storage must be separate from DEMO and owner-auth databases")
+        demo_evidence = self.settings.demo_evidence_directory
+        if demo_evidence is not None:
+            demo_target = demo_evidence.resolve(strict=False)
+            if self._paths_overlap(evidence_target, demo_target) or self._paths_overlap(database_target, demo_target):
+                raise RuntimeError("LIVE case/evidence paths must be separate from DEMO evidence")
+        return database, evidence
+
+    @staticmethod
+    def _paths_overlap(first: Path, second: Path) -> bool:
+        return first == second or first.is_relative_to(second) or second.is_relative_to(first)
+
+    def _prepare_live(self) -> None:
+        if not self._live_store_ready():
+            return
+        database, evidence = self._validate_live_paths()
+        self._secure_directory(database.parent)
+        self._secure_directory(evidence)
+        existed = self._prepare_live_database_file(database)
+        connection = sqlite3.connect(database, timeout=5)
+        try:
+            connection.execute("PRAGMA busy_timeout = 5000")
+            application_id = int(connection.execute("PRAGMA application_id").fetchone()[0])
+            schema_version = int(connection.execute("PRAGMA user_version").fetchone()[0])
+            user_tables = int(connection.execute(
+                "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"
+            ).fetchone()[0])
+            if application_id not in {0, _LIVE_DATABASE_APPLICATION_ID}:
+                raise RuntimeError("LIVE database has an unexpected application identity")
+            if application_id == 0 and user_tables:
+                raise RuntimeError("Refusing to adopt an unmarked database as LIVE case storage")
+            if application_id == _LIVE_DATABASE_APPLICATION_ID and schema_version != _LIVE_DATABASE_SCHEMA_VERSION:
+                raise RuntimeError("LIVE database schema version is unsupported")
+            if existed and application_id == _LIVE_DATABASE_APPLICATION_ID:
+                integrity = connection.execute("PRAGMA quick_check").fetchone()[0]
+                if integrity != "ok":
+                    raise RuntimeError("LIVE database integrity check failed")
+            connection.execute("PRAGMA journal_mode = WAL")
+            connection.executescript(SCHEMA)
+            connection.execute(f"PRAGMA application_id = {_LIVE_DATABASE_APPLICATION_ID}")
+            connection.execute(f"PRAGMA user_version = {_LIVE_DATABASE_SCHEMA_VERSION}")
+            connection.commit()
+        finally:
+            connection.close()
+
     def _connection(self) -> sqlite3.Connection:
-        if self.settings.mode not in {"demo", "owner_demo"}:
-            raise RuntimeError("Storage is disabled outside supported synthetic modes")
-        self.settings.database_path.parent.mkdir(parents=True, exist_ok=True)
-        connection = sqlite3.connect(self.settings.database_path, check_same_thread=False)
+        is_synthetic = self.settings.mode in {"demo", "owner_demo"}
+        if not is_synthetic and not self._live_store_ready():
+            raise RuntimeError("Storage is disabled: LIVE requires owner auth and the explicit case-store gate")
+        if is_synthetic:
+            self.settings.database_path.parent.mkdir(parents=True, exist_ok=True)
+        else:
+            database, evidence = self._validate_live_paths()
+            self._secure_directory(database.parent)
+            self._secure_directory(evidence)
+        connection = sqlite3.connect(self.settings.database_path, timeout=5, check_same_thread=False)
+        connection.execute("PRAGMA busy_timeout = 5000")
+        connection.execute("PRAGMA foreign_keys = ON")
         connection.row_factory = sqlite3.Row
         return connection
 
     def prepare(self) -> None:
         # Disabled modes must not even create or migrate the configured path.
+        if self.settings.mode == "live":
+            self._prepare_live()
+            return
         if self.settings.mode not in {"demo", "owner_demo"}:
             return
         with self._lock, self._connection() as connection:

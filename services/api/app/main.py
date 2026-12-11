@@ -33,6 +33,7 @@ from .store import Store
 settings = get_settings()
 store = Store(settings)
 copernicus_catalog = CopernicusCatalog()
+LIVE_OWNER_ORGANIZATION_ID = "forestproof-live-owner"
 
 
 def _owner_auth_service() -> OwnerAuthService:
@@ -79,9 +80,9 @@ def _require_internal_service_token(request: Request) -> None:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    store.prepare()
     if settings.mode == "live" and settings.owner_auth_enabled:
         _owner_auth_service().prepare()
+    store.prepare()
     yield
 
 
@@ -111,7 +112,9 @@ app.add_middleware(
 @app.middleware("http")
 async def prevent_owner_session_caching(request: Request, call_next):
     response = await call_next(request)
-    if request.url.path in {
+    if settings.mode == "live" and request.url.path.startswith("/api/v1/"):
+        response.headers["Cache-Control"] = "no-store"
+    elif request.url.path in {
         "/api/v1/owner/session/login",
         "/api/v1/owner/session",
         "/api/v1/owner/session/logout",
@@ -127,7 +130,7 @@ def organization_id(
     x_forestproof_owner_subject: Annotated[list[str] | None, Header()] = None,
     x_forestproof_require_owner_demo: Annotated[str | None, Header()] = None,
 ) -> str:
-    """Constrain P0 to the synthetic demo tenant; LIVE remains disabled.
+    """Constrain requests to the synthetic DEMO tenant or the one LIVE owner.
 
     A caller-supplied tenant header is never an authentication mechanism. Rather
     than pretending the header provides multi-tenant security, non-demo mode is
@@ -166,11 +169,10 @@ def organization_id(
         if session is None:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Owner authentication required")
         request.state.owner_subject = session.subject
-        if not settings.live_enabled:
+        if not settings.live_case_store_enabled:
             raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                                detail="The LIVE case workflow is disabled")
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                            detail="The LIVE case store is not implemented; no case data is available")
+                                detail="The LIVE owner case store is disabled")
+        return LIVE_OWNER_ORGANIZATION_ID
     elif settings.mode != "demo":
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -273,7 +275,10 @@ def ensure_case_access(case_id: str, organization: str) -> None:
 
 
 def with_source_provenance(observation: dict[str, Any]) -> dict[str, Any]:
-    """Expose provenance only when this record is an identified demo fixture."""
+    """Expose provenance only for a DEMO fixture, never across into LIVE."""
+    if settings.mode == "live":
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                            detail="Verified LIVE source provenance is unavailable")
     try:
         provenance = demo_source_provenance(observation)
     except (KeyError, TypeError, ValueError):
@@ -302,27 +307,39 @@ def as_iso(value: datetime | None) -> str | None:
 
 @app.get("/api/v1/health")
 def health() -> dict[str, Any]:
-    notice = (
-        "LIVE case operations are unavailable until owner authentication, isolated storage, source policy, and recovery are implemented."
-        if settings.mode == "live"
-        else "Demo mode contains deterministic synthetic data only."
+    live_case_store_ready = bool(settings.mode == "live" and settings.live_case_store_enabled and settings.owner_auth_enabled)
+    notice = "Owner case storage is available; no source is approved and acquisition and public publication remain disabled." if live_case_store_ready else (
+        "LIVE operations are unavailable until owner authentication and the isolated owner case store are enabled."
+        if settings.mode == "live" else "Demo mode contains deterministic synthetic data only."
     )
     return {
         "status": "ok",
         "mode": settings.mode.upper(),
-        "database": "sqlite-development-adapter",
+        "database": "sqlite-owner-case-store" if live_case_store_ready else ("disabled" if settings.mode == "live" else "sqlite-development-adapter"),
         "production_database_target": "PostgreSQL + PostGIS",
+        "owner_case_store": "ENABLED" if live_case_store_ready else "DISABLED",
+        "source_acquisition": "DISABLED",
+        "public_live_projection": "DISABLED",
         "notice": notice,
     }
 
 
 @app.get("/api/v1/monitoring-areas")
 def monitoring_areas(_: Org) -> list[dict[str, Any]]:
+    if settings.mode == "live":
+        return []
     return [DEMO_AREA]
 
 
 @app.get("/api/v1/sources")
 def sources(_: Org) -> dict[str, Any]:
+    if settings.mode == "live":
+        return {
+            "sources": [],
+            "provider_health": [],
+            "status": "NO_APPROVED_SOURCE",
+            "notice": "No live source policy is approved or active. No provider request was made.",
+        }
     live = gfw_status()
     return {
         "sources": DEMO_SOURCES,
@@ -387,6 +404,11 @@ def ingest_live_gfw(_: Org) -> dict[str, Any]:
 
 @app.post("/api/v1/cases", status_code=status.HTTP_201_CREATED)
 def create_case(payload: CaseCreate, organization: Org) -> dict[str, Any]:
+    if settings.mode == "live":
+        # LIVE needs its own policy- and receipt-bound provenance validator.
+        # The DEMO validator is intentionally never accepted across this boundary.
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                            detail="Verified LIVE source provenance is unavailable")
     if settings.mode == "owner_demo" and settings.owner_rehearsal_inbox_path is not None:
         with_observation_details(store.get_observation(organization, payload.observation_id))
     return store.create_case(organization, payload.observation_id, payload.title, payload.owner_organization,
@@ -415,6 +437,11 @@ def transition_case(case_id: str, payload: StatusTransition, organization: Org) 
 @app.post("/api/v1/cases/{case_id}/assignments", status_code=status.HTTP_201_CREATED)
 def assign_case(case_id: str, payload: AssignmentCreate, organization: Org) -> dict[str, Any]:
     ensure_case_access(case_id, organization)
+    if settings.mode == "live":
+        if payload.assignee != settings.owner_subject:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT,
+                                detail="The initial LIVE workspace supports assignment only to its configured owner")
+        return store.assign_case(case_id, settings.owner_subject or "owner", "OWNER_REVIEWER", settings.owner_subject or "owner")
     return store.assign_case(case_id, payload.assignee, payload.role, recorded_actor(payload.actor))
 
 
@@ -454,6 +481,12 @@ def outcome_graph(organization: Org) -> dict[str, Any]:
 
 @app.get("/api/v1/legal-context")
 def legal_context(_: Org) -> dict[str, Any]:
+    if settings.mode == "live":
+        return {
+            "items": [],
+            "status": "NO_VERIFIED_LEGAL_SOURCE_CONFIGURED",
+            "rule": "A satellite observation or missing permit record is not a legal finding.",
+        }
     return {
         "items": [
             {
@@ -470,6 +503,16 @@ def legal_context(_: Org) -> dict[str, Any]:
 @app.get("/api/v1/operations")
 def operations(organization: Org) -> dict[str, Any]:
     case_items = store.list_cases(organization)
+    if settings.mode == "live":
+        return {
+            "case_counts": {state: sum(item["status"] == state for item in case_items) for state in [
+                "NEW", "UNDER_REVIEW", "FIELD_VERIFICATION", "ACTION_RECORDED", "FOLLOW_UP", "CLOSED", "REOPENED"
+            ]},
+            "open_case_count": sum(item["status"] != "CLOSED" for item in case_items),
+            "source_acquisition": "DISABLED",
+            "approved_source_count": 0,
+            "notice": "Counts describe owner workflow records only. No live source, public projection, or environmental outcome is active.",
+        }
     return {
         "case_counts": {state: sum(item["status"] == state for item in case_items) for state in [
             "NEW", "UNDER_REVIEW", "FIELD_VERIFICATION", "ACTION_RECORDED", "FOLLOW_UP", "CLOSED", "REOPENED"
