@@ -2,7 +2,7 @@
 
 ## Operation Living Earth — current operational state — 11 December 2026
 
-The owner approved implementation of the “Operation Living Earth” vision. Keep draft PR #67 as its separate Explore release candidate. Draft PR #68 adds a disabled-by-default durable SQLite worker queue. Draft PR #69 is stacked on #68 and adds an append-only, versioned source-policy registry. The next stacked receipt candidate adds immutable payload receipts and a fixture-only runner that checks policy scope before claim and commit. All operational changes remain separate from PR #67; the receipt branch is not deployed.
+The owner approved implementation of the “Operation Living Earth” vision. Keep draft PR #67 as its separate Explore release candidate. Draft PR #68 adds a disabled-by-default durable SQLite worker queue. Draft PR #69 is stacked on #68 and adds an append-only, versioned source-policy registry. Draft [PR #70](https://github.com/thegodmustwin/forestproof/pull/70), stacked on #69, adds immutable payload receipts and a fixture-only runner that checks policy scope before claim and commit. All operational changes remain separate from PR #67; the receipt branch is not deployed.
 
 The combined queue/policy/receipt suite passed 43 cases locally on Python 3.13. The full shared workflow passed for PR #68 (https://github.com/thegodmustwin/forestproof/actions/runs/48726455956) and PR #69 (https://github.com/thegodmustwin/forestproof/actions/runs/48729658175). The receipt candidate is on branch codex/operation-living-earth-receipts; hosted Python 3.12 verification is pending. No operational PR is merged or deployed.
 

@@ -2,7 +2,7 @@
 
 ## Current priority — owner identity, LIVE boundary and source qualification — 11 December 2026
 
-The fixture-only policy → queue → receipt → checkpoint pipeline is now implemented in branch codex/operation-living-earth-receipts. Forty-three combined queue/policy/receipt tests pass locally on Python 3.13, including a regression test for revoking policy on an expired lease. Hosted Python 3.12 verification is pending. No genuine source or production host was activated.
+The fixture-only policy → queue → receipt → checkpoint pipeline is now implemented in [draft PR #70](https://github.com/thegodmustwin/forestproof/pull/70), branch codex/operation-living-earth-receipts. Forty-three combined queue/policy/receipt tests pass locally on Python 3.13, including a regression test for revoking policy on an expired lease. Hosted Python 3.12 verification is pending. No genuine source or production host was activated.
 
 1. Review the Explore candidate, queue, policy and receipt changes in stack order. Verify their boundaries; passing checks do not approve a merge or launch.
 2. Build production-grade person-level owner identity and a separate LIVE case/evidence boundary, with migrations, explicit DEMO/LIVE mode selection, least-privilege storage and safe session recovery.
