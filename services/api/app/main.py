@@ -6,14 +6,24 @@ from contextlib import asynccontextmanager
 from datetime import datetime
 from typing import Annotated, Any
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Response, status
+from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import ValidationError
 
 from .config import get_settings
 from .demo_data import DEMO_AREA, DEMO_ORGANIZATION_ID, DEMO_SOURCES
-from .models import ActionCreate, AssignmentCreate, CaseCreate, EvidenceCreate, FollowUpCreate, StatusTransition
+from .models import ActionCreate, AssignmentCreate, CaseCreate, EvidenceCreate, FollowUpCreate, OwnerLoginPayload, StatusTransition
 from .owner_access import InternalAccessNotConfigured, valid_internal_token, valid_owner_subject
 from .owner_receipt_rehearsal import resolve_rehearsal_receipt
+from .owner_sessions import (
+    COOKIE_NAME,
+    CsrfRejected,
+    InvalidCredentials,
+    LoginRateLimited,
+    OriginRejected,
+    OwnerAuthConfigurationError,
+    OwnerAuthService,
+)
 from .providers.copernicus_stac import CatalogUnavailable, CopernicusCatalog
 from .providers.gfw import status as gfw_status
 from .source_provenance import demo_source_provenance
@@ -25,9 +35,53 @@ store = Store(settings)
 copernicus_catalog = CopernicusCatalog()
 
 
+def _owner_auth_service() -> OwnerAuthService:
+    if settings.mode != "live" or not settings.owner_auth_enabled:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                            detail="Production owner authentication is disabled")
+    if (
+        settings.owner_auth_database_path is None
+        or not settings.owner_password_verifier
+        or not settings.owner_session_pepper
+        or not settings.owner_subject
+        or not settings.internal_api_token
+    ):
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                            detail="Production owner authentication is not configured")
+    try:
+        return OwnerAuthService(
+            settings.owner_auth_database_path,
+            case_database=settings.database_path,
+            demo_database=settings.demo_database_path or settings.database_path,
+            subject=settings.owner_subject,
+            password_verifier=settings.owner_password_verifier,
+            pepper=settings.owner_session_pepper,
+            trusted_origin=settings.web_origin,
+        )
+    except OwnerAuthConfigurationError:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                            detail="Production owner authentication configuration is invalid") from None
+
+
+def _require_internal_service_token(request: Request) -> None:
+    supplied = request.headers.getlist("x-forestproof-internal-token")
+    try:
+        valid = valid_internal_token(
+            settings.internal_api_token,
+            supplied[0] if len(supplied) == 1 else None,
+        )
+    except InternalAccessNotConfigured:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                            detail="The internal API boundary is not configured") from None
+    if not valid:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Owner authentication required")
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     store.prepare()
+    if settings.mode == "live" and settings.owner_auth_enabled:
+        _owner_auth_service().prepare()
     yield
 
 
@@ -54,7 +108,20 @@ app.add_middleware(
 )
 
 
+@app.middleware("http")
+async def prevent_owner_session_caching(request: Request, call_next):
+    response = await call_next(request)
+    if request.url.path in {
+        "/api/v1/owner/session/login",
+        "/api/v1/owner/session",
+        "/api/v1/owner/session/logout",
+    }:
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 def organization_id(
+    request: Request,
     x_organization_id: Annotated[str | None, Header()] = None,
     x_forestproof_internal_token: Annotated[list[str] | None, Header()] = None,
     x_forestproof_owner_subject: Annotated[list[str] | None, Header()] = None,
@@ -82,6 +149,28 @@ def organization_id(
                                 detail="Owner demo access is not configured") from None
         if not authorized or not identified:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Owner authentication required")
+    elif settings.mode == "live":
+        service = _owner_auth_service()
+        _require_internal_service_token(request)
+        try:
+            session = service.authenticate(
+                request.cookies.get(COOKIE_NAME),
+                method=request.method,
+                origin=request.headers.get("origin"),
+                csrf_token=request.headers.get("x-csrf-token"),
+            )
+        except OriginRejected:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Request origin is not trusted") from None
+        except CsrfRejected:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="A valid CSRF token is required") from None
+        if session is None:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Owner authentication required")
+        request.state.owner_subject = session.subject
+        if not settings.live_enabled:
+            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                                detail="The LIVE case workflow is disabled")
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                            detail="The LIVE case store is not implemented; no case data is available")
     elif settings.mode != "demo":
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -97,11 +186,86 @@ Org = Annotated[str, Depends(organization_id)]
 
 def recorded_actor(provided: str) -> str:
     """Use the subject required by the owner-demo authorization dependency."""
-    if settings.mode == "owner_demo":
+    if settings.mode in {"owner_demo", "live"}:
         # The authorization dependency has already validated the configured subject.
         assert settings.owner_subject is not None
         return settings.owner_subject
     return provided
+
+
+@app.post("/api/v1/owner/session/login")
+async def owner_login(request: Request, response: Response) -> dict[str, str]:
+    """Create an owner session only in LIVE mode; never enable LIVE case storage."""
+    service = _owner_auth_service()
+    _require_internal_service_token(request)
+    try:
+        payload = OwnerLoginPayload.model_validate(await request.json())
+    except (ValidationError, ValueError):
+        # Framework validation payloads contain submitted input values. Keep
+        # this route's error generic so a malformed password is never echoed.
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                            detail="Owner login payload is invalid") from None
+    try:
+        session = service.login(
+            payload.username,
+            payload.password.get_secret_value(),
+            origin=request.headers.get("origin"),
+            client_address=request.client.host if request.client else None,
+        )
+    except OriginRejected:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Request origin is not trusted") from None
+    except LoginRateLimited as error:
+        response.headers["Retry-After"] = str(error.retry_after_seconds)
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                            detail="Login attempts are temporarily limited",
+                            headers={"Retry-After": str(error.retry_after_seconds)}) from None
+    except InvalidCredentials:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
+                            detail="Username or password is incorrect") from None
+    response.set_cookie(
+        key=COOKIE_NAME,
+        value=session.cookie_token,
+        max_age=12 * 60 * 60,
+        path="/",
+        secure=True,
+        httponly=True,
+        samesite="strict",
+    )
+    response.headers["Cache-Control"] = "no-store"
+    return {"subject": session.subject, "csrf_token": session.csrf_token, "expires_at": session.expires_at}
+
+
+@app.get("/api/v1/owner/session")
+def owner_session(request: Request, response: Response) -> dict[str, str]:
+    service = _owner_auth_service()
+    _require_internal_service_token(request)
+    session = service.authenticate(request.cookies.get(COOKIE_NAME))
+    if session is None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Owner authentication required")
+    response.headers["Cache-Control"] = "no-store"
+    return {"subject": session.subject, "csrf_token": session.csrf_token, "expires_at": session.expires_at}
+
+
+@app.post("/api/v1/owner/session/logout")
+def owner_logout(request: Request, response: Response) -> dict[str, str]:
+    service = _owner_auth_service()
+    _require_internal_service_token(request)
+    try:
+        logged_out = service.logout(
+            request.cookies.get(COOKIE_NAME),
+            origin=request.headers.get("origin"),
+            csrf_token=request.headers.get("x-csrf-token"),
+            client_address=request.client.host if request.client else None,
+        )
+    except OriginRejected:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Request origin is not trusted") from None
+    except CsrfRejected:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="A valid CSRF token is required") from None
+    if not logged_out:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Owner authentication required")
+    response.delete_cookie(key=COOKIE_NAME, path="/", secure=True, httponly=True, samesite="strict")
+    response.headers["Cache-Control"] = "no-store"
+    return {"status": "signed_out"}
 
 
 def ensure_case_access(case_id: str, organization: str) -> None:
@@ -138,12 +302,17 @@ def as_iso(value: datetime | None) -> str | None:
 
 @app.get("/api/v1/health")
 def health() -> dict[str, Any]:
+    notice = (
+        "LIVE case operations are unavailable until owner authentication, isolated storage, source policy, and recovery are implemented."
+        if settings.mode == "live"
+        else "Demo mode contains deterministic synthetic data only."
+    )
     return {
         "status": "ok",
         "mode": settings.mode.upper(),
         "database": "sqlite-development-adapter",
         "production_database_target": "PostgreSQL + PostGIS",
-        "notice": "Demo mode contains deterministic synthetic data only.",
+        "notice": notice,
     }
 
 
@@ -221,7 +390,7 @@ def create_case(payload: CaseCreate, organization: Org) -> dict[str, Any]:
     if settings.mode == "owner_demo" and settings.owner_rehearsal_inbox_path is not None:
         with_observation_details(store.get_observation(organization, payload.observation_id))
     return store.create_case(organization, payload.observation_id, payload.title, payload.owner_organization,
-                             payload.reviewer, actor=settings.owner_subject if settings.mode == "owner_demo" else None)
+                             payload.reviewer, actor=settings.owner_subject if settings.mode in {"owner_demo", "live"} else None)
 
 
 @app.get("/api/v1/cases")

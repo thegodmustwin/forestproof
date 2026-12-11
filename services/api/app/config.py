@@ -16,6 +16,12 @@ class Settings:
     demo_evidence_uploads_enabled: bool = False
     owner_subject: str | None = None
     owner_rehearsal_inbox_path: Path | None = None
+    demo_database_path: Path | None = None
+    owner_auth_enabled: bool = False
+    owner_auth_database_path: Path | None = None
+    owner_password_verifier: str | None = field(default=None, repr=False)
+    owner_session_pepper: str | None = field(default=None, repr=False)
+    live_enabled: bool = False
 
 
 def get_settings() -> Settings:
@@ -24,14 +30,30 @@ def get_settings() -> Settings:
     # Container paths can be shallower than the repository checkout.
     root = parents[3] if len(parents) > 3 else parents[1]
     rehearsal_inbox = os.getenv("FORESTPROOF_OWNER_REHEARSAL_INBOX_PATH")
+    mode = os.getenv("FORESTPROOF_MODE", "demo").lower()
+    demo_database = Path(os.getenv("FORESTPROOF_SQLITE_PATH", root / "data" / "local" / "forestproof.db"))
+    database = (
+        Path(os.getenv("FORESTPROOF_LIVE_SQLITE_PATH", root / "data" / "live" / "forestproof-live.sqlite3"))
+        if mode == "live" else demo_database
+    )
+    evidence_directory = (
+        Path(os.getenv("FORESTPROOF_LIVE_EVIDENCE_PATH", root / "data" / "live" / "evidence"))
+        if mode == "live" else Path(os.getenv("EVIDENCE_STORAGE_PATH", root / "data" / "local" / "evidence"))
+    )
     return Settings(
-        mode=os.getenv("FORESTPROOF_MODE", "demo").lower(),
-        database_path=Path(os.getenv("FORESTPROOF_SQLITE_PATH", root / "data" / "local" / "forestproof.db")),
-        evidence_directory=Path(os.getenv("EVIDENCE_STORAGE_PATH", root / "data" / "local" / "evidence")),
+        mode=mode,
+        database_path=database,
+        evidence_directory=evidence_directory,
         web_origin=os.getenv("WEB_ORIGIN", "http://localhost:3000"),
         internal_api_token=os.getenv("FORESTPROOF_INTERNAL_API_TOKEN"),
         copernicus_catalog_enabled=os.getenv("FORESTPROOF_COPERNICUS_CATALOG_ENABLED", "false").lower() == "true",
         demo_evidence_uploads_enabled=os.getenv("FORESTPROOF_DEMO_EVIDENCE_UPLOADS_ENABLED", "false").lower() == "true",
-        owner_subject=os.getenv("FORESTPROOF_OWNER_SUBJECT"),
+        owner_subject=os.getenv("FORESTPROOF_OWNER_SUBJECT") or ("owner" if mode == "live" else None),
         owner_rehearsal_inbox_path=Path(rehearsal_inbox) if rehearsal_inbox else None,
+        demo_database_path=demo_database,
+        owner_auth_enabled=(mode == "live" and os.getenv("FORESTPROOF_OWNER_AUTH_ENABLED", "false").lower() == "true"),
+        owner_auth_database_path=Path(os.getenv("FORESTPROOF_OWNER_AUTH_SQLITE_PATH", root / "data" / "private" / "owner-auth.sqlite3")),
+        owner_password_verifier=os.getenv("FORESTPROOF_OWNER_PASSWORD_VERIFIER"),
+        owner_session_pepper=os.getenv("FORESTPROOF_OWNER_SESSION_PEPPER"),
+        live_enabled=(mode == "live" and os.getenv("FORESTPROOF_LIVE_ENABLED", "false").lower() == "true"),
     )

@@ -4,12 +4,19 @@ from datetime import datetime
 from math import isfinite
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, ValidationInfo, field_validator
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationInfo, field_validator
 
 
 CaseStatus = Literal[
     "NEW", "UNDER_REVIEW", "FIELD_VERIFICATION", "ACTION_RECORDED", "FOLLOW_UP", "CLOSED", "REOPENED"
 ]
+
+
+class OwnerLoginPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    username: str = Field(min_length=1, max_length=63, pattern=r"^[a-z][a-z0-9_-]{0,62}$")
+    password: SecretStr = Field(min_length=14, max_length=1024)
 
 
 class Geometry(BaseModel):

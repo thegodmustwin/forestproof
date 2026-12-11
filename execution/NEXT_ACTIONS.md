@@ -1,17 +1,18 @@
 # Next Actions
 
-## Current priority — owner identity, LIVE boundary and source qualification — 11 December 2026
+## Current priority — finish the owner-only path and source qualification — 11 December 2026
 
-The fixture-only policy → queue → receipt → checkpoint pipeline is now implemented in [draft PR #70](https://github.com/thegodmustwin/forestproof/pull/70), branch codex/operation-living-earth-receipts. Forty-three combined queue/policy/receipt tests pass locally on Python 3.13, including a regression test for revoking policy on an expired lease. The full hosted Python 3.12 and shared CI workflow passed (run 48740159010). No genuine source or production host was activated.
+The current code candidate `codex/operation-living-earth-owner-auth` extends receipt PR #70 with a backend-only single-owner session foundation. The full API suite passed locally (174 tests on Python 3.13), Python 3.12 compileall passed, and `git diff --check` is clean. Its implementation commit `a1c123c` passed all six jobs in [hosted workflow run 48753301800](https://github.com/thegodmustwin/forestproof/actions/runs/48753301800); see [draft PR #71](https://github.com/thegodmustwin/forestproof/pull/71). This candidate does not integrate a web login, open LIVE data, activate a source, or change a production host.
 
-1. Review the Explore candidate, queue, policy and receipt changes in stack order. Verify their boundaries; passing checks do not approve a merge or launch.
-2. Build production-grade person-level owner identity and a separate LIVE case/evidence boundary, with migrations, explicit DEMO/LIVE mode selection, least-privilege storage and safe session recovery.
-3. Extend encrypted recovery to the LIVE case database and receipt store, then prove restoration in a separately controlled destination. Include data, metadata, database and backup sizes in the retention/budget model.
-4. Continue the highest-leverage source work in parallel: qualify one alert product and one accurately defined area for repeat useful observations, documented attribution/retention/publication terms, access, quota and measured cost. NASA DIST-HLS remains a candidate, not an active feed.
-5. Only after identity, storage, policy and source gates pass, add the provider adapter and scheduler. Make authorization, request/byte/cost caps, scientific validation, immutable receipts, replay, stale-source state and emergency stop mandatory.
-6. Run one genuine observation through named owner review, response, dated follow-up, dossier export and independent restore. Then build the allowlisted public projector and launch monitoring.
+1. Review the separate Explore release PR #67, then operational stack PRs #68–#70 and the owner-auth candidate in order. CI evidence does not approve a merge or launch.
+2. Complete the same-origin Next.js login/session/logout proxy and clear owner sign-in flow. Keep the API service token server-side, reject browser copies, preserve exact HTTPS Origin/CSRF checks, and prove private routes cannot be called anonymously.
+3. Implement isolated LIVE case and evidence storage, migrations, provenance-aware records, and explicit DEMO/LIVE routing. Decide the smallest suitable persistence model and operating cost before adding any managed or paid service.
+4. Extend encrypted recovery to LIVE cases, source receipts and permitted evidence; restore them into a separate destination and verify the full dossier, with measured storage/backup budgets.
+5. In parallel, qualify one source/product and one honestly described area for repeat useful observations, exact access and reuse terms, attribution, freshness, quota, and measured cost. NASA DIST-HLS, RADD and GLAD-L are candidates only; none is approved or active.
+6. Only after identity, storage, rights, source utility, costs, and recovery pass, connect policy → bounded queue → provider adapter → immutable receipt → checkpoint/scheduler. Keep a dry-run and emergency stop; do not query or activate a provider before a source-specific decision.
+7. Run one permitted genuine observation through named owner review, recorded response, dated follow-up, dossier export and independent restore. Then approve and build the allowlisted public projection with truthful freshness, attribution, expiry and withdrawal behavior.
 
-The current public site is a research preview. The fixture pipeline is not a live source or production deployment.
+The current public site is a research preview. The queue and receipt pipeline use local fixtures only; the new auth candidate is not production-ready.
 
 ## Previous priority — policy, receipts and replayable acquisition — 11 December 2026 (superseded)
 

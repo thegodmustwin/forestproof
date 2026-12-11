@@ -1,5 +1,11 @@
 # ForestProof — repository and system map
 
+## Owner authentication foundation — current candidate — 11 December 2026
+
+Branch `codex/operation-living-earth-owner-auth` is a code-and-test slice stacked on receipt PR #70 and separate from Explore PR #67. `services/api/app/owner_sessions.py` implements a single-owner scrypt verifier, opaque HMAC-hashed sessions, strict HTTPS Origin/CSRF checks, bounded login attempts, append-only auth events, and private POSIX SQLite permissions. `services/api/app/main.py` exposes login/session/logout routes behind the private service token and keeps every LIVE case/data route unavailable. The full API suite passed locally (174 tests on Python 3.13); implementation commit `a1c123c` passed all six jobs in [hosted workflow run 48753301800](https://github.com/thegodmustwin/forestproof/actions/runs/48753301800). Review is open as [draft PR #71](https://github.com/thegodmustwin/forestproof/pull/71). See [the auth boundary and next gates](OWNER_AUTH_FOUNDATION.md) and [current status](../execution/CURRENT_STATUS.md).
+
+This is not integrated human login or production authentication. There is no Next.js login/proxy, credential provisioning, LIVE case/evidence store, backup integration, or independent restore. A valid session cannot read cases. No secrets, provider data, or production settings are included.
+
 ## Operation Living Earth — source policy and receipt pipeline — 11 December 2026
 
 Draft [PR #69](https://github.com/thegodmustwin/forestproof/pull/69), branch codex/operation-living-earth-policy, is stacked on durable queue draft [PR #68](https://github.com/thegodmustwin/forestproof/pull/68); it leaves Explore release-candidate PR #67 separate and unchanged. The new services/worker/source_policy.py module is a standard-library SQLite registry for immutable policy revisions. It checks an exact source/product/area and area digest, approved revision, and validity interval. Each policy records evidence references for terms, native coverage, access, price and quota, as well as attribution, retention/publication rights, budgets, maximum charge and approval metadata.
@@ -183,7 +189,7 @@ Today this path runs in DEMO mode with seeded synthetic records and a SQLite ada
 - apps/web/ — Next.js/TypeScript/React UI, MapLibre components, API client, and demo fallbacks.
 - apps/web/src/lib/observation-normalization.ts — demo-only API observation validation; missing provenance is displayed as missing and records without a valid ID, point, or DEMO_DATA flag are rejected. It does not implement live display.
 - `infrastructure/deployment/owner-pilot/`, `apps/web/src/lib/internal-api-config.ts` and `services/api/app/owner_access.py` — uninstalled synthetic owner identity candidate. Caddy asserts the authenticated owner subject to the web process, which independently verifies the gateway token and uses a distinct API token for its loopback request. The API records the verified subject as the audit actor. LIVE remains disabled.
-- services/api/ — FastAPI app, Pydantic contracts, deterministic demo data, SQLite store, source status, SQL target migration, and API tests.
+- services/api/ — FastAPI app, Pydantic contracts, deterministic demo data, DEMO-only SQLite store, source status, SQL target migration, API tests, and a separate fail-closed owner-session candidate in `app/owner_sessions.py`.
 - services/worker/ — reserved/documented worker service; it is not a live ingestion worker today.
 - pipelines/forest_alerts/ — provider interface, demo adapter, and GFW raster overlay. The raster overlay is map context only, not an individual alert feed. `services/api/app/providers/raster_identity.py` and `gfw_radd.py` contain tested identity/normalization primitives; neither makes live requests or persists alerts.
 - services/api/app/providers/radd_snapshot_store.py — standalone local SQLite groundwork for retaining synthetic RADD cell/release snapshots, replay detection and conflict rollback. It is not connected to the API, a live feed, or the production PostGIS target.
@@ -214,20 +220,23 @@ The command center provides explicit demo observation and case entry points and 
 
 The optional `owner_demo` configuration relies on Caddy's owner authentication and trusted loopback listeners. The web proxy checks the gateway assertion before accessing the API, and the API verifies the distinct service token and expected owner subject. The mode is synthetic only and blocks evidence uploads. LIVE is still disabled.
 
+The separate `live` owner-session candidate is not part of `owner_demo`: the API requires an exact HTTPS site origin plus a private service token, issues an opaque Secure/HttpOnly/SameSite=Strict cookie, and checks CSRF for mutations. Its login/session/logout endpoints are not wired to the web app. Protected LIVE data endpoints still return unavailable even after login because the LIVE repository and evidence store are not implemented.
+
 Shared UI pieces are under apps/web/src/components/; API normalization and HTTP helpers are in apps/web/src/lib/api.ts; synthetic UI fixtures and labels are in apps/web/src/lib/demo.ts.
 
 ## FastAPI service surface
 
-The app is declared in services/api/app/main.py; request contracts are in models.py, fixtures in demo_data.py, settings in config.py, persistence/workflow rules in store.py, and source-health placeholder in providers/gfw.py.
+The app is declared in services/api/app/main.py; request contracts are in models.py, fixtures in demo_data.py, settings in config.py, persistence/workflow rules in store.py, source-health placeholder in providers/gfw.py, and owner-session primitives in owner_sessions.py.
 
 - Health, monitoring area, and source status: /api/v1/health, /monitoring-areas, /sources.
 - Optional scene context: GET /api/v1/context/copernicus-scenes; only available with owner-demo service authentication and an explicit enable flag, never a forest-alert endpoint.
 - Observations: GET /observations, GET /observations/{id}, and idempotent DEMO ingestion at POST /ingestion/demo.
 - Live-provider guard: POST /ingestion/live/gfw currently returns NOT_STARTED/HTTP 409 with prerequisites; no active feed is claimed.
+- Candidate owner session: POST /owner/session/login, GET /owner/session, and POST /owner/session/logout require the private web-to-API token; actual web proxy/UI is not implemented, and this foundation does not enable LIVE records.
 - Cases: collection/detail, transitions, assignments, actions, follow-ups, evidence attachment, and dossier under /cases.
 - Context/learning: /legal-context, /operations, and /outcome-graph.
 
-The API only exposes the seeded DEMO organization. A caller-supplied organization header is not authentication; non-demo operation fails closed until real identity and authorization exist.
+In DEMO mode the API exposes only the seeded DEMO organization; a caller-supplied organization header is not authentication. The candidate LIVE session path has a single owner subject but no LIVE store or web integration, and all LIVE case/data operations fail closed. No production multi-tenancy is implemented.
 
 ## Data and trust boundaries
 

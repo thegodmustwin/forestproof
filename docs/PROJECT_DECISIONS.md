@@ -1,5 +1,11 @@
 # ForestProof — decision and context ledger
 
+## Single-owner session boundary — 11 December 2026
+
+Build the first LIVE identity layer as a separate, single-owner API session service rather than extending synthetic `owner_demo` assertions or accepting a caller-supplied organization header. The API requires its server-to-server token in addition to the human credential; keep that token out of browser code. Use an scrypt password verifier, opaque HMAC-hashed session tokens, a host-only Secure/HttpOnly/SameSite=Strict cookie, exact HTTPS Origin and CSRF for mutations, idle/absolute expiry, bounded failed-login delay, and a private auth database distinct from both case databases. Make malformed-login responses generic and non-cacheable. Do not store plaintext passwords, cookies, CSRF tokens, or raw client addresses in SQLite.
+
+This is a narrow foundation, not authorization to enable LIVE or call it production-ready. The API still has no integrated web login/proxy, LIVE case/evidence storage, credential provisioning, or restore path; all LIVE data routes remain unavailable even after a successful login. Keep the candidate behind code review and CI. The next step is a same-origin proxy/UI, followed by isolated storage and independently verified recovery. See [owner-auth design and limits](OWNER_AUTH_FOUNDATION.md).
+
 ## Operation Living Earth queue architecture — 11 December 2026
 
 Start the autonomous acquisition foundation with the Python standard library and a dedicated, file-backed SQLite queue. This is appropriate for the single-owner, low-volume pilot while keeping operating cost and setup small; it avoids adding Redis, a broker, Celery or distributed infrastructure before measured workload needs them. Use transactional `BEGIN IMMEDIATE` state changes, expiring leases, stable idempotency, bounded attempts/bytes/requests, append-only audit events, and compare-and-swap source checkpoints. Disable claims by default and reject the configured/default DEMO database. Source adapters must remain separate and source-specific; queue state is not source evidence and cannot establish permission, scientific validity, or authenticity.
