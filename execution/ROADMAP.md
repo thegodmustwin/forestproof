@@ -2,7 +2,7 @@
 
 ## Operation Living Earth — current build state — 11 December 2026
 
-The current operational stack is Explore PR #67, queue PR #68, policy PR #69 and [draft receipt PR #70](https://github.com/thegodmustwin/forestproof/pull/70). The receipt implementation adds exact policy checks before claim and commit, typed content-hashed receipts, idempotent replay and atomic receipt/job/checkpoint commit. Revoked policy safely dead-letters expired leases. Forty-three combined local tests pass on Python 3.13; hosted Python 3.12 verification is pending. No operational branch is merged or deployed; the queue remains disabled and the fixture runner makes no network requests.
+The current operational stack is Explore PR #67, queue PR #68, policy PR #69 and [draft receipt PR #70](https://github.com/thegodmustwin/forestproof/pull/70). The receipt implementation adds exact policy checks before claim and commit, typed content-hashed receipts, idempotent replay and atomic receipt/job/checkpoint commit. Revoked policy safely dead-letters expired leases. Forty-three combined local tests pass on Python 3.13; hosted Python 3.12 and shared workflow checks passed on run 48740159010. No operational branch is merged or deployed; the queue remains disabled and the fixture runner makes no network requests.
 
 Next: owner identity and separate LIVE case/evidence storage; independent recovery; one real source and area qualification; then a guarded adapter/scheduler, genuine owner case and approved public projection. See [next actions](NEXT_ACTIONS.md) for the ordered gates.
 
