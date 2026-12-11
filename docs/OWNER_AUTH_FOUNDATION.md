@@ -2,7 +2,7 @@
 
 ## Status
 
-This is a backend authentication candidate in the Operation Living Earth stack. It is intended for review in a draft PR based on the receipt-pipeline PR, not for production activation. The default application remains `demo`; no owner login page, Next.js proxy integration, LIVE case store, LIVE evidence store, production secret provisioning, or deployment is included. A valid owner login does not expose case data: the LIVE case routes still fail closed with HTTP 503.
+This is the owner-identity foundation and a same-origin sign-in integration candidate in the Operation Living Earth stack. The backend foundation is in draft PR #71; the web integration is being prepared as draft PR #72 on top of #71. Neither candidate is merged or deployed. The default application remains `demo`; no production credentials have been provisioned, and no LIVE case store, LIVE evidence store, recovery integration, or deployment is included. A valid owner login does not expose case data: the LIVE case routes still fail closed with HTTP 503.
 
 The purpose of this slice is to establish a small, single-owner identity boundary before connecting any genuine case records. It is not multi-user identity, organizational tenancy, a feed credential, or a launch-ready security system.
 
@@ -12,7 +12,8 @@ The intended hosted request path is:
 
 ```text
 owner's browser
-  → same-origin web login/proxy (not implemented yet)
+  → `/owner/sign-in` and same-origin `/api/owner/session/*` routes
+  → server-side proxy (keeps the API service token out of browser code)
   → private API request with server-side service token
   → owner password verifier and session checks
   → (future) isolated LIVE case/evidence store
@@ -24,7 +25,9 @@ The API exposes these candidate routes:
 - `GET /api/v1/owner/session` returns the authenticated owner subject, a CSRF token, and the absolute expiry.
 - `POST /api/v1/owner/session/logout` requires the session, exact HTTPS origin, and CSRF token, then revokes the session.
 
-Every candidate login/session route also requires the existing private web-to-API service token. The token is not a human password and must never be sent to browser JavaScript. The future web proxy must keep it server-side and reject browser-supplied copies. Browser code should call only a same-origin proxy; direct browser-to-API authentication is not the design.
+Every candidate login/session route also requires the existing private web-to-API service token. The token is not a human password and must never be sent to browser JavaScript. The #72 web proxy keeps it server-side and rejects browser-supplied copies. Browser code calls only a same-origin proxy; direct browser-to-API authentication is not the design.
+
+The #72 candidate implements this web path. It accepts only bounded `{username,password}` JSON, checks the exact configured HTTPS origin for state-changing requests, forwards only the required owner cookie and CSRF header, validates the API's session payload and cookie attributes, and returns generic sanitized errors. The service token is read only on the server. The sign-in page also states that identity confirmation alone does not grant LIVE case access. The ordinary `/api/forestproof/*` proxy remains unavailable in LIVE mode.
 
 ## Credential and session handling
 
@@ -58,10 +61,10 @@ The candidate API reads these server-side environment variables:
 - `FORESTPROOF_LIVE_SQLITE_PATH` and `FORESTPROOF_LIVE_EVIDENCE_PATH` for separate future LIVE storage paths
 - `FORESTPROOF_LIVE_ENABLED`, which is false by default and does not activate a store in this candidate
 
-No actual values belong in Git, screenshots, logs, chat, or a browser bundle. This PR does not include a credential enrollment or secret-generation utility; do not enable the variables on a host until provisioning, web-proxy integration, LIVE storage and recovery have been reviewed together. A committed example file must contain placeholders/comments only.
+No actual values belong in Git, screenshots, logs, chat, or a browser bundle. Neither candidate includes a credential enrollment or secret-generation utility. Do not enable the variables on a host until credential provisioning, the web proxy, LIVE storage, recovery, HTTPS deployment, and the complete request path have been reviewed together. A committed example file must contain placeholders/comments only.
 
 ## Verification and remaining work
 
 The API suite verifies secure cookie attributes; generic login failures; password redaction; exact origin/CSRF behavior; logout revocation; idle expiry; rate limiting; append-only audit; hashed session/client identifiers; POSIX file modes; owner-auth path separation; and LIVE fail-closed behavior. One dedicated test uses real scrypt; flow tests use deterministic test-only password verification so the suite remains practical.
 
-Next, implement the same-origin web login/session/logout proxy without exposing the service token; add safe owner-only secret provisioning; finish isolated LIVE case/evidence persistence and migrations; extend encrypted backup/restore to those stores; and verify production HTTPS, session revocation, and independent recovery. Only then can one genuine, source-cleared observation enter the owner workflow. Source qualification and permission are still separate launch gates.
+The web proxy and owner sign-in interface are now implemented in the #72 candidate; focused proxy/config tests and a hosted browser smoke are included, but hosted verification is pending. Next, add safe owner-only secret provisioning; implement isolated LIVE case/evidence persistence and migrations; extend encrypted backup/restore to those stores; and verify production HTTPS, session revocation, and independent recovery. Only then can one genuine, source-cleared observation enter the owner workflow. Source qualification and permission are still separate launch gates.

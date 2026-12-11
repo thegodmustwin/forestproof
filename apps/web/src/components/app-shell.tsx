@@ -25,6 +25,14 @@ function NavigationIcon({ name }: { name: string }) {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  if (pathname.startsWith("/owner")) {
+    return (
+      <div className="owner-route-shell">
+        <a className="skip-link" href="#main-content">Skip to sign in</a>
+        <main id="main-content" tabIndex={-1}>{children}</main>
+      </div>
+    );
+  }
   const currentPage = navigation.find((item) => item.href === "/" ? pathname === "/" : pathname.startsWith(item.href));
   return (
     <div className="app-shell">
