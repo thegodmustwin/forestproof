@@ -39,4 +39,4 @@ Do not remove an immutable receipt or its queue job before a versioned tombstone
 
 ## Current verification boundary
 
-Local Windows Python 3.12 checks cover the policy date/supersession classifier and sanitized failure handling. The real bundle create/decrypt/no-mutation integration is Linux-only and is exercised in hosted CI. This tool has not been run against a production bundle or the Contabo server. No source records, owner credentials, real case, public projection, or personal evidence were used.
+Local Windows Python 3.12 checks cover the policy date/supersession classifier and sanitized failure handling. Hosted Verify ForestProof run [48836832249](https://github.com/thegodmustwin/forestproof/actions/runs/48836832249) passed all seven jobs, including the Linux-only bundle create/authenticate/decrypt/no-mutation integration. CI used generated fixtures. This tool has not been run against a production bundle or the Contabo server. No source records, owner credentials, real case, public projection, or personal evidence were used.
