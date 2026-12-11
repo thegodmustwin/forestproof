@@ -1,5 +1,9 @@
 # ForestProof — verified readiness and launch strategy
 
+## Current source qualification order — 7 December 2026
+
+NASA OPERA DIST-ALERT-HLS V1 is the first source to qualify for the bounded ForestProof 1.0 workflow. This priority reflects accessible local sample data, recent catalog footprints, and a product-specific CC BY 4.0 listing; it does not mean the source is ready for a live pilot. The provisional area, repeated usable coverage and delivery lag, overlapping-tile handling, production retrieval, measured Contabo costs, owner identity, isolated LIVE storage, receipt/replay and independent recovery remain open. Keep RADD and GLAD-L as alternatives. The [dated source matrix](DIRECT_SOURCE_EVALUATION.md#forestproof-10-source-qualification-matrix--2026-12-07) is the current gate-by-gate assessment.
+
 ## Public experience update — 19 November 2026
 
 The Living Atlas homepage and real aggregate Geta coverage explorer are public on Contabo. The protected demo has the redesigned review workspace and record-backed case lineage. Desktop/mobile rendering, date/grid selections, no-script reading and public/private access boundaries were verified. See [the current release record](../execution/CURRENT_STATUS.md#living-atlas-release--19-november-2026) for exact source pins and map checks. These facts supersede the older interface and rendering status below.
@@ -60,7 +64,7 @@ For the smallest pilot, **propose keeping field/personal uploads disabled** and 
 
 Finish the private account/access check and source ledger. Validate price/quota, exact product use/attribution/retention, a reviewed area description, local baseline coverage, release selection and provenance. Only then perform a small permitted request, preserve allowed raw/source version metadata and verify its meaning before wiring scheduled bounded ingestion. Do not query upstream for every page view. A missing observation or an empty result is not proof of no disturbance.
 
-RADD remains the lead candidate. If access, cost or local coverage is unsuitable, evaluate direct GLAD-L first, then NASA OPERA DIST-HLS against the same explicit product criteria. These are unimplemented alternatives with their own verification work, not instant switches. OPERA vegetation disturbance must not be relabeled as confirmed forest loss.
+This assessment's original RADD-first order was superseded by the 2026-12-07 decision above. Qualify NASA OPERA DIST-HLS first; if its local coverage, cadence, terms or operating cost are unsuitable, compare RADD and GLAD-L against the same explicit criteria. These are source candidates with their own verification work, not instant switches. OPERA vegetation disturbance must not be relabeled as confirmed forest loss.
 
 ### 4. Complete one real owner journey and release
 

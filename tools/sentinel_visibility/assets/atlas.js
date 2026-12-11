@@ -9,19 +9,75 @@
     date: pass.dataset.observationDate,
     label: pass.querySelector("time")?.textContent || pass.dataset.observationDate,
     tiles: Array.from(pass.querySelectorAll("[data-grid]")).map(row => ({
-      grid: row.dataset.grid, visible: Number(row.dataset.visible), sampled: Number(row.dataset.sampled), vegetation: Number(row.dataset.vegetation),
+      grid: row.dataset.grid, observationId: row.dataset.observationId, identityBasis: row.dataset.identityBasis || "forestproof-derived-date-grid", visible: Number(row.dataset.visible), sampled: Number(row.dataset.sampled), vegetation: Number(row.dataset.vegetation),
     })),
   }));
   const valid = observations.length && observations.every(pass => /^\d{4}-\d{2}-\d{2}$/.test(pass.date) && pass.tiles.length && pass.tiles.every(tile =>
     /^T\d{2}[A-Z]{3}$/.test(tile.grid) && Number.isInteger(tile.visible) && Number.isInteger(tile.sampled) && Number.isInteger(tile.vegetation) && tile.sampled > 0 && tile.visible >= 0 && tile.visible <= tile.sampled && tile.vegetation >= 0 && tile.vegetation <= tile.visible));
   const text = (selector, value) => { const node = document.querySelector(selector); if (node) node.textContent = value; };
+  function updateEvidenceXray(pass, tile) {
+    const panel = document.querySelector("[data-xray-dynamic]");
+    if (!panel) return;
+    const set = (selector, value) => { const node = panel.querySelector(selector); if (node) node.textContent = value; };
+    const dateNode = panel.querySelector("[data-xray-date]");
+    if (dateNode) { dateNode.dateTime = pass.date; dateNode.textContent = pass.date; }
+    set("[data-xray-id]", tile.observationId);
+    set("[data-xray-grid]", tile.grid);
+    set("[data-xray-visible]", count.format(tile.visible));
+    set("[data-xray-sampled]", count.format(tile.sampled));
+    set("[data-xray-vegetation]", count.format(tile.vegetation));
+    set("[data-xray-unassessed]", count.format(tile.sampled - tile.visible));
+    set("[data-xray-identity]", tile.identityBasis.includes("source-date-grid-item")
+      ? "The stable key uses a validated source item plus its date and grid. It is a ForestProof continuity key, not a provider URL."
+      : "The stable key is derived from this report's date and grid; it does not identify a retained provider item.");
+    const image = Boolean(images[tile.grid + ":" + pass.date]);
+    set("[data-xray-image]", image
+      ? "A matching, published Sentinel-2 image crop is available."
+      : "No published image crop matches this date and grid.");
+    const imageLink = panel.querySelector("[data-xray-image-link]");
+    if (imageLink) imageLink.hidden = !image;
+    const routeLink = panel.querySelector("[data-xray-route-link]");
+    if (routeLink) {
+      const url = new URL("/visibility", location.origin);
+      url.searchParams.set("observation", tile.observationId);
+      url.searchParams.set("grid", tile.grid);
+      url.searchParams.set("date", pass.date);
+      routeLink.href = url.pathname + url.search;
+      routeLink.hidden = false;
+    }
+    const related = panel.querySelector("[data-xray-related]");
+    if (related) {
+      related.replaceChildren();
+      const matches = observations.filter(item => item.date !== pass.date && item.tiles.some(candidate => candidate.grid === tile.grid));
+      if (!matches.length) {
+        const item = document.createElement("li");
+        item.dataset.xrayRelatedEmpty = "";
+        item.textContent = "No other date in this grid is included in the current report.";
+        related.append(item);
+      }
+      matches.forEach(item => {
+        const relatedTile = item.tiles.find(candidate => candidate.grid === tile.grid);
+        const link = document.createElement("a"), row = document.createElement("li");
+        const url = new URL("/atlas/geta", location.origin);
+        url.searchParams.set("observation", relatedTile.observationId);
+        url.searchParams.set("grid", relatedTile.grid);
+        url.searchParams.set("date", item.date);
+        url.hash = "obs-" + relatedTile.observationId;
+        link.href = url.pathname + url.search + url.hash;
+        link.textContent = item.label + " · " + relatedTile.grid + " · exact observation";
+        row.append(link); related.append(row);
+      });
+    }
+  }
   const message = value => text("[data-map-message]", value);
   const count = new Intl.NumberFormat("en-KE");
   let map = null, geo = null, mapReady = false, imageVisible = true, terrainActive = false, terrainQualified = false;
   let fallbackReady=false, fallbackView=null, fallbackHome=null;
   let grid = valid ? observations[0].tiles[0].grid : "T36MZE", date = valid ? observations[0].date : null;
+  let unavailableRequest = null;
   const dateInput = document.querySelector("[data-atlas-date]");
   const compactDate = document.querySelector("[data-atlas-date-compact]");
+  const timeLinks = Array.from(document.querySelectorAll("[data-atlas-time-choice]"));
   const terrainButton = document.querySelector("[data-map-terrain]");
   const imageButton = document.querySelector("[data-map-image]");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -39,26 +95,74 @@
   function readLocation() {
     if (!valid) return;
     const params = new URL(location.href).searchParams;
-    grid = observations[0].tiles.some(t=>t.grid===params.get("grid")) ? params.get("grid") : observations[0].tiles[0].grid;
-    date = observations.some(p=>p.date===params.get("date")) ? params.get("date") : clearest().date;
+    const one=(key)=>{const values=params.getAll(key);return values.length===1?values[0]:null;};
+    const requestedId=one("observation"),requestedGrid=one("grid"),requestedDate=one("date");
+    const hasId=params.has("observation"),hasGrid=params.has("grid"),hasDate=params.has("date");
+    if([["observation",hasId,requestedId],["grid",hasGrid,requestedGrid],["date",hasDate,requestedDate]].some(([,present,value])=>present&&value===null)){
+      unavailableRequest="malformed";return;
+    }
+    const tileRecords=observations.flatMap(pass=>pass.tiles.map(tile=>({pass,tile})));
+    unavailableRequest=null;
+    if(hasId){
+      if(!requestedId){unavailableRequest="observation";return;}
+      const match=tileRecords.find(item=>item.tile.observationId===requestedId);
+      if(match&&(!hasGrid||requestedGrid===match.tile.grid)&&(!hasDate||requestedDate===match.pass.date)){grid=match.tile.grid;date=match.pass.date;return;}
+      unavailableRequest="observation";return;
+    }
+    if(hasGrid||hasDate){
+      const match=hasGrid&&hasDate?tileRecords.find(item=>item.tile.grid===requestedGrid&&item.pass.date===requestedDate):null;
+      if(match){grid=match.tile.grid;date=match.pass.date;return;}
+      unavailableRequest="date-or-grid";return;
+    }
+    grid = observations[0].tiles.some(t=>t.grid===grid) ? grid : observations[0].tiles[0].grid;
+    date = clearest().date;
   }
-  function writeLocation() { const url = new URL(location.href); url.searchParams.set("grid",grid);url.searchParams.set("date",date);history.replaceState(null,"",url.pathname+url.search+url.hash); }
+  function writeLocation() { const url = new URL(location.href),tile=selected().tile;if(!tile)return;url.searchParams.set("grid",grid);url.searchParams.set("date",date);url.searchParams.set("observation",tile.observationId);history.replaceState(null,"",url.pathname+url.search+url.hash); }
   function update(announce = false) {
     if (!valid) return;
-    const {pass,tile}=selected();if (!pass || !tile) return;
+    const {pass,tile}=selected();
+    if(unavailableRequest||!pass||!tile){
+      const exact=document.querySelector("[data-atlas-selected-evidence]"),missing=document.querySelector("[data-atlas-unavailable]"),requestStatus=document.querySelector("[data-atlas-request-status]");
+      if(exact)exact.hidden=true;if(missing)missing.hidden=false;if(requestStatus)requestStatus.hidden=false;
+      dateInput.selectedIndex=-1;compactDate.selectedIndex=-1;
+      document.querySelectorAll("[data-atlas-time-choice]").forEach(link=>{link.removeAttribute("aria-current");});
+      imageButton.disabled=true;host.dataset.selectedGrid="";host.dataset.selectedDate="";
+      if(mapReady&&map.getLayer("observation-image"))map.removeLayer("observation-image");
+      if(mapReady&&map.getSource("observation-image"))map.removeSource("observation-image");
+      text("[data-atlas-time-live]","The exact linked observation is not in the currently published report. No other date has been selected.");
+      return;
+    }
+    const exact=document.querySelector("[data-atlas-selected-evidence]"),missing=document.querySelector("[data-atlas-unavailable]"),requestStatus=document.querySelector("[data-atlas-request-status]");
+    if(exact)exact.hidden=false;if(missing)missing.hidden=true;if(requestStatus)requestStatus.hidden=true;
     dateInput.value=date;
     compactDate.value=date;
-    document.querySelectorAll("[data-atlas-grid-choice]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.atlasGridChoice===grid)));
     const value=share(tile);
+    document.querySelectorAll("[data-atlas-grid-choice]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.atlasGridChoice===grid)));
+    timeLinks.forEach(link=>{
+      const timePass=observations.find(item=>item.date===link.dataset.timeDate),timeTile=timePass?.tiles.find(item=>item.grid===grid);
+      if(!timePass||!timeTile){link.removeAttribute("aria-current");link.setAttribute("aria-disabled","true");return;}
+      link.removeAttribute("aria-disabled");
+      link.toggleAttribute("aria-current",timePass.date===date);
+      if(timePass.date===date)link.setAttribute("aria-current","date");
+      const pct=timeTile.visible/timeTile.sampled*100,valueLabel=share(timeTile);
+      const shareNode=link.querySelector("[data-atlas-time-share]"),detailNode=link.querySelector("[data-atlas-time-detail]"),fill=link.querySelector("[data-atlas-time-fill]");
+      if(shareNode)shareNode.textContent=valueLabel+" visible";
+      if(detailNode)detailNode.textContent=count.format(timeTile.visible)+" of "+count.format(timeTile.sampled)+" sampled centres · "+grid;
+      if(fill)fill.style.width=pct+"%";
+      link.setAttribute("aria-label","Select "+timePass.label+": "+valueLabel+" of sampled centres had a usable surface view in "+grid+", "+count.format(timeTile.visible)+" of "+count.format(timeTile.sampled)+" centres.");
+      link.href="/atlas/geta?grid="+encodeURIComponent(grid)+"&date="+encodeURIComponent(timePass.date)+"&observation="+encodeURIComponent(timeTile.observationId)+"#obs-"+encodeURIComponent(timeTile.observationId);
+    });
+    text("[data-atlas-time-live]","Selected "+pass.label+" · "+grid+" · "+value+" of "+count.format(tile.sampled)+" sampled centres had a usable surface view.");
     text("[data-atlas-share]",value);text("[data-sheet-share]",pass.label+" · "+value);text("[data-atlas-visible]",count.format(tile.visible));text("[data-atlas-unassessed]",count.format(tile.sampled-tile.visible));text("[data-atlas-vegetation]",count.format(tile.vegetation));
     text("[data-atlas-denominator]",count.format(tile.visible)+" of "+count.format(tile.sampled)+" sampled centres · "+grid);
+    updateEvidenceXray(pass,tile);
     document.querySelector("[data-atlas-ring]").style.setProperty("--atlas-share",tile.visible/tile.sampled*100+"%");
     text("[data-atlas-meaning-title]",tile.visible===0?"The sampled ground remained unassessed.":tile.visible/tile.sampled<.01?"Almost no usable view.":"A partial view of the landscape.");
     text("[data-atlas-meaning]",tile.visible===0?"This pass did not classify usable surface in the sample. Ground conditions remain unknown.":count.format(tile.sampled-tile.visible)+" centres remained unassessed. Usable coverage alone does not establish forest loss.");
     const context=images[grid+":"+date];
     text("[data-atlas-image-title]",context?"Matched historical image":"Matching imagery unavailable");
     text("[data-atlas-image-state]",context?pass.label+" · "+context.scene+" · native 10 m true-colour context. Classification counts use 20 m centres.":"No published image crop matches "+grid+" on "+pass.label+". The coverage counts remain available.");
-    document.querySelectorAll("[data-atlas-laboratory]").forEach(link=>{link.href="/visibility?grid="+encodeURIComponent(grid)+"&date="+encodeURIComponent(date);});
+    document.querySelectorAll("[data-atlas-laboratory]").forEach(link=>{link.href="/visibility?grid="+encodeURIComponent(grid)+"&date="+encodeURIComponent(date)+"&observation="+encodeURIComponent(tile.observationId);});
     imageButton.disabled=!context || !mapReady;imageButton.setAttribute("aria-pressed",String(Boolean(context)&&imageVisible));
     host.dataset.selectedGrid=grid;host.dataset.selectedDate=date;
     if(mapReady)updateImage();
@@ -66,12 +170,18 @@
   }
   if(valid){
     const grids=document.querySelector("[data-atlas-grid]");
-    observations[0].tiles.forEach(tile=>{const button=document.createElement("button");button.type="button";button.dataset.atlasGridChoice=tile.grid;button.textContent=tile.grid;button.addEventListener("click",()=>{grid=tile.grid;update(true);});grids.append(button);});
+    observations[0].tiles.forEach(tile=>{const button=document.createElement("button");button.type="button";button.dataset.atlasGridChoice=tile.grid;button.textContent=tile.grid;button.addEventListener("click",()=>{unavailableRequest=null;grid=tile.grid;update(true);});grids.append(button);});
     compactDate.replaceChildren();
     [...observations].reverse().forEach(pass=>{const option=document.createElement("option");option.value=pass.date;option.textContent=pass.label;dateInput.append(option);compactDate.append(option.cloneNode(true));});
     compactDate.disabled=false;
-    dateInput.addEventListener("change",()=>{date=dateInput.value;update(true);});
-    compactDate.addEventListener("change",()=>{date=compactDate.value;update(true);});
+    dateInput.addEventListener("change",()=>{unavailableRequest=null;date=dateInput.value;update(true);});
+    compactDate.addEventListener("change",()=>{unavailableRequest=null;date=compactDate.value;update(true);});
+    timeLinks.forEach(link=>link.addEventListener("click",event=>{
+      if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      const next=observations.find(item=>item.date===link.dataset.timeDate);
+      if(!next||!next.tiles.some(item=>item.grid===grid))return;
+      event.preventDefault();unavailableRequest=null;date=next.date;update(true);
+    }));
     document.querySelector("[data-atlas-selection]").hidden=false;
     readLocation();update();window.addEventListener("popstate",()=>{readLocation();update();});
   } else message("Observation selection is unavailable. You can still explore the research geometry and open the report.");
@@ -186,4 +296,24 @@
     }catch(_){console.warn("Atlas initialization unavailable", _.message);fallback("Interactive geography is unavailable on this device. Use the geographic reference and complete observation report below.");}
   }
   start();
+})();
+
+// Copy a stable Environmental Memory deep link when the browser allows it.
+(() => {
+  "use strict";
+  const buttons = document.querySelectorAll("[data-copy-memory-link]");
+  if (!navigator.clipboard?.writeText || !window.isSecureContext) return;
+  buttons.forEach(button => {
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      const status = button.parentElement.querySelector("[data-copy-memory-status]");
+      try {
+        const url = new URL(button.dataset.copyHref, location.origin);
+        await navigator.clipboard.writeText(url.href);
+        if (status) status.textContent = "Exact record link copied.";
+      } catch (_) {
+        if (status) status.textContent = "Copy failed. Select and copy the address-bar link instead.";
+      }
+    });
+  });
 })();

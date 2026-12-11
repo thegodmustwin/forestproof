@@ -8,7 +8,8 @@
     date: pass.dataset.observationDate,
     label: pass.querySelector("time").textContent,
     tiles: Array.from(pass.querySelectorAll("[data-grid]")).map((row) => ({
-      grid: row.dataset.grid, visible: Number(row.dataset.visible),
+      grid: row.dataset.grid, observationId: row.dataset.observationId, identityBasis: row.dataset.identityBasis || "forestproof-derived-date-grid",
+      visible: Number(row.dataset.visible),
       sampled: Number(row.dataset.sampled), vegetation: Number(row.dataset.vegetation),
     })),
   }));
@@ -26,6 +27,8 @@
   const bestButton = explorer.querySelector("[data-select-best]");
   let selectedGrid = gridButtons[0].dataset.selectGrid;
   let selectedDate = observations[0].date;
+  let unavailableRequest = false;
+  const requestStatus = document.querySelector("[data-visibility-request-status]");
   const number = new Intl.NumberFormat("en-KE");
   const label = (visible, sampled) => {
     const percent = visible / sampled * 100;
@@ -33,6 +36,61 @@
     return percent < 0.1 ? "<0.1%" : percent.toFixed(1) + "%";
   };
   const text = (selector, value) => { explorer.querySelector(selector).textContent = value; };
+  function updateEvidenceXray(pass, tile) {
+    const panel = explorer.querySelector("[data-xray-dynamic]");
+    if (!panel) return;
+    const set = (selector, value) => { const node = panel.querySelector(selector); if (node) node.textContent = value; };
+    const dateNode = panel.querySelector("[data-xray-date]");
+    if (dateNode) { dateNode.dateTime = pass.date; dateNode.textContent = pass.date; }
+    set("[data-xray-id]", tile.observationId);
+    set("[data-xray-grid]", tile.grid);
+    set("[data-xray-visible]", number.format(tile.visible));
+    set("[data-xray-sampled]", number.format(tile.sampled));
+    set("[data-xray-vegetation]", number.format(tile.vegetation));
+    set("[data-xray-unassessed]", number.format(tile.sampled - tile.visible));
+    set("[data-xray-identity]", tile.identityBasis.includes("source-date-grid-item")
+      ? "The stable key uses a validated source item plus its date and grid. It is a ForestProof continuity key, not a provider URL."
+      : "The stable key is derived from this report's date and grid; it does not identify a retained provider item.");
+    const image = Boolean(contextImages[tile.grid + ":" + pass.date]);
+    set("[data-xray-image]", image
+      ? "A matching, published Sentinel-2 image crop is available."
+      : "No published image crop matches this date and grid.");
+    const imageLink = panel.querySelector("[data-xray-image-link]");
+    if (imageLink) imageLink.hidden = !image;
+    const routeLink = panel.querySelector("[data-xray-route-link]");
+    if (routeLink) {
+      const url = new URL("/atlas/geta", location.origin);
+      url.searchParams.set("observation", tile.observationId);
+      url.searchParams.set("grid", tile.grid);
+      url.searchParams.set("date", pass.date);
+      url.hash = "obs-" + tile.observationId;
+      routeLink.href = url.pathname + url.search + url.hash;
+      routeLink.hidden = false;
+    }
+    const related = panel.querySelector("[data-xray-related]");
+    if (related) {
+      related.replaceChildren();
+      const matches = observations.filter(item => item.date !== pass.date && item.tiles.some(candidate => candidate.grid === tile.grid));
+      if (!matches.length) {
+        const item = document.createElement("li");
+        item.dataset.xrayRelatedEmpty = "";
+        item.textContent = "No other date in this grid is included in the current report.";
+        related.append(item);
+      }
+      matches.forEach(item => {
+        const relatedTile = item.tiles.find(candidate => candidate.grid === tile.grid);
+        const link = document.createElement("a"), row = document.createElement("li");
+        const url = new URL("/atlas/geta", location.origin);
+        url.searchParams.set("observation", relatedTile.observationId);
+        url.searchParams.set("grid", relatedTile.grid);
+        url.searchParams.set("date", item.date);
+        url.hash = "obs-" + relatedTile.observationId;
+        link.href = url.pathname + url.search + url.hash;
+        link.textContent = item.label + " · " + relatedTile.grid + " · exact observation";
+        row.append(link); related.append(row);
+      });
+    }
+  }
   const gridIn = (pass) => pass.tiles.find((tile) => tile.grid === selectedGrid);
   const bestPass = () => observations.reduce((best, pass) => {
     const candidate = gridIn(pass), previous = gridIn(best);
@@ -41,14 +99,42 @@
 
   function readLocation() {
     const params = new URL(window.location.href).searchParams;
-    const grid = params.get("grid"), date = params.get("date");
-    selectedGrid = gridButtons.some((button) => button.dataset.selectGrid === grid) ? grid : gridButtons[0].dataset.selectGrid;
-    selectedDate = observations.some((pass) => pass.date === date) ? date : bestPass().date;
+    const one = (key) => { const values = params.getAll(key); return values.length === 1 ? values[0] : null; };
+    const requestedId = one("observation"), grid = one("grid"), date = one("date");
+    const hasId = params.has("observation"), hasGrid = params.has("grid"), hasDate = params.has("date");
+    unavailableRequest = [[hasId, requestedId], [hasGrid, grid], [hasDate, date]]
+      .some(([present, value]) => present && value === null);
+    if (unavailableRequest) return;
+    const records = observations.flatMap((pass) => pass.tiles.map((tile) => ({pass, tile})));
+    if (hasId) {
+      const match = records.find(({tile}) => tile.observationId === requestedId);
+      if (!match || (hasGrid && match.tile.grid !== grid) || (hasDate && match.pass.date !== date)) {
+        unavailableRequest = true;
+        return;
+      }
+      selectedGrid = match.tile.grid;
+      selectedDate = match.pass.date;
+      return;
+    }
+    if (hasGrid || hasDate) {
+      const match = hasGrid && hasDate
+        ? records.find(({pass, tile}) => tile.grid === grid && pass.date === date)
+        : null;
+      if (!match) { unavailableRequest = true; return; }
+      selectedGrid = match.tile.grid;
+      selectedDate = match.pass.date;
+      return;
+    }
+    selectedGrid = gridButtons[0].dataset.selectGrid;
+    selectedDate = bestPass().date;
   }
   function writeLocation() {
     const url = new URL(window.location.href);
     url.searchParams.set("grid", selectedGrid);
     url.searchParams.set("date", selectedDate);
+    const pass = observations.find((item) => item.date === selectedDate);
+    const tile = gridIn(pass);
+    if (tile?.observationId) url.searchParams.set("observation", tile.observationId);
     window.history.replaceState(null, "", url.pathname + url.search + url.hash);
   }
 
@@ -100,12 +186,21 @@
   }
 
   function update(announce) {
+    if (unavailableRequest) {
+      explorer.hidden = true;
+      archive.open = true;
+      if (requestStatus) requestStatus.hidden = false;
+      return;
+    }
+    if (requestStatus) requestStatus.hidden = true;
+    explorer.hidden = false;
+    archive.open = false;
     const pass = observations.find((item) => item.date === selectedDate);
     const tile = gridIn(pass);
     if (!tile) return;
     const percent = tile.visible / tile.sampled * 100;
     const share = label(tile.visible, tile.sampled);
-    explorer.querySelector("[data-return-atlas]").href = "/atlas/geta?grid=" + encodeURIComponent(selectedGrid) + "&date=" + encodeURIComponent(selectedDate);
+    explorer.querySelector("[data-return-atlas]").href = "/atlas/geta?observation=" + encodeURIComponent(tile.observationId || "") + "&grid=" + encodeURIComponent(selectedGrid) + "&date=" + encodeURIComponent(selectedDate);
     updateScene(pass);
     gridButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.selectGrid === selectedGrid)));
     dateButtons.forEach((button) => {
@@ -127,6 +222,7 @@
     const date = explorer.querySelector("[data-selected-date]");
     date.dateTime = pass.date;
     date.textContent = pass.label;
+    updateEvidenceXray(pass, tile);
     explorer.querySelector("[data-coverage-fill]").style.width = percent.toFixed(6) + "%";
     explorer.querySelector("[data-coverage-arc]").setAttribute("stroke-dasharray", percent.toFixed(6) + " " + (100 - percent).toFixed(6));
     text("[data-coverage-title]", pass.label + ", " + selectedGrid + ": " + share + " visible; " + number.format(tile.sampled - tile.visible) + " of " + number.format(tile.sampled) + " centres unassessed.");
@@ -160,8 +256,26 @@
   window.addEventListener("popstate", () => { readLocation(); update(false); });
   readLocation();
   update(false);
-  explorer.hidden = false;
-  archive.open = false;
+})();
+
+// This control copies the selected stable catalog record, not the rolling report selection.
+(() => {
+  "use strict";
+  const buttons = document.querySelectorAll("[data-copy-memory-link]");
+  if (!navigator.clipboard?.writeText || !window.isSecureContext) return;
+  buttons.forEach(button => {
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      const status = button.parentElement.querySelector("[data-copy-memory-status]");
+      try {
+        const url = new URL(button.dataset.copyHref, location.origin);
+        await navigator.clipboard.writeText(url.href);
+        if (status) status.textContent = "Exact record link copied.";
+      } catch (_) {
+        if (status) status.textContent = "Copy failed. Select and copy the address-bar link instead.";
+      }
+    });
+  });
 })();
 
 // The historical source comparison is independent of the rolling report selection.

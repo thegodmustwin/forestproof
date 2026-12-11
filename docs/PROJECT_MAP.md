@@ -1,14 +1,32 @@
 # ForestProof — repository and system map
 
+## Release candidate and Sentinel-2 access evidence — 11 December 2026
+
+Draft [PR #67](https://github.com/thegodmustwin/forestproof/pull/67) publishes the `codex/release-candidate-20261211` integration of PR #65 followed by PR #66, preserving both dated documentation histories. Its current head `d9c132f` passed both hosted workflows, including the synthetic desktop/mobile exact-version browser path. Nothing is merged or deployed. The candidate recomputes the public archive's exact content digest and adds isolated browser coverage using test-only synthetic records. The archive remains disabled, and the digest is not an authenticity signature. See [the current bounded source report](SENTINEL2_BOUNDED_ACCESS_20261211.md) for the side-by-side Earth Search legacy/C1 query, small C1 object checks, terms/metadata discrepancy and remaining gates. The current implementation only selects the legacy collection; C1 has not been integrated or selected.
+
+Current Contabo routing was checked read-only on 11 December: `/welcome`, `/visibility`, `/atlas/geta`, `/discovery`, `/tour`, and `/guide` returned 200; `/` returned 401. This is reachability evidence for the hosted research preview, not a deployment of the local candidate or proof of fresh data.
+
+## Version-pinned Environmental Memory adapter — 10 December 2026
+
+The `codex/forestproof-explore` candidate connects `/atlas/geta`, `/discovery`, and `/visibility` with stable observation identity. The separate retained-record path accepts only the v3 allowlisted projection exported by `tools/sentinel_visibility/environmental_memory.py`, and only when an operator explicitly sets `FORESTPROOF_PUBLIC_CATALOG_PATH`. The default is disabled. A missing, invalid, or expired file makes the archive unavailable without replacing or disabling the rolling report. The web process never reads the private SQLite ledger or its source receipts.
+
+The adapter revalidates the exact schema, area, Sentinel-2 native product, item/date/grid identity, measurement counts, source asset metadata, hashes, reviewed attribution, pinned terms reference, review date, and four explicit retain/publish permissions. It caps the projection at 32 MiB and 10,000 records. Distinct products acquired on the same date and grid remain separate; changed contents under the same native observation remain separate immutable revisions. Each public revision carries a SHA-256 version ID, its local revision number, and `latest_captured` status. Search and every generated Atlas/lab/X-Ray link include both observation ID and exact version. Legacy unpinned IDs resolve only when unique; ambiguous, absent, withdrawn, expired or aged-out records never fall through to another revision. The Environmental Memory Evidence X-Ray exposes exact revision/source and measurement provenance, terms digest, sampling counts and limitations. It states that the source raster is not retained and that no public investigation or outcome is linked. Rolling imagery and measurements remain separate from archive measurements.
+
+This is **a code path, not an activated archive or live feed**. The route tests and local rendered UI review used temporary synthetic catalogs with a visible notice that all records, approval, reviewer, and terms were fabricated; the fixture is not in Git; no approved production source/area policy, real catalog, source ingestion, public record, or public deployment exists. The SQLite module remains a local storage candidate, not a production database, approval service, or backup system. No private receipt, credential, raster bytes, or case data is exposed by the catalog adapter. See the [10 December source-rights review](ENVIRONMENTAL_MEMORY_SOURCE_REVIEW_20261210.md): general Copernicus terms support lawful public reuse with attribution; the Earth Search API is best-effort, historical backfill is paused, and ForestProof's actual hosting cost and repeated-access reliability remain unmeasured.
+
+The connected research journey and adapter are **not Explore 1.0 complete**. Thirty focused storage/catalog/route tests passed locally. All six GitHub Actions jobs passed for exact commit `363707c297d65e8176646a2fb736c619bc02aa74` ([run 48500003269](https://github.com/thegodmustwin/forestproof/actions/runs/48500003269)). The exact-version route was rendered locally at 1265×720 with a synthetic-data warning; revision 1 linked to its exact revision 2. Mobile rendering was not checked. PR #66 and #65 are still separate drafts. They have no overlapping implementation files, but a branch-to-branch merge simulation found content conflicts in `PROJECT_BRAIN.md`, `execution/CURRENT_STATUS.md`, and `execution/NEXT_ACTIONS.md`; preserve both dated checkpoints when sequencing them. Neither was merged. No feed, production data, paid service, or deployment was activated.
+
+The earlier rail-only candidate made each selected grid's usable-surface share and sampled-centre count visible and explained that gaps are gaps in the published sample, not proof of continuous satellite activity or forest change. The rail is one part of the larger experience, not its finish line.
+
 ## Current launch checkpoint — 7 December 2026
 
-[The current launch checkpoint](../execution/LAUNCH_CHECKPOINT_20261207.md) records the verified same-computer owner-ledger restore, the latest NASA CMR metadata-only follow-up, RADD API cost/quota limits, KFS boundary-use uncertainty and remaining live-launch gates. Use it with [current source evaluation](DIRECT_SOURCE_EVALUATION.md); it does not claim that live alert ingestion or production owner controls are implemented.
+[The current launch checkpoint](../execution/LAUNCH_CHECKPOINT_20261207.md) records the verified same-computer owner-ledger restore, private NASA raster follow-up state, current DIST-HLS and DIST-S1 catalog evidence, documented product access/reuse terms, RADD API cost/quota limits, KFS boundary-use uncertainty and remaining live-launch gates. NASA DIST-HLS is first to qualify, not an activated feed; RADD and GLAD-L remain alternatives. Use it with [current source evaluation](DIRECT_SOURCE_EVALUATION.md); it does not claim that live alert ingestion or production owner controls are implemented. The local NASA checker and its corrected Fmask v2 aerosol decoder live in `tools/nasa_dist_research/` and are research-only.
 
 ## Pilot qualification and practitioner learning — 25 November 2026
 
 [Pilot qualification](PILOT_QUALIFICATION_20261125.md) tracks the source/area, identity, storage, genuine review and independent recovery gates. [Practitioner validation](PRACTITIONER_VALIDATION_KIT.md) provides an interview and usability protocol plus a grant-evidence inventory. These are plans and evidence references, not claims of operational readiness or completed customer validation.
 
-## Discovery and comparison candidate — 25 November 2026
+## Public Discovery and comparison — deployed 25 November 2026
 
 `tools/sentinel_visibility/build_discovery_page.py`, `discovery.html` and `assets/discovery.js` construct a public search surface from the same validated projection used by the atlas. `test_discovery_publication.py` tests projected records, source gaps and freshness. `visibility.html`, `build_visibility_page.py` and `assets/visibility.js` implement a public-only historical same-window comparison; the private static report stays self-contained. Exact routes are in `visibility_service.py` and `infrastructure/deployment/sentinel-visibility/public-route.caddy`. Deployment status is recorded separately.
 
@@ -113,7 +131,7 @@ upload guard at both API and storage boundaries; it is not owner identity.
 
 ## Research update — 2026-11-12
 
-`docs/GNW_INDEPENDENCE_RESEARCH.md` compares GNW capabilities, self-hosted options, direct-source candidates, licensing and defensibility hypotheses. It does not change the lead feed or claim a live integration.
+`docs/GNW_INDEPENDENCE_RESEARCH.md` compares GNW capabilities, self-hosted options, direct-source candidates, licensing and defensibility hypotheses. The 2026-12-07 source-order decision is in `docs/PROJECT_DECISIONS.md`; no live integration is activated.
 
 
 ## Recovery candidate — 2026-11-11
@@ -210,6 +228,10 @@ The API only exposes the seeded DEMO organization. A caller-supplied organizatio
 - docs/DATA_SOURCES.md is the source activation ledger. Do not change a product to VERIFIED_ACTIVE without licensing, AOI, request, metadata, health, and verification evidence.
 - The owner supplied Global Nature Watch's general terms text on 2026-10-27; API key and attribution requirements are recorded in docs/DATA_SOURCES.md. Service cost, quota and specific attribution details remain unverified.
 - docs/LEGAL_CONTEXT_MODEL.md, docs/EVIDENCE_MODEL.md, docs/CASE_WORKFLOW.md, and docs/FOREST_OUTCOME_GRAPH.md define domain behavior.
+
+## Contabo deployment boundary — verified 2026-12-08
+
+The public `/visibility` research route was reachable over HTTPS; an unauthenticated request to the interactive app root was denied. The Contabo preview remains synthetic, with a persistent API database separate from the owner's local review ledger. The local owner-review database must not be restored over the preview database. Evidence uploads are disabled in this preview. See the [dated launch checkpoint](../execution/LAUNCH_CHECKPOINT_20261208.md) for the exact scope and remaining limitations.
 
 ## Build and verification
 

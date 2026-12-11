@@ -1,6 +1,6 @@
 # ForestProof public product guide
 
-Updated 20 November 2026, Africa/Nairobi.
+Updated 11 December 2026, Africa/Nairobi.
 
 ## Geographic product evolution
 
@@ -12,6 +12,8 @@ The homepage starts with “Every landscape has a story. Follow the evidence.”
 
 The public explorer presents an observation timeline, exact grid/date image context and a coverage interpretation together in a dark workbench. It starts with the clearest sampled pass unless a date is linked. The published images cover only T36MZE on 8 and 13 November; other choices state that image context is unavailable without replacing their counts. A failed image does not remove the coverage evidence.
 
+The public Discovery page searches a small curated index built from the validated public report, places, research notes, product guides and the fictional practice case. Place, date, source, type and coverage filters link back to matching atlas selections. It is deterministic search over this limited public collection, not general web search, geocoding or a search of private cases. The Observation Time Machine compares only exact, compatible historical image crops that are available; unavailable images are stated explicitly and never filled with unrelated scenes.
+
 The public fictional walkthrough uses a matching evidence workbench, a visible progress receipt and seven inspectable linked records. Relationships appear as the visitor records each step. Browser-action timestamps remain distinct from the fictional source chronology. Complete the example review, response and follow-up to download an unsigned JSON dossier or print/save a PDF. These files are labelled fictional, contain the chosen teaching path and linked records, and stay on the visitor's device. Reloading clears the in-page choices.
 
 The protected application uses the same Living Atlas design system. Its operations desk filters saved cases, the case workspace organizes source evidence and review actions, and the outcomes view traces a selected case's recorded relationships. The operational map preserves its instance while observations change and offers optional terrain with attribution and a return to 2D. The existing synthetic labels and source qualification requirements apply throughout.
@@ -22,6 +24,7 @@ ForestProof helps a conservation team turn an environmental observation into evi
 
 - Public homepage — https://vmi3711898.contaboserver.net/welcome
 - Geographic Geta atlas — https://vmi3711898.contaboserver.net/atlas/geta
+- Public Discovery — https://vmi3711898.contaboserver.net/discovery
 - Satellite visibility report — https://vmi3711898.contaboserver.net/visibility
 - Interactive fictional case walkthrough — https://vmi3711898.contaboserver.net/tour
 - Research and method comparisons — https://vmi3711898.contaboserver.net/research
@@ -38,6 +41,16 @@ The public visibility report covers the Provisional Geta research area in Kenya.
 Visitors can compare recent sampled Sentinel-2 passes, see how much of the sampled area was usable on each pass, and read the source-check timestamp. The report has an explicit unavailable state. It retains the last verified report if a refresh fails and labels failed or overdue checks.
 
 The homepage links directly to the report and describes an illustrative review and follow-up workflow. Public access uses HTTPS. The report service is read-only and separate from the protected case application.
+
+The public preview does **not** publish current forest-disturbance alerts. Its Sentinel-2 measurements describe sampled optical visibility: they show where a scene could support a surface observation, not whether a forest changed. The interactive case walkthrough is fictional, and the protected case application remains a synthetic DEMO.
+
+## Trace an observation and its limits
+
+Atlas, Discovery and the observation laboratory can carry a stable observation key across pages. Open **Evidence X-Ray** to inspect the source and product, acquisition and grid, ForestProof's report-check time, measured counts and their limits. An observation key identifies a record in ForestProof; it does not prove that a disturbance occurred or establish its cause or legality.
+
+ForestProof also has an optional, version-pinned Environmental Memory archive reader. It is not connected to the hosted preview: no public archive path, approved publication policy or cumulative real record is configured. If a reviewed archive is enabled later, each link will name both the observation and its exact content version. A missing or unverifiable version is shown as unavailable rather than silently replaced. Opening an archived record does not change the current rolling map or its measurements; the archive and rolling report are separate views.
+
+A version's SHA-256 digest checks that its published measurement payload matches the named version. It is not a digital signature, proof of source authenticity, proof of legal permission, or proof that the measurement is true. Source, policy and acquisition claims still need their own evidence and review.
 
 ## Read the report in five minutes
 
@@ -93,6 +106,8 @@ A private research case, FP-RESEARCH-001, preserves an archived NASA OPERA DIST-
 
 The owner demonstrated a saved “Open for verification” decision with a follow-up date. Source receipts, exact case selectors, account credentials and private review notes stay in protected storage. Local restore and a separate synthetic cross-device recovery rehearsal exercised recovery components. Recovery of the genuine signed-in decision from an independent protected copy still requires verification.
 
+The December 5 NASA sample has a private, bounded raster follow-up. During method review we corrected HLS Fmask v2 aerosol code `1` to “low”; the implemented conservative screen did not change. No private sample values or hashes are included in this guide. That one sample does not establish repeat area coverage or activate a live service.
+
 ### Radar input coverage
 
 The matched Geta experiment checked seven dated radar captures, including two targets and five same-season references. The bounded comparison established usable aligned inputs and measured changes in radar return. Their causes need independent evidence.
@@ -125,7 +140,7 @@ See infrastructure/deployment/sentinel-visibility/README.md for operations and r
 
 ## What remains for the full alert product
 
-The next alert release needs one explicitly approved operating area and a source with verified native eligibility, useful repeated observations, access costs and publication rights. It also needs production owner identity, approved read-only public fields, idempotent refresh, and an independently verified recovery of the real case and original receipt.
+The next alert release needs one explicitly described operating area and a source with repeat usable observations, clear attribution, costed operation and a permitted publication projection. NASA OPERA DIST-HLS V1 is the first qualification candidate; it is not connected to recurring ingestion. The release also needs production owner identity, approved read-only public fields, idempotent refresh, and an independently verified recovery of the real case and permitted source receipt/evidence.
 
 The public report provides real coverage information today. The synthetic case workflow and historical research provide inspectable implementation and evaluation evidence. Automated current forest-loss alerts remain a qualification milestone.
 

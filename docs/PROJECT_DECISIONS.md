@@ -1,5 +1,21 @@
 # ForestProof — decision and context ledger
 
+## Pre-merge archive integrity clarification — 11 December 2026
+
+The public reader recomputes the canonical content digest for each exact archived observation version, excluding later check/retrieval timestamps. This detects a mismatch between published record content and its version ID. A plain SHA-256 digest is not a signature and cannot prove source authenticity, capture provenance, policy approval, or the truth of a measurement. Keep the reader opt-in and the real archive disabled until source/area approval and the separate operational controls exist.
+
+## Exact-version public memory and Sentinel rights checkpoint — 10 December 2026
+
+Public archive links identify both the stable observation and the exact SHA-256 version. The public catalog projects every version with an explicit grant under the active policy, records its revision number and whether it is the latest revision captured in the ledger, and never maps an ambiguous unpinned legacy URL to a preferred version. Expired, missing or invalid catalogs disable the archive while leaving the rolling report separate. This contract is v3 and remains an unmerged, undeployed candidate.
+
+The Copernicus Sentinel legal notice provides a strong general basis for lawful public reuse of derived Sentinel-2 visibility measurements with the required modified-data attribution. Earth Search is free-to-use but best-effort; the AWS dataset registry reports historical backfill paused. Public access without an AWS account does not settle ForestProof's transfer/hosting costs. Record the exact review and remaining evidence in [the 10 December source review](ENVIRONMENTAL_MEMORY_SOURCE_REVIEW_20261210.md). Do not treat this research as approval to ingest or activate a production archive: retain the fail-closed gate, provisional-area label and owner's explicit policy decision.
+
+## Durable observation identity and gated memory — 9 December 2026
+
+Treat a public observation link as a request for one exact source/date/grid/product record. Stable identity must include a validated provider item when available; date/grid fallback is limited to non-archival report cases. If the record is outside the current report/archive, explain that it is unavailable and never silently choose a clearer or newer pass. The current report remains a one-to-three-acquisition rolling projection.
+
+Environmental Memory is a separate, source-and-area-specific capability. Retention, derived measurements, source metadata publication and measurement publication need explicit reviewed permission, pinned terms and attribution. The first SQLite module is a local candidate and may not ingest or publish until policy is actually verified; it does not imply that source ownership, licensing or the provisional Geta rectangle authorizes retention or redistribution. Keep the service on the current rolling projection until a reviewed cumulative catalog is available. No deployment or launch scope changes by this decision.
+
 ## Planet to landscape to evidence — 20 November 2026
 
 The owner supplied a detailed Living Atlas 2 transformation directive and authorized replacing misaligned visual elements. Deliver a connected planetary entrance and real Geta atlas first; preserve the existing observation report, source semantics and protected workflows. MapLibre stays within the existing stack. Use bounded self-hosted terrain with inspected source rights instead of introducing a paid map service. Keep clear performance budgets and a functional 2D/no-WebGL experience. The historical research extent may be displayed as a provisional research rectangle; it must not become an official forest boundary or a claim of live alert eligibility.
@@ -21,19 +37,26 @@ The owner requested the orbital observatory, understandable pass explorer, persi
 
 This is the compact record of durable owner choices and important unresolved facts. Keep it current; do not use it to imply an implementation is complete.
 
+## NASA DIST-HLS first for bounded source qualification — 2026-12-07
+
+Prioritize NASA OPERA DIST-ALERT-HLS V1 as the first source to qualify for ForestProof 1.0, while retaining RADD and GLAD-L as alternatives. This is a reversible research order, not source activation or a declaration that the product is production-ready. The reason is concrete sample access, recent HLS footprints over the provisional research area, product-specific CC BY 4.0 terms, and no listed source subscription. The remaining coverage, repeatability, geography, cost-to-operate, owner identity, storage and recovery gates are recorded in `docs/DIRECT_SOURCE_EVALUATION.md`.
+
+Do not treat OPERA DIST-S1 as a current radar fallback for this area: its 2026-12-07 CMR check had no 4 November–7 December footprints and its newest local-window acquisition was 28 March 2026. Revisit if newer catalog entries appear or RADD/GLAD-L qualification changes.
+
 ## Confirmed owner choices
 
 | Date | Decision | Consequence |
 | --- | --- | --- |
+| 2026-12-07 | Prioritize NASA OPERA DIST-ALERT-HLS V1 as the first source to qualify for ForestProof 1.0; keep RADD and GLAD-L as alternatives. | This changes engineering order only. The source is not activated or accepted for the pilot. Repeat usable coverage, approved geography, product attribution, operating cost, owner identity, isolated live storage, receipt/replay and recovery gates remain open; see `docs/DIRECT_SOURCE_EVALUATION.md`. |
 | 2026-11-10 | Use the existing Contabo VPS `vmi3711898` as the target for future ForestProof hosting; OVH is the previous host. | Laptop read-only strict-host-key SSH reached that hostname. Preserve existing projects, services and private RDP tunnel; do not use `content-engine-vps` (the old OVH alias). Backup transfer and Cloud access are unverified. |
 | 2026-10-29 | Keep moving without waiting indefinitely for an official Geta GIS boundary; the owner accepts a provisional approach. | A future owner-only pilot may monitor an explicitly labeled broader region after the area assumptions, permitted data use, coverage and pilot controls are verified. Do not represent the coarse rectangle as a forest boundary or claim that a pixel lies inside Geta Forest. The current research envelope is not yet activated for LIVE use. |
 | 2026-10-26 | Keep momentum while KFS boundary and provider access questions are pending by using the PFMP's published coordinate extent as a provisional Geta research envelope. | Use only for source-coverage research and engineering dry-runs. It is not a forest boundary, not approved for live filtering, and does not settle data reuse, API cost, legal scope, or alert validity. Replace it when authoritative GIS geometry and terms are verified. |
-| 2026-10-26 | Use GFW RADD as the lead provider candidate for the first feed adapter; keep GLAD-L as a comparison and defer GFW Integrated Alerts. | This is an engineering priority based on RADD's Sentinel-1 radar, 10 m weekly product, and documented humid-tropical-forest/Africa scope. Validate local coverage, terrain limits, terms, and service cost before any record query or LIVE use; new paid access requires owner approval. |
-| 2026-10-25 | Use the owner's personal GitHub account thegodmustwin and private repository thegodmustwin/forestproof; default branch is main. | Keep source private; don't publish or transfer to the university account. |
+| 2026-10-26 | Initially prioritize GFW RADD for the first feed adapter; keep GLAD-L as a comparison and defer GFW Integrated Alerts. | This was the earlier engineering order based on RADD's Sentinel-1 radar and documented scope. It was superseded on 2026-12-07 by the NASA DIST-HLS-first qualification decision above. RADD remains an alternative; validate native eligibility, terms and cost before any record query or LIVE use. |
+| 2026-10-25 | Use the owner's personal GitHub account thegodmustwin and initially private repository thegodmustwin/forestproof; default branch is main. | Historical initial visibility choice, superseded by the owner's later request to make the repository public. The current repository is public; secrets, private case data and credentials remain excluded. |
 | 2026-10-25 | Continue development in Codex Cloud to reduce laptop capacity pressure. | Prepare a repository-backed Cloud environment; preserve context in GitHub because desktop chat history is not the project source of truth. |
 | 2026-10-25 | Do not make local Docker a prerequisite for the owner's workflow. | Prefer Cloud setup and CI-equivalent Python/npm checks. Docker Compose may remain for optional use. |
 | 2026-10-25 | The first production pilot is owner-only and requires a live provider feed. | Build for one authenticated owner first; do not treat a manual-only observation workflow as satisfying the pilot requirement. Verify an appropriate record-level feed before enabling LIVE. |
-| 2026-10-25 | Prefer the existing OVH VPS for eventual hosting; its hostname is temporary. | Audit the server before choosing deployment steps. No OVH deployment or SSH readiness is verified. |
+| 2026-10-25 | Prefer the existing OVH VPS for eventual hosting; its hostname is temporary. | Historical hosting decision, superseded by the 2026-11-10 Contabo choice above. |
 | 2026-10-25 | Railway is not the owner's current hosting preference. | Railway guide is historical; do not follow it unless the owner changes the decision. |
 
 ## Product decisions and hypotheses
