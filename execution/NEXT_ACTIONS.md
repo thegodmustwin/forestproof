@@ -2,7 +2,7 @@
 
 ## Current priority — finish the owner-only path and source qualification — 11 December 2026
 
-The current code candidate `codex/operation-living-earth-owner-auth` extends receipt PR #70 with a backend-only single-owner session foundation. The full API suite passed locally (174 tests on Python 3.13), Python 3.12 compileall passed, and `git diff --check` is clean. Hosted Python 3.12/shared CI is pending. This candidate does not integrate a web login, open LIVE data, activate a source, or change a production host.
+The current code candidate `codex/operation-living-earth-owner-auth` extends receipt PR #70 with a backend-only single-owner session foundation. The full API suite passed locally (174 tests on Python 3.13), Python 3.12 compileall passed, and `git diff --check` is clean. Its implementation commit `a1c123c` passed all six jobs in [hosted workflow run 48753301800](https://github.com/thegodmustwin/forestproof/actions/runs/48753301800); see [draft PR #71](https://github.com/thegodmustwin/forestproof/pull/71). This candidate does not integrate a web login, open LIVE data, activate a source, or change a production host.
 
 1. Review the separate Explore release PR #67, then operational stack PRs #68–#70 and the owner-auth candidate in order. CI evidence does not approve a merge or launch.
 2. Complete the same-origin Next.js login/session/logout proxy and clear owner sign-in flow. Keep the API service token server-side, reject browser copies, preserve exact HTTPS Origin/CSRF checks, and prove private routes cannot be called anonymously.
