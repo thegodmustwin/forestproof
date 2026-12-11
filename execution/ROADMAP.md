@@ -2,9 +2,9 @@
 
 ## Operation Living Earth — current build state — 11 December 2026
 
-The current operational stack is Explore PR #67, queue PR #68, policy PR #69 and [draft receipt PR #70](https://github.com/thegodmustwin/forestproof/pull/70). The receipt implementation adds exact policy checks before claim and commit, typed content-hashed receipts, idempotent replay and atomic receipt/job/checkpoint commit. Revoked policy safely dead-letters expired leases. Forty-three combined local tests pass on Python 3.13; hosted Python 3.12 and shared workflow checks passed on run 48740159010. No operational branch is merged or deployed; the queue remains disabled and the fixture runner makes no network requests.
+The current review stack is Explore PR #67, queue PR #68, source policy PR #69, receipt runner PR #70, and the new `codex/operation-living-earth-owner-auth` backend candidate stacked on #70. The owner-auth slice adds a single-owner session boundary but no web login or LIVE store. The full API suite passed locally (174 tests on Python 3.13); Python 3.12 compileall passed. Hosted verification is pending. Earlier hosted PR #70 workflow passed at run 48740159010. No operational branch is merged or deployed; the queue remains disabled and all acquisition tests are fixture-only.
 
-Next: owner identity and separate LIVE case/evidence storage; independent recovery; one real source and area qualification; then a guarded adapter/scheduler, genuine owner case and approved public projection. See [next actions](NEXT_ACTIONS.md) for the ordered gates.
+Next: same-origin web session proxy and owner sign-in; isolated LIVE case/evidence persistence; independent recovery; continued source/product/area qualification; then a guarded adapter/scheduler, one genuine owner case, and an approved public projection. See [next actions](NEXT_ACTIONS.md) and [owner-auth design](../docs/OWNER_AUTH_FOUNDATION.md) for boundaries and acceptance gates.
 
 ### Earlier queue-only checkpoint (superseded)
 

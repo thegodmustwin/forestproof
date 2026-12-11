@@ -2,11 +2,11 @@
 
 ## Operation Living Earth — current operational state — 11 December 2026
 
-The owner approved implementation of the “Operation Living Earth” vision. Keep draft PR #67 as its separate Explore release candidate. Draft PR #68 adds a disabled-by-default durable SQLite worker queue. Draft PR #69 is stacked on #68 and adds an append-only, versioned source-policy registry. Draft [PR #70](https://github.com/thegodmustwin/forestproof/pull/70), stacked on #69, adds immutable payload receipts and a fixture-only runner that checks policy scope before claim and commit. All operational changes remain separate from PR #67; the receipt branch is not deployed.
+The owner approved implementation of the “Operation Living Earth” vision. Keep draft PR #67 as its separate Explore release candidate. Draft PRs #68, #69, and #70 build the disabled queue, source-policy registry, and fixture-only receipt pipeline. The new `codex/operation-living-earth-owner-auth` candidate is stacked on #70 and adds a single-owner API session foundation. It does not alter or widen PR #67.
 
-The combined queue/policy/receipt suite passed 43 cases locally on Python 3.13. The full shared workflow passed for PR #68 (https://github.com/thegodmustwin/forestproof/actions/runs/48726455956), PR #69 (https://github.com/thegodmustwin/forestproof/actions/runs/48733433097), and receipt PR #70 (https://github.com/thegodmustwin/forestproof/actions/runs/48740159010). No operational PR is merged or deployed.
+The queue/policy/receipt suite passed 43 tests locally on Python 3.13. Hosted workflows passed for PR #68 (run 48726455956), PR #69 (run 48733433097), and PR #70 (run 48740159010). The owner-auth candidate passed the full API suite locally: 174 tests on Python 3.13. Python 3.12 compileall passed; hosted verification for the new candidate is pending. No operational PR is merged or deployed.
 
-This is still a fixture rehearsal, not an ingestion service. A local runner now checks exact policy scope before claim and again before commit, saves an immutable content-verified fixture receipt in the queue database, and commits receipt, job completion and checkpoint together. The policy registry is empty of real approvals; its references are operator assertions, actor identity and geometry are not independently verified, and retention expiry is not enforced. No scheduler, provider adapter, scientific validator, production owner identity, isolated LIVE case store, independent production recovery or public live alert projection exists. Hosted Python 3.12 verification of the new receipt suite is pending. No source, payment or provider request was activated. See [Operation Living Earth](OPERATION_LIVING_EARTH.md), [current status](../execution/CURRENT_STATUS.md), and [next actions](../execution/NEXT_ACTIONS.md).
+The owner-auth code is intentionally incomplete for production: no web login/proxy integration, credential-provisioning utility, LIVE case/evidence store, LIVE migrations, encrypted backup integration, or independent restore exists. A successful owner session still cannot access data; every LIVE case/data route remains fail-closed. The queue runner is fixture-only and makes no network requests; policy has no real approval; no source, payment, provider request, or feed activation occurred. See [Operation Living Earth](OPERATION_LIVING_EARTH.md), the [owner-auth design and boundary](OWNER_AUTH_FOUNDATION.md), [current status](../execution/CURRENT_STATUS.md), and [next actions](../execution/NEXT_ACTIONS.md).
 
 ## Previous Operation Living Earth checkpoint — queue foundation only (superseded)
 
@@ -82,7 +82,7 @@ The repository is a working **DEMO-mode P0 vertical slice**, not a production mo
 - FastAPI/Pydantic service and deterministic synthetic observation fixtures.
 - SQLite development persistence; a PostGIS schema/migration is a target, not the active runtime adapter.
 - Map and observation review, case creation and transitions, assignments, synthetic evidence hashes, actions, follow-up, JSON dossier, and relational outcome graph.
-- Fail-closed behavior outside DEMO mode because real authentication is not configured.
+- DEMO and `owner_demo` remain synthetic. A single-owner API session candidate exists only on a draft branch; it is not connected to a web login, LIVE case store, or evidence storage, and LIVE data routes still return unavailable.
 - GitHub Actions CI for Python API tests and web typecheck/build. The first run on commit 71af70f81318ea98e4d1ab20bd52739aa97012c1 succeeded.
 
 The UI includes DEMO notices. Its coordinates, cases, provider labels, confidence-like values, and metrics are fixtures. The displayed area is not an official boundary or live assignment.
@@ -91,7 +91,7 @@ The UI includes DEMO notices. Its coordinates, cases, provider labels, confidenc
 
 - No validated record-level live forest-disturbance feed is active. GFW tile imagery is visual context only and does not create auditable individual observation records; its Aberdare request remains unverified. Copernicus, NASA FIRMS, and KFS are candidate sources only, each with its own limits.
 - No official legal-order/permit library has been loaded or reviewed.
-- No production PostGIS runtime adapter, user authentication, roles, real multi-tenancy, private production object storage, upload scanning, backup/restore drill, or operational alerting has been verified.
+- No production PostGIS runtime adapter, integrated human login, roles, real multi-tenancy, private production evidence storage, upload scanning, LIVE backup/restore drill, or operational alerting has been verified.
 - No real external user, organization, paid pilot, endorsement, or measured environmental outcome is recorded.
 - A password-protected synthetic preview was deployed to the existing OVH hostname and verified by a prior session. It is not a live-data or production deployment; the current session has not rechecked the VPS.
 
@@ -109,7 +109,7 @@ Earlier OVH choices and observations below are historical; they are not the Cont
 ## Work sequence from here
 
 1. Codex Cloud setup has been exercised with Python 3.12 and Node 20: API tests, web typecheck/build, and local API/web smoke checks passed on 2026-10-25. Install/start instructions are saved; restoration in a fresh task is not independently verified.
-2. The first production pilot is owner-only and requires a live provider feed. Use the provisional PFMP research envelope only for non-operational comparison. As of 2026-12-07, qualify NASA OPERA DIST-ALERT-HLS V1 first; keep RADD and GLAD-L as alternatives. The owner must define a lawful, honestly described operating area, then the source must pass repeat usable coverage, citation/reuse, operating cost, identity, storage and recovery gates before activation. The coarse rectangle is not an official boundary or an operational filter.
+2. The first production pilot is owner-only and requires a live provider feed. The latest build sequence is owner-session web proxy/UI → isolated LIVE case/evidence store → independent recovery. In parallel, qualify NASA OPERA DIST-ALERT-HLS V1, RADD, and GLAD-L against one owner-approved, accurately described area; none is active. The source must pass repeat usable coverage, citation/reuse, cost/quota, identity, storage, and recovery gates before activation. The coarse rectangle is not an official boundary or operational filter.
 3. Complete production security boundaries (identity, role/tenant isolation, protected evidence storage, upload scanning, backups, and restore tests) before accepting real case material.
 4. Inventory Contabo safely and choose a deployment method after confirming access, occupied ports, firewall, TLS/domain, backups, operating cost, and security requirements. Preserve its existing services and private remote desktop. The older OVH synthetic preview is historical.
 5. Validate the workflow with a legitimate conservation or watershed professional; only then expand the commercial scope.

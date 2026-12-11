@@ -1,6 +1,14 @@
 # Current Status
 
-## Operation Living Earth receipt pipeline — 11 December 2026
+## Operation Living Earth owner-session candidate — 11 December 2026
+
+The new `codex/operation-living-earth-owner-auth` candidate is based on receipt PR #70 and remains separate from Explore PR #67. It adds a single-owner API session foundation: scrypt password verification, opaque HMAC-hashed sessions, secure cookie settings, exact HTTPS Origin and CSRF checks, hashed-client throttling, append-only auth events, owner-only POSIX SQLite permissions, and sanitized login validation errors. The auth database is separate from LIVE and DEMO case paths; the API storage adapter still creates no case database in LIVE mode.
+
+The full API suite passed locally: 174 tests on Python 3.13. This includes existing DEMO regression checks, one real scrypt verification test, and coverage for password redaction, cookie/CSRF/logout/expiry/rate limits, storage permissions, and fail-closed LIVE routes. Python 3.12 compileall and `git diff --check` passed. Hosted Python 3.12/shared CI has not run yet. The branch is not merged or deployed; no provider, payment, or live feed was activated.
+
+This is a backend foundation only. No Next.js login/proxy integration, credential provisioning utility, LIVE case/evidence store, production migrations, backup/restore integration, or independent restore exists. Even after a valid session, all LIVE case/data routes return 503; `/health` labels LIVE operations unavailable. The owner-only pilot and public live service remain not ready. See [auth design and limits](../docs/OWNER_AUTH_FOUNDATION.md), [project map](../docs/PROJECT_MAP.md), [Operation Living Earth](../docs/OPERATION_LIVING_EARTH.md), and [next actions](NEXT_ACTIONS.md).
+
+## Previous receipt pipeline — 11 December 2026 (superseded)
 
 Draft [PR #69](https://github.com/thegodmustwin/forestproof/pull/69) adds the second operational foundation on top of queue draft [PR #68](https://github.com/thegodmustwin/forestproof/pull/68), which is stacked on the unchanged Explore candidate [PR #67](https://github.com/thegodmustwin/forestproof/pull/67). PR #69 adds a versioned, append-only SQLite registry with exact provider/product/area and area-digest binding; approval and validity checks; and fields for rights, coverage, access, attribution, retention/publication, cost/quota, expiry, budgets and approval metadata. It rejects secret-like fields and duplicate JSON keys and checks registry integrity.
 
