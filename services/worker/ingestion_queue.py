@@ -24,6 +24,7 @@ from typing import Any, Callable, Iterator, Mapping
 
 from services.worker.source_receipts import SourceReceipt, insert_receipt, prepare_receipt_schema
 from services.worker.source_policy import PolicyError
+from services.worker.private_storage import ensure_private_sqlite_path
 
 
 _IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}\Z")
@@ -212,7 +213,7 @@ class JobQueue:
 
     @contextmanager
     def _connection(self) -> Iterator[sqlite3.Connection]:
-        self.database.parent.mkdir(parents=True, exist_ok=True)
+        ensure_private_sqlite_path(self.database)
         connection = sqlite3.connect(self.database, timeout=5, isolation_level=None)
         connection.row_factory = sqlite3.Row
         connection.execute("PRAGMA foreign_keys = ON")

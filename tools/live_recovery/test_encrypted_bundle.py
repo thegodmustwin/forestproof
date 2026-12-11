@@ -330,6 +330,148 @@ def make_policy_database(path: Path) -> None:
         path.chmod(0o600)
 
 
+def live_import_link_fixture() -> tuple[bytes, bytes, bytes]:
+    """Build a complete, synthetic v2 job → receipt → policy → observation chain."""
+    policy = fixture_policy()
+    normalized = {
+        "schema_version": 1,
+        "observation_type": "VEGETATION_SIGNAL",
+        "classification": "SOURCE_CLASS_A",
+        "confidence_value": 0.73,
+        "confidence_meaning": "Provider score; not a probability",
+        "spatial_resolution_meters": 10.0,
+        "published_at": "2026-12-10T00:00:00Z",
+        "forest_classification": None,
+        "quality_flags": ["NORMALIZED_SHAPE_VALID", "SOURCE_QUALITY_PASS"],
+        "geometry": {"type": "Point", "coordinates": [36.62, -0.47]},
+        "record_key_kind": "PROVIDER_NATIVE",
+    }
+    normalized_json = json.dumps(normalized, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    normalized_sha256 = hashlib.sha256(normalized_json.encode("utf-8")).hexdigest()
+    receipt = SourceReceipt.create(
+        source_id=policy.source_id,
+        product_id=policy.product_id,
+        area_id=policy.area_id,
+        area_sha256=policy.area_sha256,
+        source_record_id="recovery-fixture-record",
+        source_version="fixture-release-2026-12-11",
+        observed_at="2026-12-10T00:00:00Z",
+        acquired_at="2026-12-11T00:00:00Z",
+        policy_id=policy.policy_id,
+        policy_revision=policy.revision,
+        policy_sha256=policy.fingerprint(),
+        validator_id="fixture-validator",
+        validator_version="v1",
+        quality_status="PASS",
+        quality_checks=("NORMALIZED_SHAPE_VALID", "SOURCE_QUALITY_PASS"),
+        media_type="application/json",
+        payload=b"recovery-only source bytes",
+        normalized_observation=normalized,
+    )
+    receipt_sha256 = receipt.envelope_sha256()
+    processing_method = json.dumps({
+        "normalizer": "forestproof-normalized-observation-v1",
+        "validator_id": receipt.validator_id,
+        "validator_version": receipt.validator_version,
+    }, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    processing_version = "normalizer-v1-" + hashlib.sha256(processing_method.encode("utf-8")).hexdigest()[:32]
+    identity = json.dumps({
+        "source_id": receipt.source_id,
+        "product_id": receipt.product_id,
+        "source_record_id": receipt.source_record_id,
+        "source_version": receipt.source_version,
+        "processing_version": processing_version,
+    }, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    observation_id = "live-" + hashlib.sha256(identity.encode("utf-8")).hexdigest()
+
+    policy_db = sqlite3.connect(":memory:")
+    policy_db.execute("CREATE TABLE policy_revisions (policy_id TEXT, revision INTEGER, payload_json TEXT, sha256 TEXT, recorded_at TEXT)")
+    policy_db.execute(
+        "INSERT INTO policy_revisions VALUES (?, ?, ?, ?, ?)",
+        (policy.policy_id, policy.revision, policy.canonical_json(), policy.fingerprint(), "2026-12-09T00:00:00Z"),
+    )
+    policy_db.commit()
+    policy_data = policy_db.serialize()
+    policy_db.close()
+
+    queue_db = sqlite3.connect(":memory:")
+    queue_db.executescript("""
+        CREATE TABLE ingestion_jobs (
+            id TEXT PRIMARY KEY, status TEXT, source_id TEXT, product_id TEXT, area_id TEXT,
+            operation TEXT, request_json TEXT, result_json TEXT, requests_used INTEGER, bytes_used INTEGER
+        );
+        CREATE TABLE source_receipts (
+            receipt_id TEXT PRIMARY KEY, policy_id TEXT, source_id TEXT, product_id TEXT, area_id TEXT,
+            metadata_json TEXT, envelope_sha256 TEXT, payload_sha256 TEXT, payload_bytes INTEGER, payload BLOB
+        );
+    """)
+    job_id = "recovery-fixture-job"
+    request = {
+        "policy_id": policy.policy_id,
+        "policy_revision": policy.revision,
+        "policy_sha256": policy.fingerprint(),
+        "area_sha256": policy.area_sha256,
+    }
+    result = {
+        "execution_mode": "PROVIDER",
+        "receipt_id": receipt.receipt_id,
+        "receipt_sha256": receipt_sha256,
+        "quality_status": "PASS",
+        "normalized_sha256": normalized_sha256,
+    }
+    queue_db.execute(
+        "INSERT INTO ingestion_jobs VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (job_id, "SUCCEEDED", receipt.source_id, receipt.product_id, receipt.area_id, "retrieve",
+         json.dumps(request, sort_keys=True), json.dumps(result, sort_keys=True), 1, receipt.payload_bytes),
+    )
+    queue_db.execute(
+        "INSERT INTO source_receipts VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (receipt.receipt_id, receipt.policy_id, receipt.source_id, receipt.product_id, receipt.area_id,
+         receipt.canonical_json(), receipt_sha256, receipt.payload_sha256, receipt.payload_bytes, receipt.payload),
+    )
+    queue_db.commit()
+    queue_data = queue_db.serialize()
+    queue_db.close()
+
+    case_db = sqlite3.connect(":memory:")
+    case_db.executescript("""
+        CREATE TABLE live_import_ledger (
+            observation_id TEXT, job_id TEXT, receipt_id TEXT, receipt_sha256 TEXT, policy_id TEXT,
+            policy_revision INTEGER, policy_sha256 TEXT, area_id TEXT, area_sha256 TEXT,
+            source_record_id TEXT, source_version TEXT, normalized_sha256 TEXT, normalized_json TEXT,
+            record_key_kind TEXT, imported_by TEXT, imported_at TEXT
+        );
+        CREATE TABLE observations (
+            id TEXT, organization_id TEXT, source_id TEXT, source_product TEXT, source_record_id TEXT,
+            observation_type TEXT, classification TEXT, confidence_value REAL, confidence_meaning TEXT,
+            spatial_resolution_meters REAL, observed_at TEXT, published_at TEXT, processing_version TEXT,
+            forest_classification TEXT, quality_flags_json TEXT, geometry_json TEXT, raw_evidence_ref TEXT
+        );
+        PRAGMA user_version = 2;
+    """)
+    stamp = "2026-12-11T00:05:00Z"
+    case_db.execute(
+        "INSERT INTO live_import_ledger VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (observation_id, job_id, receipt.receipt_id, receipt_sha256, policy.policy_id, policy.revision,
+         policy.fingerprint(), policy.area_id, policy.area_sha256, receipt.source_record_id, receipt.source_version,
+         normalized_sha256, normalized_json, normalized["record_key_kind"], "owner", stamp),
+    )
+    case_db.execute(
+        "INSERT INTO observations VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (observation_id, "forestproof-live-owner", receipt.source_id, receipt.product_id,
+         receipt.source_record_id, normalized["observation_type"], normalized["classification"],
+         normalized["confidence_value"], normalized["confidence_meaning"],
+         normalized["spatial_resolution_meters"], receipt.observed_at, normalized["published_at"],
+         processing_version, normalized["forest_classification"],
+         json.dumps(normalized["quality_flags"], separators=(",", ":")),
+         json.dumps(normalized["geometry"], sort_keys=True, separators=(",", ":")), receipt.receipt_id),
+    )
+    case_db.commit()
+    case_data = case_db.serialize()
+    case_db.close()
+    return case_data, queue_data, policy_data
+
+
 class TestEncryptedBundle(unittest.TestCase):
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
@@ -520,6 +662,18 @@ class TestEncryptedBundle(unittest.TestCase):
             db.execute("DROP TABLE follow_up_assessments")
         with self.assertRaises(recovery.RecoveryError):
             recovery._validate_database(incomplete.read_bytes(), kind="case")
+
+    def test_v2_live_import_recovery_checks_job_receipt_policy_and_observation(self) -> None:
+        case_data, queue_data, policy_data = live_import_link_fixture()
+        recovery._validate_live_import_links(case_data, queue_data, policy_data)
+
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.deserialize(case_data)
+            db.execute("UPDATE observations SET classification = 'TAMPERED_AFTER_IMPORT'")
+            db.commit()
+            tampered_case = db.serialize()
+        with self.assertRaises(recovery.RecoveryError):
+            recovery._validate_live_import_links(tampered_case, queue_data, policy_data)
 
     def test_scrypt_key_derivation_has_expected_size_and_phrase_bounds(self) -> None:
         key = recovery._key(PASSPHRASE, b"0123456789abcdef")

@@ -19,6 +19,7 @@ import hashlib
 import hmac
 import io
 import json
+import math
 import os
 from pathlib import Path, PurePosixPath
 import re
@@ -53,11 +54,14 @@ MAX_ENVELOPE_BYTES = MAX_PLAINTEXT_BYTES + HEADER_SIZE + TAG_SIZE
 MAX_ENTRIES = 4096
 
 LIVE_APPLICATION_ID = 0x4650574C
-LIVE_SCHEMA_VERSION = 1
-LIVE_REQUIRED_TABLES = frozenset({
+LIVE_SCHEMA_VERSION = 2
+LIVE_SUPPORTED_SCHEMA_VERSIONS = frozenset({1, 2})
+LIVE_REQUIRED_TABLES_V1 = frozenset({
     "observations", "investigation_cases", "case_events", "evidence_assets",
     "case_assignments", "case_actions", "follow_up_assessments", "audit_events",
 })
+LIVE_REQUIRED_TABLES_V2 = LIVE_REQUIRED_TABLES_V1 | {"live_import_ledger"}
+LIVE_IMPORT_REQUIRED_TRIGGERS = frozenset({"live_import_ledger_no_update", "live_import_ledger_no_delete"})
 OWNER_AUTH_REQUIRED_TABLES = frozenset({"owner_sessions", "owner_login_limits", "owner_auth_events"})
 OWNER_AUTH_REQUIRED_TRIGGERS = frozenset({"owner_auth_events_no_update", "owner_auth_events_no_delete"})
 QUEUE_REQUIRED_TABLES = frozenset({
@@ -170,9 +174,10 @@ def _validate_database(data: bytes, *, kind: str) -> None:
         if kind == "case":
             app_id = int(memory.execute("PRAGMA application_id").fetchone()[0])
             version = int(memory.execute("PRAGMA user_version").fetchone()[0])
-            if (app_id, version) != (LIVE_APPLICATION_ID, LIVE_SCHEMA_VERSION):
+            if app_id != LIVE_APPLICATION_ID or version not in LIVE_SUPPORTED_SCHEMA_VERSIONS:
                 raise RecoveryError("The case database is not the supported ForestProof LIVE schema.")
-            if tables != LIVE_REQUIRED_TABLES:
+            expected_tables = LIVE_REQUIRED_TABLES_V1 if version == 1 else LIVE_REQUIRED_TABLES_V2
+            if tables != expected_tables:
                 raise RecoveryError("The LIVE case database has missing or unexpected tables.")
             require_columns({
                 "observations": {"id", "organization_id", "source_id", "source_product", "source_record_id", "observation_type", "classification", "confidence_value", "confidence_meaning", "spatial_resolution_meters", "observed_at", "published_at", "ingested_at", "processing_version", "forest_classification", "quality_flags_json", "geometry_json", "raw_evidence_ref", "created_at"},
@@ -184,6 +189,17 @@ def _validate_database(data: bytes, *, kind: str) -> None:
                 "follow_up_assessments": {"id", "case_id", "assessment", "summary", "observed_at", "recorded_at", "recorded_by"},
                 "audit_events": {"id", "organization_id", "aggregate_type", "aggregate_id", "action", "actor", "occurred_at", "metadata_json"},
             })
+            if version == 2:
+                require_columns({
+                    "live_import_ledger": {
+                        "observation_id", "job_id", "receipt_id", "receipt_sha256", "policy_id",
+                        "policy_revision", "policy_sha256", "area_id", "area_sha256", "source_record_id",
+                        "source_version", "normalized_sha256", "normalized_json", "record_key_kind",
+                        "imported_by", "imported_at",
+                    },
+                })
+                if triggers != LIVE_IMPORT_REQUIRED_TRIGGERS:
+                    raise RecoveryError("The LIVE import lineage audit guards are missing or unexpected.")
             if list(memory.execute("PRAGMA foreign_key_check")):
                 raise RecoveryError("The LIVE case database has broken references.")
         elif kind == "owner-auth":
@@ -272,6 +288,224 @@ def _validate_policy_receipt_links(queue_data: bytes, policy_data: bytes) -> Non
     finally:
         queue.close()
         policies_db.close()
+
+
+def _validate_normalized_observation(value: object) -> dict[str, object]:
+    """Validate the small v1 normalized record without importing the API stack."""
+    required = {
+        "schema_version", "observation_type", "classification", "confidence_value", "confidence_meaning",
+        "spatial_resolution_meters", "published_at", "forest_classification", "quality_flags", "geometry",
+        "record_key_kind",
+    }
+    if not isinstance(value, dict) or set(value) != required or type(value["schema_version"]) is not int or value["schema_version"] != 1:
+        raise RecoveryError("A LIVE normalized source record has an unsupported shape.")
+    observation_type, classification = value["observation_type"], value["classification"]
+    if (not isinstance(observation_type, str) or not re.fullmatch(r"[A-Z][A-Z0-9_]{0,63}", observation_type)
+            or not isinstance(classification, str) or not classification.strip() or len(classification) > 128):
+        raise RecoveryError("A LIVE normalized source classification is invalid.")
+    confidence, meaning = value["confidence_value"], value["confidence_meaning"]
+    if confidence is not None and (type(confidence) is not float or not 0 <= confidence <= 1):
+        raise RecoveryError("A LIVE normalized confidence value is invalid.")
+    if meaning is not None and (not isinstance(meaning, str) or not meaning.strip() or len(meaning) > 160):
+        raise RecoveryError("A LIVE normalized confidence meaning is invalid.")
+    if (confidence is None) != (meaning is None):
+        raise RecoveryError("A LIVE normalized confidence value is missing its meaning.")
+    resolution = value["spatial_resolution_meters"]
+    if resolution is not None and (type(resolution) is not float or not 0 < resolution <= 1_000_000):
+        raise RecoveryError("A LIVE normalized spatial resolution is invalid.")
+    for text_field, maximum in (("forest_classification", 128),):
+        text_value = value[text_field]
+        if text_value is not None and (not isinstance(text_value, str) or not text_value.strip() or len(text_value) > maximum):
+            raise RecoveryError("A LIVE normalized classification field is invalid.")
+    published_at = value["published_at"]
+    if published_at is not None:
+        if not isinstance(published_at, str) or len(published_at) > 64:
+            raise RecoveryError("A LIVE normalized publication timestamp is invalid.")
+        try:
+            timestamp = datetime.fromisoformat(published_at.replace("Z", "+00:00"))
+        except ValueError as error:
+            raise RecoveryError("A LIVE normalized publication timestamp is invalid.") from error
+        if timestamp.tzinfo is None or timestamp.utcoffset() is None:
+            raise RecoveryError("A LIVE normalized publication timestamp has no timezone.")
+    flags = value["quality_flags"]
+    if (not isinstance(flags, list) or not 1 <= len(flags) <= 50
+            or len(flags) != len(set(flags))
+            or any(not isinstance(flag, str) or not re.fullmatch(r"[A-Z][A-Z0-9_]{0,63}", flag)
+                   or flag in {"DEMO_DATA", "NOT_A_LIVE_DETECTION"} or flag.startswith("FIXTURE_") for flag in flags)):
+        raise RecoveryError("A LIVE normalized quality list is invalid.")
+    if value["record_key_kind"] not in {"PROVIDER_NATIVE", "DERIVED_CELL"}:
+        raise RecoveryError("A LIVE normalized source key kind is invalid.")
+
+    geometry = value["geometry"]
+    if not isinstance(geometry, dict) or set(geometry) != {"type", "coordinates"}:
+        raise RecoveryError("A LIVE normalized geometry is invalid.")
+
+    def position(point: object) -> bool:
+        if not isinstance(point, (list, tuple)) or len(point) < 2:
+            return False
+        longitude, latitude = point[:2]
+        return (
+            type(longitude) in {int, float} and type(latitude) in {int, float}
+            and math.isfinite(longitude) and math.isfinite(latitude)
+            and -180 <= longitude <= 180 and -90 <= latitude <= 90
+        )
+
+    def ring(candidate: object) -> bool:
+        return (isinstance(candidate, list) and len(candidate) >= 4 and all(position(p) for p in candidate)
+                and candidate[0][:2] == candidate[-1][:2])
+
+    kind, coordinates = geometry["type"], geometry["coordinates"]
+    if kind == "Point":
+        valid_geometry = position(coordinates)
+    elif kind == "Polygon":
+        valid_geometry = isinstance(coordinates, list) and bool(coordinates) and all(ring(item) for item in coordinates)
+    elif kind == "MultiPolygon":
+        valid_geometry = (
+            isinstance(coordinates, list) and bool(coordinates)
+            and all(isinstance(polygon, list) and bool(polygon) and all(ring(item) for item in polygon)
+                    for polygon in coordinates)
+        )
+    else:
+        valid_geometry = False
+    if not valid_geometry:
+        raise RecoveryError("A LIVE normalized geometry is invalid.")
+    return value
+
+
+def _validate_live_import_links(case_data: bytes, queue_data: bytes, policy_data: bytes) -> None:
+    """Verify imported LIVE rows against their job, receipt, and exact policy."""
+    case_db = sqlite3.connect(":memory:")
+    queue_db = sqlite3.connect(":memory:")
+    policy_db = sqlite3.connect(":memory:")
+    try:
+        case_db.deserialize(case_data)
+        schema_version = int(case_db.execute("PRAGMA user_version").fetchone()[0])
+        if schema_version == 1:
+            return
+        queue_db.deserialize(queue_data)
+        policy_db.deserialize(policy_data)
+        for lineage in case_db.execute(
+            """SELECT observation_id, job_id, receipt_id, receipt_sha256, policy_id, policy_revision,
+                      policy_sha256, area_id, area_sha256, source_record_id, source_version,
+                      normalized_sha256, normalized_json, record_key_kind
+               FROM live_import_ledger ORDER BY observation_id"""
+        ):
+            (observation_id, job_id, receipt_id, receipt_sha256, policy_id, policy_revision,
+             policy_sha256, area_id, area_sha256, source_record_id, source_version,
+             normalized_sha256, normalized_json, record_key_kind) = lineage
+            job_row = queue_db.execute(
+                "SELECT status, source_id, product_id, area_id, operation, request_json, result_json, requests_used, bytes_used "
+                "FROM ingestion_jobs WHERE id = ?", (job_id,),
+            ).fetchone()
+            receipt_row = queue_db.execute(
+                """SELECT receipt_id, policy_id, source_id, product_id, area_id, metadata_json,
+                          envelope_sha256, payload_sha256, payload_bytes, payload
+                   FROM source_receipts WHERE receipt_id = ?""", (receipt_id,),
+            ).fetchone()
+            policy_row = policy_db.execute(
+                "SELECT payload_json, sha256 FROM policy_revisions WHERE policy_id = ? AND revision = ?",
+                (policy_id, policy_revision),
+            ).fetchone()
+            observation = case_db.execute(
+                """SELECT id, organization_id, source_id, source_product, source_record_id, observation_type,
+                          classification, confidence_value, confidence_meaning, spatial_resolution_meters,
+                          observed_at, published_at, processing_version, forest_classification,
+                          quality_flags_json, geometry_json, raw_evidence_ref
+                   FROM observations WHERE id = ?""", (observation_id,),
+            ).fetchone()
+            if job_row is None or receipt_row is None or policy_row is None or observation is None:
+                raise RecoveryError("A LIVE import is missing a linked job, receipt, policy, or observation.")
+            (job_status, job_source, job_product, job_area, job_operation, request_json, result_json,
+             requests_used, bytes_used) = job_row
+            request, result = json.loads(request_json), json.loads(result_json)
+            expected_result_fields = {"execution_mode", "receipt_id", "receipt_sha256", "quality_status", "normalized_sha256"}
+            if (
+                job_status != "SUCCEEDED" or job_operation != "retrieve" or requests_used < 1
+                or result.get("execution_mode") != "PROVIDER" or set(result) != expected_result_fields
+                or result.get("receipt_id") != receipt_id or result.get("receipt_sha256") != receipt_sha256
+                or result.get("normalized_sha256") != normalized_sha256 or result.get("quality_status") != "PASS"
+                or request.get("policy_id") != policy_id or request.get("policy_revision") != policy_revision
+                or request.get("policy_sha256") != policy_sha256 or request.get("area_sha256") != area_sha256
+            ):
+                raise RecoveryError("A LIVE import does not match its successful provider job result.")
+            receipt = SourceReceipt.from_stored(receipt_row[5], bytes(receipt_row[9]), receipt_row[6])
+            if (
+                (receipt_row[0], receipt_row[1], receipt_row[2], receipt_row[3], receipt_row[4])
+                != (receipt.receipt_id, receipt.policy_id, receipt.source_id, receipt.product_id, receipt.area_id)
+                or receipt_row[7] != receipt.payload_sha256 or receipt_row[8] != receipt.payload_bytes
+                or not hmac.compare_digest(receipt.envelope_sha256(), receipt_sha256)
+                or receipt.receipt_id != receipt_id or receipt.quality_status != "PASS"
+                or receipt.policy_sha256 != policy_sha256 or receipt.area_sha256 != area_sha256
+                or receipt.source_record_id != source_record_id or receipt.source_version != source_version
+                or receipt.normalized_observation_json != normalized_json
+            ):
+                raise RecoveryError("A LIVE import source receipt failed its integrity or lineage check.")
+            policy = SourcePolicy.from_json(policy_row[0])
+            if (
+                not hmac.compare_digest(policy.fingerprint(), policy_sha256)
+                or policy.status != "APPROVED"
+                or (policy.policy_id, policy.revision, policy.source_id, policy.product_id, policy.area_id, policy.area_sha256)
+                != (policy_id, policy_revision, receipt.source_id, receipt.product_id, area_id, area_sha256)
+                or policy.retain_source_bytes != "ALLOW"
+                or policy.retain_normalized_records != "ALLOW"
+                or policy.retain_receipt_metadata != "ALLOW"
+            ):
+                raise RecoveryError("A LIVE import is not bound to its exact approved source policy.")
+            try:
+                normalized_value = _validate_normalized_observation(json.loads(normalized_json))
+                canonical_normalized = json.dumps(
+                    normalized_value, sort_keys=True, separators=(",", ":"),
+                    ensure_ascii=False, allow_nan=False,
+                )
+            except (TypeError, ValueError, json.JSONDecodeError) as error:
+                raise RecoveryError("A LIVE normalized source record is invalid.") from error
+            if (
+                canonical_normalized != normalized_json
+                or not hmac.compare_digest(hashlib.sha256(normalized_json.encode("utf-8")).hexdigest(), normalized_sha256)
+                or receipt.normalized_observation_sha256 != normalized_sha256
+                or not set(receipt.quality_checks).issubset(normalized_value["quality_flags"])
+            ):
+                raise RecoveryError("A LIVE normalized record failed its canonical digest check.")
+            (row_id, organization_id, source_id, product_id, row_record_id, observation_type, classification,
+             confidence_value, confidence_meaning, resolution, observed_at, published_at, processing_version,
+             forest_classification, quality_flags_json, geometry_json, raw_evidence_ref) = observation
+            method = json.dumps({
+                "normalizer": "forestproof-normalized-observation-v1",
+                "validator_id": receipt.validator_id,
+                "validator_version": receipt.validator_version,
+            }, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+            expected_processing = "normalizer-v1-" + hashlib.sha256(method.encode("utf-8")).hexdigest()[:32]
+            identity = json.dumps({
+                "source_id": receipt.source_id, "product_id": receipt.product_id,
+                "source_record_id": receipt.source_record_id, "source_version": receipt.source_version,
+                "processing_version": expected_processing,
+            }, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+            expected_id = "live-" + hashlib.sha256(identity.encode("utf-8")).hexdigest()
+            if (
+                row_id != observation_id or row_id != expected_id or organization_id != "forestproof-live-owner"
+                or (job_source, job_product, job_area) != (receipt.source_id, receipt.product_id, receipt.area_id)
+                or (source_id, product_id, row_record_id, raw_evidence_ref)
+                != (receipt.source_id, receipt.product_id, receipt.source_record_id, receipt.receipt_id)
+                or (observation_type, classification, confidence_value, confidence_meaning, resolution,
+                    observed_at, published_at, processing_version, forest_classification)
+                != (normalized_value["observation_type"], normalized_value["classification"],
+                    normalized_value["confidence_value"], normalized_value["confidence_meaning"],
+                    normalized_value["spatial_resolution_meters"], receipt.observed_at,
+                    normalized_value["published_at"], expected_processing, normalized_value["forest_classification"])
+                or json.loads(quality_flags_json) != normalized_value["quality_flags"]
+                or json.loads(geometry_json) != normalized_value["geometry"]
+                or record_key_kind != normalized_value["record_key_kind"]
+                or bytes_used < receipt.payload_bytes
+            ):
+                raise RecoveryError("A LIVE observation does not match its normalized receipt lineage.")
+    except (PolicyError, ReceiptIntegrityError, sqlite3.Error, TypeError, ValueError, UnicodeError) as error:
+        if isinstance(error, RecoveryError):
+            raise
+        raise RecoveryError("LIVE import lineage could not be verified.") from error
+    finally:
+        case_db.close()
+        queue_db.close()
+        policy_db.close()
 
 
 def _snapshot_database(path: Path, *, kind: str) -> bytes:
@@ -562,6 +796,7 @@ def create_bundle(
         **_evidence_files(resolved[4]),
     }
     _validate_policy_receipt_links(files["queue-receipts.sqlite3"], files["source-policies.sqlite3"])
+    _validate_live_import_links(files["case.sqlite3"], files["queue-receipts.sqlite3"], files["source-policies.sqlite3"])
     plaintext = _build_plaintext(files, created_at or datetime.now(timezone.utc))
     salt, nonce = secrets.token_bytes(SALT_SIZE), secrets.token_bytes(NONCE_SIZE)
     header = MAGIC + salt + nonce
@@ -673,6 +908,7 @@ def decrypt_bundle(envelope: bytes, passphrase: str) -> dict[str, bytes]:
     _validate_database(result["queue-receipts.sqlite3"], kind="queue-receipts")
     _validate_database(result["source-policies.sqlite3"], kind="source-policies")
     _validate_policy_receipt_links(result["queue-receipts.sqlite3"], result["source-policies.sqlite3"])
+    _validate_live_import_links(result["case.sqlite3"], result["queue-receipts.sqlite3"], result["source-policies.sqlite3"])
     _validate_secret_pair(result["secrets/api-secrets.env"], result["secrets/web-secrets.env"])
     _validate_runtime_config(result["config/runtime.json"])
     return result

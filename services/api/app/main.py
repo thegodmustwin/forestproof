@@ -24,6 +24,7 @@ from .owner_sessions import (
     OwnerAuthConfigurationError,
     OwnerAuthService,
 )
+from .live_import import LiveImportError, LiveImportRequest, LiveImportService
 from .providers.copernicus_stac import CatalogUnavailable, CopernicusCatalog
 from .providers.gfw import status as gfw_status
 from .source_provenance import demo_source_provenance
@@ -275,10 +276,16 @@ def ensure_case_access(case_id: str, organization: str) -> None:
 
 
 def with_source_provenance(observation: dict[str, Any]) -> dict[str, Any]:
-    """Expose provenance only for a DEMO fixture, never across into LIVE."""
+    """Expose fixture provenance in DEMO and receipt-verified provenance in LIVE."""
     if settings.mode == "live":
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                            detail="Verified LIVE source provenance is unavailable")
+        try:
+            provenance = LiveImportService(settings, store).source_provenance(observation)
+        except LiveImportError:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Verified LIVE source provenance is unavailable.",
+            ) from None
+        return {**observation, "source_provenance": provenance}
     try:
         provenance = demo_source_provenance(observation)
     except (KeyError, TypeError, ValueError):
@@ -402,13 +409,32 @@ def ingest_live_gfw(_: Org) -> dict[str, Any]:
     }
 
 
+@app.post("/api/v1/ingestion/live/import")
+def import_live_worker_job(payload: LiveImportRequest, response: Response, organization: Org) -> dict[str, Any]:
+    """Import one completed provider job; all source evidence is server-resolved."""
+    if settings.mode != "live" or organization != LIVE_OWNER_ORGANIZATION_ID:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                            detail="Policy-bound LIVE import is unavailable")
+    try:
+        observation, inserted = LiveImportService(settings, store).import_job(
+            payload.worker_job_id,
+            actor=recorded_actor("owner"),
+        )
+        response.status_code = status.HTTP_201_CREATED if inserted else status.HTTP_200_OK
+        return {
+            "status": "IMPORTED" if inserted else "ALREADY_IMPORTED",
+            "observation": with_source_provenance(observation),
+        }
+    except LiveImportError as error:
+        raise HTTPException(status_code=error.status_code, detail=error.detail) from None
+
+
 @app.post("/api/v1/cases", status_code=status.HTTP_201_CREATED)
 def create_case(payload: CaseCreate, organization: Org) -> dict[str, Any]:
     if settings.mode == "live":
-        # LIVE needs its own policy- and receipt-bound provenance validator.
-        # The DEMO validator is intentionally never accepted across this boundary.
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                            detail="Verified LIVE source provenance is unavailable")
+        # An observation must resolve through the import ledger, worker result,
+        # immutable receipt and exact reviewed source policy before it can become a case.
+        with_observation_details(store.get_observation(organization, payload.observation_id))
     if settings.mode == "owner_demo" and settings.owner_rehearsal_inbox_path is not None:
         with_observation_details(store.get_observation(organization, payload.observation_id))
     return store.create_case(organization, payload.observation_id, payload.title, payload.owner_organization,

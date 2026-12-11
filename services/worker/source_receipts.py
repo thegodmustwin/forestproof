@@ -23,13 +23,19 @@ _DIGEST = re.compile(r"[0-9a-f]{64}\Z")
 _CHECK_CODE = re.compile(r"[A-Z][A-Z0-9_]{0,63}\Z")
 _MEDIA_TYPE = re.compile(r"application/(?:json|octet-stream)\Z")
 _MAX_PAYLOAD_BYTES = 32 * 1024 * 1024
-_FIELDS = frozenset({
+_MAX_NORMALIZED_BYTES = 64 * 1024
+_FIELDS_V1 = frozenset({
     "schema_version", "receipt_id", "source_id", "product_id", "area_id",
     "area_sha256", "source_record_id", "source_version", "observed_at",
     "acquired_at", "policy_id", "policy_revision", "policy_sha256",
     "validator_id", "validator_version", "quality_status", "quality_checks",
     "media_type", "payload_sha256", "payload_bytes",
 })
+_FIELDS_V2 = _FIELDS_V1 | {"normalized_observation"}
+_SENSITIVE_KEY = re.compile(
+    r"(authorization|api[_-]?key|access[_-]?token|refresh[_-]?token|password|passwd|secret|credential|private[_-]?key)",
+    re.IGNORECASE,
+)
 
 
 class ReceiptError(ValueError):
@@ -79,6 +85,17 @@ def _canonical(value: Mapping[str, Any]) -> str:
         raise ReceiptError("Receipt metadata must contain JSON-compatible values.") from error
 
 
+def _reject_sensitive_keys(value: Any, path: str = "normalized_observation") -> None:
+    if isinstance(value, Mapping):
+        for key, child in value.items():
+            if not isinstance(key, str) or _SENSITIVE_KEY.search(key):
+                raise ReceiptError("Normalized observation contains a prohibited field.")
+            _reject_sensitive_keys(child, f"{path}.{key}")
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            _reject_sensitive_keys(child, f"{path}[{index}]")
+
+
 @dataclass(frozen=True)
 class SourceReceipt:
     receipt_id: str
@@ -101,6 +118,7 @@ class SourceReceipt:
     payload_sha256: str
     payload_bytes: int
     payload: bytes = field(repr=False, compare=False)
+    normalized_observation_json: str | None = field(default=None, repr=False, compare=False)
 
     @classmethod
     def create(
@@ -123,6 +141,7 @@ class SourceReceipt:
         quality_checks: list[str] | tuple[str, ...],
         media_type: str,
         payload: bytes,
+        normalized_observation: Mapping[str, Any] | None = None,
     ) -> SourceReceipt:
         source_id = _identifier(source_id, "source_id")
         product_id = _identifier(product_id, "product_id")
@@ -157,6 +176,14 @@ class SourceReceipt:
             raise ReceiptError("payload must be non-empty bytes.")
         if len(payload) > _MAX_PAYLOAD_BYTES:
             raise ReceiptError(f"payload exceeds the {_MAX_PAYLOAD_BYTES}-byte receipt limit.")
+        normalized_json: str | None = None
+        if normalized_observation is not None:
+            if not isinstance(normalized_observation, Mapping) or not normalized_observation:
+                raise ReceiptError("normalized_observation must be a non-empty JSON object.")
+            _reject_sensitive_keys(normalized_observation)
+            normalized_json = _canonical(normalized_observation)
+            if len(normalized_json.encode("utf-8")) > _MAX_NORMALIZED_BYTES:
+                raise ReceiptError("normalized_observation exceeds the supported size limit.")
         identity = {
             "area_id": area_id,
             "area_sha256": area_sha256,
@@ -189,11 +216,24 @@ class SourceReceipt:
             payload_sha256=hashlib.sha256(payload).hexdigest(),
             payload_bytes=len(payload),
             payload=payload,
+            normalized_observation_json=normalized_json,
         )
 
+    @property
+    def normalized_observation(self) -> dict[str, Any] | None:
+        if self.normalized_observation_json is None:
+            return None
+        return json.loads(self.normalized_observation_json)
+
+    @property
+    def normalized_observation_sha256(self) -> str | None:
+        if self.normalized_observation_json is None:
+            return None
+        return hashlib.sha256(self.normalized_observation_json.encode("utf-8")).hexdigest()
+
     def as_dict(self) -> dict[str, Any]:
-        return {
-            "schema_version": 1,
+        metadata = {
+            "schema_version": 2 if self.normalized_observation_json is not None else 1,
             "receipt_id": self.receipt_id,
             "source_id": self.source_id,
             "product_id": self.product_id,
@@ -214,6 +254,9 @@ class SourceReceipt:
             "payload_sha256": self.payload_sha256,
             "payload_bytes": self.payload_bytes,
         }
+        if self.normalized_observation_json is not None:
+            metadata["normalized_observation"] = self.normalized_observation
+        return metadata
 
     def canonical_json(self) -> str:
         return _canonical(self.as_dict())
@@ -227,12 +270,11 @@ class SourceReceipt:
             metadata = json.loads(metadata_json)
         except (TypeError, json.JSONDecodeError) as error:
             raise ReceiptIntegrityError("Stored receipt metadata is not valid JSON.") from error
-        if (
-            not isinstance(metadata, dict)
-            or set(metadata) != _FIELDS
-            or type(metadata.get("schema_version")) is not int
-            or metadata.get("schema_version") != 1
-        ):
+        if not isinstance(metadata, dict) or type(metadata.get("schema_version")) is not int:
+            raise ReceiptIntegrityError("Stored receipt metadata has an unsupported shape.")
+        schema_version = metadata["schema_version"]
+        expected_fields = _FIELDS_V1 if schema_version == 1 else _FIELDS_V2 if schema_version == 2 else None
+        if expected_fields is None or set(metadata) != expected_fields:
             raise ReceiptIntegrityError("Stored receipt metadata has an unsupported shape.")
         if _canonical(metadata) != metadata_json:
             raise ReceiptIntegrityError("Stored receipt metadata is not canonical.")
@@ -255,6 +297,7 @@ class SourceReceipt:
                 quality_checks=metadata["quality_checks"],
                 media_type=metadata["media_type"],
                 payload=payload,
+                normalized_observation=metadata.get("normalized_observation"),
             )
         except ReceiptError as error:
             raise ReceiptIntegrityError("Stored receipt failed validation.") from error
@@ -326,6 +369,7 @@ def insert_receipt(
         quality_checks=receipt.quality_checks,
         media_type=receipt.media_type,
         payload=receipt.payload,
+        normalized_observation=receipt.normalized_observation,
     )
     if checked.canonical_json() != receipt.canonical_json() or checked.payload != receipt.payload:
         raise ReceiptError("Receipt object failed revalidation.")

@@ -196,6 +196,30 @@ def test_live_case_store_is_owner_only_empty_and_separate_from_demo(monkeypatch,
         assert settings.database_path.stat().st_mode & 0o777 == 0o600
 
 
+def test_live_case_store_migrates_v1_to_policy_import_lineage_v2(monkeypatch, tmp_path):
+    settings = configure_live_auth(monkeypatch, tmp_path, case_store_enabled=True)
+    live_store = Store(settings)
+    live_store.prepare()
+    with sqlite3.connect(settings.database_path) as connection:
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == 2
+        assert connection.execute(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='live_import_ledger'"
+        ).fetchone()[0] == 1
+        connection.execute("DROP TRIGGER live_import_ledger_no_update")
+        connection.execute("DROP TRIGGER live_import_ledger_no_delete")
+        connection.execute("DROP TABLE live_import_ledger")
+        connection.execute("PRAGMA user_version = 1")
+
+    live_store.prepare()
+
+    with sqlite3.connect(settings.database_path) as connection:
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == 2
+        names = {row[0] for row in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type='trigger' AND name LIKE 'live_import_ledger_%'"
+        )}
+        assert names == {"live_import_ledger_no_update", "live_import_ledger_no_delete"}
+
+
 def test_live_case_store_flag_cannot_adopt_demo_or_unmarked_database(monkeypatch, tmp_path):
     settings = configure_live_auth(monkeypatch, tmp_path, case_store_enabled=True)
     aliased = replace(settings, database_path=settings.demo_database_path)

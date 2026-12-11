@@ -71,6 +71,12 @@ Do not treat OPERA DIST-S1 as a current radar fallback for this area: its 2026-1
 | 2026-10-25 | Prefer the existing OVH VPS for eventual hosting; its hostname is temporary. | Historical hosting decision, superseded by the 2026-11-10 Contabo choice above. |
 | 2026-10-25 | Railway is not the owner's current hosting preference. | Railway guide is historical; do not follow it unless the owner changes the decision. |
 
+## Current implementation decisions — 2026-12-11
+
+- The owner-facing LIVE import accepts only an opaque completed worker job ID. The browser cannot supply observations, source identity, policies, receipts, geometry or digests. Server-side code resolves and verifies the private worker job, immutable receipt, exact current policy and normalized record before import.
+- LIVE observations are stored with append-only receipt/policy/area/job lineage in schema v2. Same-job replay is idempotent. A fixture/rehearsal result is never eligible for LIVE import. The feature stays disabled by default; this bridge does not activate a provider or imply that a real source is approved.
+- Owner reads must revalidate the exact current policy and retention window, not just the approval state at ingestion. If the policy is suspended, superseded or expired, the record becomes unavailable. Automated cross-store expiry deletion remains required before real data use.
+
 ## Product decisions and hypotheses
 
 - Build an evidence-and-accountability layer that uses existing observation infrastructure rather than competing first on global satellite coverage.

@@ -20,7 +20,8 @@ services:
 
   api:
     build:
-      context: ./services/api
+      context: .
+      dockerfile: services/api/Dockerfile
     env_file: .env
     environment:
       FORESTPROOF_SQLITE_PATH: /data/forestproof.db
@@ -29,7 +30,8 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
     volumes:
-      - ./services/api:/app
+      - ./services/api/app:/app/app
+      - ./services/worker:/app/services/worker:ro
       - ./data/local:/data
 
   web:
