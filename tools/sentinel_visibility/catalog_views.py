@@ -81,7 +81,7 @@ def _catalog_entry(record: dict, *, records: list[dict], destination: str, inclu
 <p>{visible:,} of {sampled:,} sampled centres had a usable surface view ({share}); {vegetation:,} were classified as vegetation.</p>
 <p class="limit">Source-backed SCL coverage, not a forest-change alert. Unassessed centres remain unknown.</p>
 <p class="why">Native product <code>{escape(source_item)}</code> · revision {record['revision']} ({revision_state}) · version <code>{escape(record['version'][:12])}</code> · checked {time_label(datetime.fromisoformat(record['last_checked_at']))}</p>
-<p class="why"><a href="{href}">Inspect this exact record and its Evidence X-Ray →</a></p>
+<p class="why" data-why><a href="{href}">Inspect this exact record and its Evidence X-Ray →</a></p>
 {xray}
 </article>'''
 

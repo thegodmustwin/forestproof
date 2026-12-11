@@ -55,6 +55,7 @@ class EnvironmentalMemoryRouteTests(unittest.TestCase):
         self.assertIn(f"memory={self.record_id}&amp;version={self.record_version}#environmental-memory-record", page.decode())
         self.assertIn("approved retained record(s)", page.decode())
         self.assertIn("not a forest-change alert", page.decode())
+        self.assertIn('<p class="why" data-why>', page.decode())
         self.assertNotIn("PRIVATE-RECEIPT-MUST-NOT-ENTER-CATALOG", page.decode())
         self.assertEqual(page.decode().count('class="evidence-xray" data-evidence-xray'), 2)
 
