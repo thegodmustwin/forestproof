@@ -2,7 +2,13 @@
 
 ## Operation Living Earth — current build state — 11 December 2026
 
-Draft PR #68 provides the disabled-by-default SQLite queue; stacked draft PR #69 provides the append-only, fail-closed source-policy registry. Thirty-four combined queue/policy tests passed locally on Python 3.13, and the complete hosted workflows passed at PR #68 and #69 heads (https://github.com/thegodmustwin/forestproof/actions/runs/48726455956 and https://github.com/thegodmustwin/forestproof/actions/runs/48729658175). Neither PR is merged or deployed. The policy has no real approvals and is not yet wired into the queue.
+The current operational stack is Explore PR #67, queue PR #68, policy PR #69 and [draft receipt PR #70](https://github.com/thegodmustwin/forestproof/pull/70). The receipt implementation adds exact policy checks before claim and commit, typed content-hashed receipts, idempotent replay and atomic receipt/job/checkpoint commit. Revoked policy safely dead-letters expired leases. Forty-three combined local tests pass on Python 3.13; hosted Python 3.12 and shared workflow checks passed on run 48740159010. No operational branch is merged or deployed; the queue remains disabled and the fixture runner makes no network requests.
+
+Next: owner identity and separate LIVE case/evidence storage; independent recovery; one real source and area qualification; then a guarded adapter/scheduler, genuine owner case and approved public projection. See [next actions](NEXT_ACTIONS.md) for the ordered gates.
+
+### Earlier queue-only checkpoint (superseded)
+
+Draft PR #68 provides the disabled-by-default SQLite queue; stacked draft PR #69 provides the append-only source-policy registry. The newer receipt candidate and current launch gates are described above.
 
 Next milestones: (1) review PRs #67–#69 in stack order; (2) implement immutable source receipts and a fixture-only runner; (3) integrate policy → queue claim → receipt → atomic checkpoint and test replay/recovery boundaries; (4) implement person-level owner identity and isolated LIVE storage; (5) make permitted manual evidence imports recoverable; (6) qualify a real source and exact area; (7) complete one genuine owner case and independent restore; (8) publish an approved, source-attributed public projection. No scheduler, feed, source policy, LIVE receipt, production identity or public live alert is active. The existing preview remains research/demo scope. See [Operation Living Earth](../docs/OPERATION_LIVING_EARTH.md).
 

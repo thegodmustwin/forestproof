@@ -17,7 +17,15 @@ Worker claims are **disabled by default**. `enable` and `disable` control job cl
 
 `authorize()` denies proposed, suspended, withdrawn, expired or superseded revisions and any source/product/area/digest mismatch. Recording a newer revision supersedes the old one immediately; a proposed replacement therefore closes the gate until that revision is approved. The registry makes no network requests and has no real provider policy loaded. It stores operator assertions and evidence references; it does not fetch or authenticate the referenced documents, make a legal determination, verify the area geometry, execute budgets, enforce later deletion/expiry, or sign the registry against a database administrator. Its digests detect inconsistent edits, not a malicious rewrite of both content and digest.
 
-The registry is not yet wired into queue claiming or an adapter. A future worker must call the exact policy gate before every external request and again before committing a result. The queue remains disabled by default, and no adapter exists.
+The raw queue is a general primitive and does not require a policy callback for every caller. The local fixture runner below supplies the policy check before claim and checks the exact current revision again before commit. A future LIVE worker must make this authorization path mandatory before every external request and before committing a result.
+
+## Immutable source receipts and fixture-only runner
+
+The source receipt ledger is stored in the same dedicated SQLite file as its queue. This lets JobQueue.complete insert a typed receipt, update its compare-and-swap source checkpoint, and mark the job successful in one transaction. If receipt validation, the storage cap or checkpoint comparison fails, the transaction leaves no receipt or checkpoint change. Receipt rows are append-only, content-addressed by a stable source identity, and checked against both the exact payload digest and canonical metadata when read. Identical replays are idempotent; a changed payload or envelope for the same source version is a conflict.
+
+FixtureRunner accepts only caller-supplied FixtureArtifact objects under keys beginning with fixture-. It performs no HTTP, cloud, catalog or provider request. It checks the exact approved source/product/area/digest and policy fingerprint before claim and again before receipt commit, requires explicit permission to retain source bytes and receipt metadata, applies request/transfer caps, and commits a checkpoint only with a valid receipt. The policy storage limit currently caps retained payload bytes for that policy, not total SQLite file size, metadata overhead or backup size. The fixture validator only records fixture-supplied status; it is not a scientific validation method.
+
+The receipt ledger stores bytes directly in SQLite. The database is not encrypted by the module; production use still requires authenticated ownership, protected host ACLs, encryption at rest/backups, expiry enforcement and independent recovery. No provider policy is loaded, no genuine data is stored, and this rehearsal does not make the product live.
 
 The queue provides:
 
@@ -27,12 +35,13 @@ The queue provides:
 - Bounded exponential retry (30 seconds, doubling to a one-hour ceiling), sanitized error codes and dead letters without provider response bodies.
 - Explicit operator cancellation/replay and a kill switch. Emergency disablement prevents new claims, cancels current leases, and requires workers to re-check lease ownership before each request and before persisting evidence.
 - Source/product/area-bound compare-and-swap checkpoints. Advancing a checkpoint and marking a job complete share one SQLite transaction, so a stale concurrent run cannot silently move the cursor backward.
+- A source receipt and the checkpoint/job completion can be committed together. Receipt payload and canonical envelope digests are rechecked when loaded; raw bytes never appear in queue status output.
 - Append-only queue audit events for lifecycle and operator actions. Audit events contain identifiers and reason codes, not request contents or secrets.
 
-This is a tested queue component, not a running ingestion engine. It has no source adapter, scheduler, provider-verified terms or loaded and approved LIVE source policy, scientific validator, connected LIVE source-receipt/object store, API integration, owner-authenticated control plane, LIVE case workflow, public projection, backup/restore integration or host deployment. Existing RADD fixture and historical OPERA receipt rehearsals are separate offline components and do not prove LIVE provenance. Those are separate milestones described in [Operation Living Earth](../../docs/OPERATION_LIVING_EARTH.md). The queue's local tests use isolated fixtures and do not query any provider.
+This is a tested fixture rehearsal, not a running ingestion engine. It has no source adapter, scheduler, provider-verified terms or loaded and approved LIVE source policy, scientific validator, API integration, owner-authenticated control plane, LIVE case workflow, public projection, production backup/restore or host deployment. Existing RADD fixture and historical OPERA receipt rehearsals remain separate offline components and do not prove LIVE provenance. Those are separate milestones described in [Operation Living Earth](../../docs/OPERATION_LIVING_EARTH.md). The tests use isolated local fixtures and do not query any provider.
 
 Run its tests from the repository root:
 
 ```powershell
-python -m pytest -q services/worker/test_queue.py services/worker/test_source_policy.py
+python -m pytest -q services/worker/test_queue.py services/worker/test_source_policy.py services/worker/test_receipt_pipeline.py
 ```
