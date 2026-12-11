@@ -1,5 +1,11 @@
 # ForestProof — decision and context ledger
 
+## Operation Living Earth queue architecture — 11 December 2026
+
+Start the autonomous acquisition foundation with the Python standard library and a dedicated, file-backed SQLite queue. This is appropriate for the single-owner, low-volume pilot while keeping operating cost and setup small; it avoids adding Redis, a broker, Celery or distributed infrastructure before measured workload needs them. Use transactional `BEGIN IMMEDIATE` state changes, expiring leases, stable idempotency, bounded attempts/bytes/requests, append-only audit events, and compare-and-swap source checkpoints. Disable claims by default and reject the configured/default DEMO database. Source adapters must remain separate and source-specific; queue state is not source evidence and cannot establish permission, scientific validity, or authenticity.
+
+This decision authorizes the local engineering design only. It does not approve a provider, area, source query, production credential, paid service, LIVE activation, public publication, or deployment. Revisit the storage engine when measured concurrency, throughput, backup, or operational requirements exceed this single-host model. See [Operation Living Earth](OPERATION_LIVING_EARTH.md).
+
 ## Pre-merge archive integrity clarification — 11 December 2026
 
 The public reader recomputes the canonical content digest for each exact archived observation version, excluding later check/retrieval timestamps. This detects a mismatch between published record content and its version ID. A plain SHA-256 digest is not a signature and cannot prove source authenticity, capture provenance, policy approval, or the truth of a measurement. Keep the reader opt-in and the real archive disabled until source/area approval and the separate operational controls exist.

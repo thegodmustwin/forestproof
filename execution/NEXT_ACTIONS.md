@@ -1,5 +1,19 @@
 # Next Actions
 
+## Current priority — Operation Living Earth engineering — 11 December 2026
+
+The first independent operational component is pushed on branch `codex/operation-living-earth-queue` as draft [PR #68](https://github.com/thegodmustwin/forestproof/pull/68), based on PR #67 candidate commit `6887bfe`. It adds a disabled-by-default durable queue. Fourteen tests pass locally; the Python 3.12 queue job and full shared workflow pass at `2f8300a` ([run](https://github.com/thegodmustwin/forestproof/actions/runs/48724937267)). PR #67 remains untouched; neither PR has been merged or deployed.
+
+1. Review draft PR #68 for state-transition, recovery, privacy and scope issues. Keep the queue disabled and provider-free.
+2. Add a source-policy contract that binds an exact provider/product/area to reviewed terms evidence, access path, attribution, retention/publication permissions, request/byte/storage budgets, expiry and explicit owner approval. No provider or area is approved by the existence of this schema.
+3. Add an immutable source-receipt contract and a fixture-only adapter/runner that demonstrates discovery → bounded retrieval → digest/size validation → receipt persistence → checkpoint commit. Test duplicates, revisions, partial transfers, restart, cancellation, expired policy and budget exhaustion. Do not make external requests in the test runner.
+4. In a separate reviewable slice, implement person-level owner authentication and an explicit LIVE database/evidence path with migrations and fail-closed DEMO/LIVE separation. The current `owner_demo` gateway is synthetic and is not production identity.
+5. Extend encrypted backup/restore to the future LIVE store and permitted receipt objects; prove recovery in an independently controlled destination before pilot use.
+6. Continue one source/product/area qualification at a time. NASA DIST-HLS is the first disturbance candidate, not selected or active; establish repeat quality-screened coverage, exact rights, costs/quota, source lag and area suitability before any ingestion.
+7. After those gates, use permitted evidence for one genuine owner review → response → dated follow-up → dossier; then build and approve the public projector and operational Mission Control.
+
+The separate [PR #67 research release](https://github.com/thegodmustwin/forestproof/pull/67) remains its own owner review. The [Operation Living Earth program](../docs/OPERATION_LIVING_EARTH.md) defines acceptance for all three launches. No action in this list authorizes spending, account enrollment, provider activation, public publication or deployment.
+
 ## Current priority — PR #67 release stabilization — 11 December 2026
 
 1. Treat draft [PR #67](https://github.com/thegodmustwin/forestproof/pull/67) as the single integration review target for PR #65 followed by PR #66. Candidate `d9c132f` includes clearer public scope, exact-version payload-digest validation and the synthetic-only desktop/mobile archive-navigation smoke; forty focused local tests and both hosted workflows passed. The candidate is ready for owner review. Merge and deployment remain separate owner-authorized actions.

@@ -1,5 +1,13 @@
 # Current Status
 
+## Operation Living Earth queue foundation — 11 December 2026
+
+The owner authorized an ambitious implementation campaign while keeping external activations gated. Pushed branch `codex/operation-living-earth-queue` starts from reviewed PR #67 candidate commit `6887bfe` and is open as draft [PR #68](https://github.com/thegodmustwin/forestproof/pull/68). PR #67’s branch and pull request were not changed. The new branch adds a standard-library, file-backed SQLite queue in `services/worker/ingestion_queue.py` and a test suite in `services/worker/test_queue.py`. It defaults to disabled; rejects the default/configured DEMO database; accepts only bounded, non-secret job metadata; provides idempotency, expiring worker leases, request/byte budgets, bounded exponential retries, dead letters, explicit cancellation/replay, emergency disablement, append-only lifecycle audit events, and source/product/area compare-and-swap checkpoints that commit atomically with successful jobs. A sanitized CLI reports queue counts only.
+
+**Verification:** 14 queue tests passed locally on Python 3.13; Python 3.12 compilation passed locally. The pinned Python 3.12 queue job and full shared workflow passed on commit `2f8300a` ([run](https://github.com/thegodmustwin/forestproof/actions/runs/48724937267)). No source adapter, scheduler, provider request, connected LIVE receipt store, LIVE API, production identity, public projection, backup integration, Contabo change, merge or deployment exists. Existing offline RADD/OPERA receipt rehearsals are not part of this worker. Enabling the queue by itself would not authorize or start a source.
+
+The separate [Operation Living Earth build program](../docs/OPERATION_LIVING_EARTH.md) records the full target, dependencies and evidence gates. Next: review PR #68; define the source-policy and immutable receipt interfaces; then implement production owner identity and isolated LIVE storage as another independently reviewable slice. Keep PR #67 release review separate. Continue source/area qualification and owner recovery in parallel.
+
 ## Release candidate and bounded Sentinel-2 qualification — 11 December 2026
 
 The `codex/release-candidate-20261211` branch is published as draft [PR #67](https://github.com/thegodmustwin/forestproof/pull/67), combining PR #65 first and PR #66 second. The three shared-document conflicts were resolved while preserving both dated checkpoints. PR #67 is the single integration review/check target; PRs #65 and #66 remain separate drafts and are not merged. No merge or Contabo deployment occurred. The original `D:\FORESTPROOF` checkout remains separate with its existing local changes.

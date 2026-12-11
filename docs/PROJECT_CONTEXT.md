@@ -1,5 +1,11 @@
 # ForestProof — canonical project context
 
+## Operation Living Earth campaign — 11 December 2026
+
+The owner approved implementation of the “Operation Living Earth” vision. The operational work is isolated on pushed branch `codex/operation-living-earth-queue`, based on the reviewed PR #67 candidate commit `6887bfe`, and is open as draft [PR #68](https://github.com/thegodmustwin/forestproof/pull/68). PR #67 itself remains unchanged. The first code slice is a disabled-by-default durable worker queue under `services/worker/ingestion_queue.py`: idempotent jobs, leases, bounded retry and request/byte budgets, atomic source checkpoints, emergency stop, replay and append-only lifecycle audit. Fourteen tests pass locally on Python 3.13; the pinned Python 3.12 queue job and full shared workflow passed at `2f8300a` ([run](https://github.com/thegodmustwin/forestproof/actions/runs/48724937267)). The branch is not merged or deployed.
+
+The queue has no scheduled worker, provider adapter, source-policy approval, connected LIVE receipt store, LIVE API, production owner identity, public live projection or backup integration. Existing offline RADD and OPERA receipt rehearsals remain separate and do not prove LIVE provenance. It is an operational foundation only. The research preview remains distinct from an owner-only genuine-data pilot and public live service. See [Operation Living Earth](OPERATION_LIVING_EARTH.md), [current execution status](../execution/CURRENT_STATUS.md), and [the repository map](PROJECT_MAP.md).
+
 ## Public reading entry — 18 November 2026
 
 Begin with [the public product guide](PUBLIC_GUIDE.md) for a plain-language tour, current public URLs, real data versus synthetic workflow, and a dated research summary. The sections below preserve the original project context. Refer to the newest dated verification in execution/CURRENT_STATUS.md for deployment state.

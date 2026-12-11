@@ -1,5 +1,11 @@
 # FORESTPROOF Project Brain
 
+## Operation Living Earth — operational work begins — 11 December 2026
+
+The owner authorized building the larger operational vision. Keep draft PR #67 as its own Explore release candidate. Pushed branch `codex/operation-living-earth-queue` starts from candidate commit `6887bfe` and is open as draft [PR #68](https://github.com/thegodmustwin/forestproof/pull/68). It adds the first real worker-engine component: a disabled-by-default file-backed SQLite queue with idempotency, budgets, leases, bounded retries, dead letters, transactional source checkpoints, emergency disablement, replay/cancellation, and append-only audit events. Fourteen tests pass locally on Python 3.13; the pinned Python 3.12 queue job and full shared workflow passed at `2f8300a` ([run](https://github.com/thegodmustwin/forestproof/actions/runs/48724937267)). Neither PR is merged or deployed, and no source/feed was activated.
+
+This queue does not yet have a scheduler, source adapter or connected LIVE receipt/object store; existing RADD/OPERA rehearsals are offline and separate. Production authentication, isolated LIVE case storage, owner workflow, independent recovery and public live projection remain unfinished. The next engineering step is to review PR #68 and add an explicit source/area policy and immutable source-receipt contract, then build a fixture-only acquisition path. Continue with person-level owner identity and a separate LIVE database/evidence boundary before genuine case work. Do not enable provider retrieval until exact source/product/area rights, quality, quota/cost, retention, and owner policy are established. Full sequence: `docs/OPERATION_LIVING_EARTH.md`.
+
 ## Release stabilization and Sentinel-2 access — 11 December 2026
 
 The independent release review is directionally right: freeze feature expansion and finish a reviewable Explore release before adding speculative interfaces. The integrated `codex/release-candidate-20261211` branch is published as draft PR #67, based on PR #65 first and PR #66 second; both dated histories survived resolution of the three shared-document conflicts. PR #67 is the integration check target. PRs #65/#66 remain open drafts, no branch is merged, and Contabo is unchanged.
