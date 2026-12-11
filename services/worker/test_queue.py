@@ -16,6 +16,7 @@ from services.worker.ingestion_queue import (
     LeaseLost,
     main,
 )
+from services.worker.source_policy import PolicyDenied
 
 
 class Clock:
@@ -88,6 +89,36 @@ def test_expired_lease_is_reclaimed_and_stale_worker_cannot_commit(tmp_path):
     with pytest.raises(LeaseLost):
         queue.complete(first.id, first.lease_token or "")
     assert queue.complete(replacement.id, replacement.lease_token or "").status == "SUCCEEDED"
+
+
+def test_revoked_policy_dead_letters_expired_lease_and_clears_lease_fields(tmp_path):
+    clock = Clock()
+    queue = make_queue(tmp_path, clock)
+    enable(queue)
+    original = enqueue(queue)
+    claimed = queue.claim_next("worker-a", lease_seconds=10)
+    assert claimed is not None and claimed.id == original.id
+
+    clock.advance(11)
+
+    def deny_policy(_job):
+        raise PolicyDenied("revoked")
+
+    assert queue.claim_next("worker-b", pre_claim=deny_policy) is None
+    denied = queue.get_job(original.id)
+    assert denied.status == "DEAD_LETTER"
+    assert denied.last_error_code == "POLICY_DENIED"
+    with sqlite3.connect(queue.database) as db:
+        fields = db.execute(
+            "SELECT lease_owner, lease_token, lease_expires_at FROM ingestion_jobs WHERE id = ?",
+            (original.id,),
+        ).fetchone()
+        audit = db.execute(
+            "SELECT action, reason_code FROM queue_audit_events WHERE job_id = ? ORDER BY id DESC LIMIT 1",
+            (original.id,),
+        ).fetchone()
+    assert fields == (None, None, None)
+    assert audit == ("JOB_POLICY_DENIED", "POLICY_DENIED")
 
 
 def test_retry_backoff_is_bounded_and_dead_letter_replay_preserves_original(tmp_path):
@@ -291,11 +322,11 @@ def test_concurrent_workers_cannot_claim_the_same_job(tmp_path):
 def test_schema_version_is_recorded_and_future_schema_is_rejected(tmp_path):
     queue = make_queue(tmp_path)
     with sqlite3.connect(queue.database) as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 1
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 2
 
     future_path = tmp_path / "future" / "queue.sqlite3"
     future_path.parent.mkdir()
     with sqlite3.connect(future_path) as db:
-        db.execute("PRAGMA user_version = 2")
+        db.execute("PRAGMA user_version = 3")
     with pytest.raises(RuntimeError, match="newer than this worker supports"):
         JobQueue(future_path).prepare()

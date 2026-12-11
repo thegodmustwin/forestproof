@@ -21,7 +21,7 @@ jobs:
       - run: python -m unittest tools.owner_review.test_encrypted_backup -v
 
   worker-queue:
-    name: Durable worker queue (Python 3.12)
+    name: Worker queue and receipts (Python 3.12)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,7 +29,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install pytest==9.1.1
-      - run: python -m pytest -q services/worker/test_queue.py services/worker/test_source_policy.py
+      - run: python -m pytest -q services/worker/test_queue.py services/worker/test_source_policy.py services/worker/test_receipt_pipeline.py
 
   public-atlas:
     name: Public geographic experience

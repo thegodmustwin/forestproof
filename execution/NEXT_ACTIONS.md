@@ -1,8 +1,19 @@
 # Next Actions
 
-## Current priority — policy, receipts and replayable acquisition — 11 December 2026
+## Current priority — owner identity, LIVE boundary and source qualification — 11 December 2026
 
-The operational work is a three-step review stack: Explore candidate PR #67, durable queue PR #68, and source-policy PR #69. PR #68 and #69 are open draft PRs and their latest hosted workflows passed (https://github.com/thegodmustwin/forestproof/actions/runs/48726455956 and https://github.com/thegodmustwin/forestproof/actions/runs/48729658175). Thirty-four combined local queue/policy cases passed on Python 3.13. No source or host was activated.
+The fixture-only policy → queue → receipt → checkpoint pipeline is now implemented in branch codex/operation-living-earth-receipts. Forty-three combined queue/policy/receipt tests pass locally on Python 3.13, including a regression test for revoking policy on an expired lease. Hosted Python 3.12 verification is pending. No genuine source or production host was activated.
+
+1. Review the Explore candidate, queue, policy and receipt changes in stack order. Verify their boundaries; passing checks do not approve a merge or launch.
+2. Build production-grade person-level owner identity and a separate LIVE case/evidence boundary, with migrations, explicit DEMO/LIVE mode selection, least-privilege storage and safe session recovery.
+3. Extend encrypted recovery to the LIVE case database and receipt store, then prove restoration in a separately controlled destination. Include data, metadata, database and backup sizes in the retention/budget model.
+4. Continue the highest-leverage source work in parallel: qualify one alert product and one accurately defined area for repeat useful observations, documented attribution/retention/publication terms, access, quota and measured cost. NASA DIST-HLS remains a candidate, not an active feed.
+5. Only after identity, storage, policy and source gates pass, add the provider adapter and scheduler. Make authorization, request/byte/cost caps, scientific validation, immutable receipts, replay, stale-source state and emergency stop mandatory.
+6. Run one genuine observation through named owner review, response, dated follow-up, dossier export and independent restore. Then build the allowlisted public projector and launch monitoring.
+
+The current public site is a research preview. The fixture pipeline is not a live source or production deployment.
+
+## Previous priority — policy, receipts and replayable acquisition — 11 December 2026 (superseded)
 
 1. Review PRs #67, #68 and #69 in stack order. CI passing is evidence about the tested code, not approval to merge or launch.
 2. Build an immutable private source-receipt envelope/store and a fixture-only runner. Preserve source/product/area identity, exact source version and permitted bytes/reference, hashes, observation/acquisition times, processing identity, quality results, and the policy revision used. Identical receipts must be idempotent; changed source versions must append rather than overwrite.

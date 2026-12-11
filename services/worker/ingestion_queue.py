@@ -22,6 +22,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterator, Mapping
 
+from services.worker.source_receipts import SourceReceipt, insert_receipt, prepare_receipt_schema
+from services.worker.source_policy import PolicyError
+
 
 _IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}\Z")
 _OPERATOR = re.compile(r"[a-z][a-z0-9._-]{0,62}\Z")
@@ -235,7 +238,7 @@ class JobQueue:
         with self._connection() as connection:
             connection.execute("PRAGMA journal_mode = WAL")
             schema_version = connection.execute("PRAGMA user_version").fetchone()[0]
-            if schema_version > 1:
+            if schema_version > 2:
                 raise RuntimeError("Queue database schema is newer than this worker supports")
             connection.executescript(
                 """
@@ -311,7 +314,8 @@ class JobQueue:
                     BEGIN SELECT RAISE(ABORT, 'queue audit events are append-only'); END;
                 """
             )
-            connection.execute("PRAGMA user_version = 1")
+            prepare_receipt_schema(connection)
+            connection.execute("PRAGMA user_version = 2")
 
     def _audit(
         self,
@@ -416,7 +420,13 @@ class JobQueue:
             raise LeaseLost("The job lease is absent, expired, or owned by another worker")
         return row
 
-    def claim_next(self, worker_id: str, *, lease_seconds: int = 300) -> Job | None:
+    def claim_next(
+        self,
+        worker_id: str,
+        *,
+        lease_seconds: int = 300,
+        pre_claim: Callable[[Job], None] | None = None,
+    ) -> Job | None:
         worker_id = _validate_operator(worker_id)
         if not isinstance(lease_seconds, int) or isinstance(lease_seconds, bool) or not 1 <= lease_seconds <= _MAX_LEASE_SECONDS:
             raise ValueError("lease_seconds must be between 1 and 3600")
@@ -452,6 +462,21 @@ class JobQueue:
             ).fetchone()
             if row is None:
                 return None
+            if pre_claim is not None:
+                try:
+                    pre_claim(_row_to_job(row))
+                except PolicyError:
+                    connection.execute(
+                        """UPDATE ingestion_jobs SET status = 'DEAD_LETTER',
+                           last_error_code = 'POLICY_DENIED', lease_owner = NULL,
+                           lease_token = NULL, lease_expires_at = NULL, updated_at = ?
+                           WHERE id = ? AND status IN ('QUEUED', 'LEASED')""",
+                        (now, row["id"]),
+                    )
+                    self._audit(
+                        connection, "JOB_POLICY_DENIED", worker_id, "POLICY_DENIED", row["id"],
+                    )
+                    return None
             lease_token = uuid.uuid4().hex + uuid.uuid4().hex
             lease_reclaimed = row["status"] == "LEASED"
             connection.execute(
@@ -579,6 +604,8 @@ class JobQueue:
         lease_token: str,
         *,
         result: Mapping[str, Any] | None = None,
+        receipt: SourceReceipt | None = None,
+        max_storage_bytes: int | None = None,
         checkpoint_name: str | None = None,
         checkpoint_value: Mapping[str, Any] | None = None,
         expected_checkpoint_version: int | None = None,
@@ -586,6 +613,18 @@ class JobQueue:
         result_json: str | None = None
         if result is not None:
             result_json, _ = _canonical_json(result, maximum_bytes=_MAX_RESULT_BYTES, label="result")
+        if receipt is not None and not isinstance(receipt, SourceReceipt):
+            raise ValueError("receipt must be a validated SourceReceipt.")
+        if receipt is not None and checkpoint_name is None:
+            raise ValueError("A source receipt and its source checkpoint must commit together.")
+        if receipt is not None and (
+            not isinstance(max_storage_bytes, int)
+            or isinstance(max_storage_bytes, bool)
+            or max_storage_bytes < 0
+        ):
+            raise ValueError("A receipt requires an explicit non-negative storage cap.")
+        if receipt is None and max_storage_bytes is not None:
+            raise ValueError("max_storage_bytes is only valid when committing a receipt.")
         if checkpoint_name is not None:
             _validate_identifier(checkpoint_name, "checkpoint_name")
             if checkpoint_value is None or expected_checkpoint_version is None:
@@ -601,6 +640,35 @@ class JobQueue:
         with self._transaction() as connection:
             job = self._require_live_lease(connection, job_id, lease_token)
             worker_id = job["lease_owner"]
+            if receipt is not None:
+                request = json.loads(job["request_json"])
+                if (
+                    (receipt.source_id, receipt.product_id, receipt.area_id)
+                    != (job["source_id"], job["product_id"], job["area_id"])
+                    or request.get("area_sha256") != receipt.area_sha256
+                    or request.get("policy_id") != receipt.policy_id
+                    or request.get("policy_revision") != receipt.policy_revision
+                    or request.get("policy_sha256") != receipt.policy_sha256
+                ):
+                    raise QueueError("Receipt scope does not match the claimed job policy and area.")
+                if job["requests_used"] < 1:
+                    raise QueueError("A receipt cannot be committed without a charged retrieval request.")
+                if receipt.payload_bytes > job["byte_limit"] or job["bytes_used"] < receipt.payload_bytes:
+                    raise QueueError("The complete receipt payload must fit the claimed and charged byte budget.")
+                inserted = insert_receipt(
+                    connection,
+                    receipt,
+                    max_storage_bytes=max_storage_bytes or 0,
+                    recorded_at=now,
+                )
+                self._audit(
+                    connection,
+                    "SOURCE_RECEIPT_COMMITTED" if inserted else "SOURCE_RECEIPT_REPLAYED",
+                    worker_id,
+                    "RECEIPT_INSERTED" if inserted else "IDEMPOTENT_RECEIPT",
+                    job_id,
+                    {"receipt_id": receipt.receipt_id, "envelope_sha256": receipt.envelope_sha256()},
+                )
             if checkpoint_name is not None:
                 current = connection.execute(
                     """SELECT version FROM source_checkpoints
