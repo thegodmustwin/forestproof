@@ -1,5 +1,17 @@
 # Next Actions
 
+## Current priority — review area and source-validator candidate — 11 December 2026
+
+Branch `codex/operation-living-earth-area-validator` extends the source-bound import candidate without changing PR #67 or the original checkout. Local Python 3.12 checks pass: 61 worker tests, 198 API tests (188 passed, 10 platform skips), 18 recovery tests (10 passed, 8 Windows-only skips), and compileall. Hosted CI is pending; draft review should remain separate from deployment or feed activation.
+
+1. Push the candidate and open a draft PR stacked on #75; run the Linux recovery and full shared workflows, fix any failures, and review the complete #73 → #76 stack before merge is considered.
+2. Next independent engineering milestone: design and implement auditable expiry/withdrawal deletion across LIVE observations, receipt payloads, queue records, memory projections, private evidence and backup snapshots. Start with an inventory/dry-run report and explicit retention-policy linkages; deletion must not silently bypass append-only audit controls or leave old copies claimably erased. Do not run destructive purges against actual evidence before the applicable source rules and owner policy are reviewed.
+3. In parallel, qualify one exact source/product/area: official geometry and native eligibility, repeated usable observations, latency, API/service access, actual costs/quotas, attribution, retention, redistribution, and publication rights. Do not use an unverified GNW key or activate an account-based/paid path.
+4. Only then add the source-specific adapter/validator registration and bounded scheduler. Prove duplicate delivery, source revision, partial transfer, outage, retry budget, stale status, emergency stop and exact-validator recovery with fixtures; then request any remaining source/area decision from the owner.
+5. With a verified source and approved area, run one genuine record through owner review, recorded response, dated follow-up and dossier. Verify an off-host restore before building/activating a public allowlisted projection and Mission Control.
+
+**No user action is needed for the current code work.** Source/area approval, cost/terms decisions, owner-auth enrollment and independent server recovery require their own evidence or private owner action. Current preview is research/demo; owner-only pilot and public live monitoring remain **NOT READY**.
+
 ## Current priority — review the source-bound LIVE import candidate — 11 December 2026
 
 Draft [PR #75](https://github.com/thegodmustwin/forestproof/pull/75), branch `codex/operation-living-earth-live-import`, is pushed on top of recovery PR #74. Local API tests pass (184 passed, 10 platform skips) and worker/receipt/policy tests pass (44 passed). Initial hosted run [48810015642](https://github.com/thegodmustwin/forestproof/actions/runs/48810015642) found a missing API-to-worker import path and a Linux permission fixture failure. Follow-up [48812760388](https://github.com/thegodmustwin/forestproof/actions/runs/48812760388) passed API, container packaging, smoke, web and recovery jobs, but found a 0644 SQLite fixture in the worker future-schema test; the fixture now sets 0600. Corrected run [48813900689](https://github.com/thegodmustwin/forestproof/actions/runs/48813900689) passed all seven workflow jobs on head `3c3521c`. The next engineering slice is trusted area geometry and source-specific validator binding; PR #75 still awaits review and remains a draft. The PR remains a draft and awaits review. No provider adapter or real source approval exists.

@@ -16,12 +16,34 @@ import zipfile
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
+from services.worker.area_geometry import canonical_area_geometry
 from services.worker.source_policy import SourcePolicy
 from services.worker.source_receipts import SourceReceipt
+from services.worker.trusted_validators import (
+    TrustedSourceValidatorRegistry,
+    ValidatorRegistration,
+)
 from tools.live_recovery import encrypted_bundle as recovery
 
 
 PASSPHRASE = "fixture-only-long-random-recovery-phrase-123"
+
+
+def _validate_recovery_fixture(payload: bytes, normalized: dict) -> tuple[str, ...]:
+    if payload != b"recovery-only source bytes":
+        raise ValueError("unexpected recovery fixture payload")
+    if normalized.get("quality_flags") != ["NORMALIZED_SHAPE_VALID", "SOURCE_QUALITY_PASS"]:
+        raise ValueError("unexpected recovery fixture checks")
+    return ("NORMALIZED_SHAPE_VALID", "SOURCE_QUALITY_PASS")
+
+
+RECOVERY_FIXTURE_VALIDATORS = TrustedSourceValidatorRegistry((ValidatorRegistration(
+    source_id="fixture-source",
+    product_id="fixture-product",
+    validator_id="fixture-validator",
+    validator_version="v1",
+    validate=_validate_recovery_fixture,
+),))
 
 
 def private_file(path: Path, data: bytes) -> None:
@@ -38,15 +60,21 @@ def fixture_policy() -> SourcePolicy:
         "reviewed_at": "2026-12-01T00:00:00Z",
         "reviewed_by": "reviewer",
     }
+    area_geometry = {
+        "type": "Polygon",
+        "coordinates": [[[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]]],
+    }
+    _, area_sha256 = canonical_area_geometry(area_geometry)
     return SourcePolicy.from_mapping({
-        "schema_version": 1,
+        "schema_version": 2,
         "policy_id": "fixture-policy",
         "revision": 1,
         "status": "APPROVED",
         "source_id": "fixture-source",
         "product_id": "fixture-product",
         "area_id": "fixture-area",
-        "area_sha256": "a" * 64,
+        "area_sha256": area_sha256,
+        "area_geometry": area_geometry,
         "access_mode": "PUBLIC",
         "terms_evidence": evidence,
         "coverage_evidence": evidence,
@@ -330,7 +358,7 @@ def make_policy_database(path: Path) -> None:
         path.chmod(0o600)
 
 
-def live_import_link_fixture() -> tuple[bytes, bytes, bytes]:
+def live_import_link_fixture(geometry: dict | None = None) -> tuple[bytes, bytes, bytes]:
     """Build a complete, synthetic v2 job → receipt → policy → observation chain."""
     policy = fixture_policy()
     normalized = {
@@ -343,7 +371,7 @@ def live_import_link_fixture() -> tuple[bytes, bytes, bytes]:
         "published_at": "2026-12-10T00:00:00Z",
         "forest_classification": None,
         "quality_flags": ["NORMALIZED_SHAPE_VALID", "SOURCE_QUALITY_PASS"],
-        "geometry": {"type": "Point", "coordinates": [36.62, -0.47]},
+        "geometry": geometry or {"type": "Point", "coordinates": [0, 0]},
         "record_key_kind": "PROVIDER_NATIVE",
     }
     normalized_json = json.dumps(normalized, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
@@ -665,7 +693,9 @@ class TestEncryptedBundle(unittest.TestCase):
 
     def test_v2_live_import_recovery_checks_job_receipt_policy_and_observation(self) -> None:
         case_data, queue_data, policy_data = live_import_link_fixture()
-        recovery._validate_live_import_links(case_data, queue_data, policy_data)
+        recovery._validate_live_import_links(
+            case_data, queue_data, policy_data, validators=RECOVERY_FIXTURE_VALIDATORS,
+        )
 
         with closing(sqlite3.connect(":memory:")) as db:
             db.deserialize(case_data)
@@ -673,7 +703,23 @@ class TestEncryptedBundle(unittest.TestCase):
             db.commit()
             tampered_case = db.serialize()
         with self.assertRaises(recovery.RecoveryError):
-            recovery._validate_live_import_links(tampered_case, queue_data, policy_data)
+            recovery._validate_live_import_links(
+                tampered_case, queue_data, policy_data, validators=RECOVERY_FIXTURE_VALIDATORS,
+            )
+
+    def test_v2_live_import_recovery_requires_the_code_trusted_validator(self) -> None:
+        case_data, queue_data, policy_data = live_import_link_fixture()
+        with self.assertRaisesRegex(recovery.RecoveryError, "could not be verified"):
+            recovery._validate_live_import_links(case_data, queue_data, policy_data)
+
+    def test_v2_live_import_recovery_rejects_geometry_outside_approved_area(self) -> None:
+        case_data, queue_data, policy_data = live_import_link_fixture(
+            {"type": "Point", "coordinates": [2, 0]},
+        )
+        with self.assertRaisesRegex(recovery.RecoveryError, "outside its exact versioned approved area"):
+            recovery._validate_live_import_links(
+                case_data, queue_data, policy_data, validators=RECOVERY_FIXTURE_VALIDATORS,
+            )
 
     def test_scrypt_key_derivation_has_expected_size_and_phrase_bounds(self) -> None:
         key = recovery._key(PASSPHRASE, b"0123456789abcdef")

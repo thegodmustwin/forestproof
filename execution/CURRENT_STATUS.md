@@ -1,5 +1,13 @@
 # Current Status
 
+## Operation Living Earth — immutable area and trusted-validator gate — 11 December 2026
+
+The isolated branch `codex/operation-living-earth-area-validator` adds the missing containment and code-trust checks on top of draft PR #75. Source-policy v2 pins bounded canonical WGS84 Polygon/MultiPolygon geometry to its digest; v1 remains parseable but is not eligible for LIVE import. A source-specific validator must be registered in code for the exact source/product/validator/version and its check codes must match the receipt. The production registry is empty. Import, owner provenance reads, and encrypted recovery share the registry; recovery reruns the registered validator against retained receipt bytes. Area containment is repeated during import/read/recovery.
+
+**Local verification on Python 3.12:** worker, policy, receipt, geometry and validator checks: 61 passed. Full API suite: 198 collected, 188 passed, 10 platform skips. Recovery: 18 run, 10 passed, 8 Windows-only skips. Python compileall passed. **Hosted CI is pending.** The recovery skips include Linux filesystem-sensitive cases; Linux hosted CI must run before this is considered CI-verified.
+
+The geometry is an immutable approved-policy input, not proof of an official boundary. No provider adapter or validator is registered; no source, cost, quota, retention right, publication right or area is approved by this code. No real evidence was imported. Import remains closed, no feed was queried, and there was no merge or deployment. The owner-only pilot and public live service remain **NOT READY**. See [the area/validator design](../docs/LIVE_AREA_VALIDATION.md) and [this branch’s next actions](NEXT_ACTIONS.md).
+
 ## Operation Living Earth — source-bound LIVE import candidate — 11 December 2026
 
 Pushed draft [PR #75](https://github.com/thegodmustwin/forestproof/pull/75), branch `codex/operation-living-earth-live-import`, extends recovery draft PR #74. It adds a default-off, authenticated `/api/v1/ingestion/live/import` endpoint. The client can submit only a worker job ID. Server-side code validates the completed provider-mode retrieval, exact current source/product/area policy, retained receipt envelope and normalized-record digests, quality checks and retention permission before writing an observation and append-only lineage atomically to LIVE schema v2. Replays of the same job are idempotent. DEMO/fixture jobs cannot enter LIVE. LIVE case creation and reads require verified receipt lineage; each read checks that the exact policy is still current, active and within its retention window. Recovery tooling now validates v2 imported observations against their queue job, receipt and policy.

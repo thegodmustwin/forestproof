@@ -20,9 +20,11 @@ from typing import Any, Callable, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
+from services.worker.area_geometry import AreaGeometryError, geometry_is_within_area
 from services.worker.ingestion_queue import JobQueue
 from services.worker.source_policy import PolicyError, SourcePolicyRegistry
 from services.worker.source_receipts import ReceiptError, ReceiptIntegrityError, SourceReceipt, SourceReceiptStore
+from services.worker.trusted_validators import TrustedSourceValidatorRegistry, TrustedValidatorError
 
 from .config import Settings
 from .models import Geometry
@@ -162,10 +164,12 @@ class LiveImportService:
         store: Store,
         *,
         clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
+        validators: TrustedSourceValidatorRegistry | None = None,
     ):
         self.settings = settings
         self.store = store
         self.clock = clock
+        self.validators = validators if validators is not None else TrustedSourceValidatorRegistry()
         if settings.mode != "live" or not settings.live_case_store_enabled:
             raise LiveImportError(503, "The private LIVE case store is not available.")
         if settings.live_worker_database_path is None or settings.live_source_policy_database_path is None:
@@ -306,6 +310,17 @@ class LiveImportService:
             raise LiveImportError(409, "The normalized record omits one or more receipt quality checks.")
         if receipt.source_version.strip().lower() == "latest":
             raise LiveImportError(409, "A concrete source version is required for LIVE import.")
+        if policy.area_geometry is None:
+            raise LiveImportError(409, "The current policy has no immutable WGS84 area geometry.")
+        try:
+            if not geometry_is_within_area(policy.area_geometry, normalized.geometry.model_dump(mode="json")):
+                raise LiveImportError(409, "The observation geometry falls outside the exact approved area.")
+        except AreaGeometryError:
+            raise LiveImportError(409, "The policy or observation geometry failed spatial validation.") from None
+        try:
+            self.validators.validate(receipt, normalized.model_dump(mode="json"))
+        except TrustedValidatorError:
+            raise LiveImportError(409, "No trusted source-specific validator verified this receipt.") from None
         return job, receipt, policy_snapshot, normalized, canonical_normalized
 
     def import_job(self, job_id: str, *, actor: str) -> tuple[dict[str, Any], bool]:
@@ -452,6 +467,12 @@ class LiveImportService:
                 raise ValueError("Stored normalized record is not canonical")
             if not set(receipt.quality_checks).issubset(normalized.quality_flags):
                 raise ValueError("Stored quality checks do not match normalized observation")
+            area_geometry = policy_snapshot.policy.area_geometry
+            if area_geometry is None or not geometry_is_within_area(
+                area_geometry, normalized.geometry.model_dump(mode="json")
+            ):
+                raise ValueError("Stored geometry is not covered by its immutable approved area")
+            self.validators.validate(receipt, normalized.model_dump(mode="json"))
             if (
                 observation.get("observation_type") != normalized.observation_type
                 or observation.get("classification") != normalized.classification

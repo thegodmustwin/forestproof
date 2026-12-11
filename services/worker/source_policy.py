@@ -8,6 +8,7 @@ complete APPROVED revision and every requested scope field matches exactly.
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import os
 import re
@@ -19,6 +20,7 @@ from pathlib import Path
 from typing import Any, Mapping
 from urllib.parse import urlsplit
 
+from services.worker.area_geometry import AreaGeometryError, canonical_area_geometry
 from services.worker.private_storage import ensure_private_sqlite_path
 
 
@@ -32,7 +34,7 @@ _SECRET_FIELD = re.compile(
     r"password|passwd|secret|credential|private[_-]?key)",
     re.IGNORECASE,
 )
-_POLICY_FIELDS = frozenset({
+_POLICY_FIELDS_V1 = frozenset({
     "schema_version", "policy_id", "revision", "status", "source_id",
     "product_id", "area_id", "area_sha256", "access_mode",
     "terms_evidence", "coverage_evidence", "access_evidence", "cost_evidence", "quota_evidence", "attribution",
@@ -42,6 +44,7 @@ _POLICY_FIELDS = frozenset({
     "max_storage_bytes", "max_vendor_cost_minor", "currency",
     "valid_from", "expires_at", "approved_by", "approved_at",
 })
+_POLICY_FIELDS_V2 = _POLICY_FIELDS_V1 | {"area_geometry"}
 _EVIDENCE_FIELDS = frozenset({"uri", "sha256", "reviewed_at", "reviewed_by"})
 _RIGHTS = frozenset({"UNKNOWN", "ALLOW", "DENY"})
 _STATUSES = frozenset({"PROPOSED", "APPROVED", "SUSPENDED", "WITHDRAWN"})
@@ -157,6 +160,7 @@ class EvidenceReference:
 
 @dataclass(frozen=True)
 class SourcePolicy:
+    schema_version: int
     policy_id: str
     revision: int
     status: str
@@ -164,6 +168,7 @@ class SourcePolicy:
     product_id: str
     area_id: str
     area_sha256: str
+    area_geometry_json: str | None
     access_mode: str
     terms_evidence: EvidenceReference | None
     coverage_evidence: EvidenceReference | None
@@ -192,10 +197,12 @@ class SourcePolicy:
         if not isinstance(value, Mapping):
             raise PolicyError("Policy must be a JSON object.")
         _no_secret_fields(value)
-        if set(value) != _POLICY_FIELDS:
-            raise PolicyError("Policy fields do not match the supported schema.")
-        if value["schema_version"] != 1 or type(value["schema_version"]) is not int:
+        schema_version = value.get("schema_version")
+        if type(schema_version) is not int or schema_version not in {1, 2}:
             raise PolicyError("Unsupported source policy schema version.")
+        expected_fields = _POLICY_FIELDS_V1 if schema_version == 1 else _POLICY_FIELDS_V2
+        if set(value) != expected_fields:
+            raise PolicyError("Policy fields do not match the supported schema.")
         policy_id = _identifier(value["policy_id"], "policy_id")
         source_id = _identifier(value["source_id"], "source_id")
         product_id = _identifier(value["product_id"], "product_id")
@@ -207,6 +214,14 @@ class SourcePolicy:
         area_sha256 = value["area_sha256"]
         if not isinstance(area_sha256, str) or not _DIGEST.fullmatch(area_sha256):
             raise PolicyError("area_sha256 must fingerprint the exact reviewed area.")
+        area_geometry_json = None
+        if schema_version == 2:
+            try:
+                area_geometry_json, geometry_sha256 = canonical_area_geometry(value["area_geometry"])
+            except (AreaGeometryError, TypeError, ValueError):
+                raise PolicyError("area_geometry must be valid, canonicalizable WGS84 GeoJSON.") from None
+            if not hmac.compare_digest(area_sha256, geometry_sha256):
+                raise PolicyError("area_sha256 must match the exact canonical area_geometry.")
         access_mode = value["access_mode"]
         if not isinstance(access_mode, str) or access_mode not in _ACCESS_MODES:
             raise PolicyError("Unsupported access_mode.")
@@ -240,9 +255,9 @@ class SourcePolicy:
         approved_at = _timestamp(value["approved_at"], "approved_at", optional=True)
 
         policy = cls(
-            policy_id=policy_id, revision=revision or 0, status=status,
+            schema_version=schema_version, policy_id=policy_id, revision=revision or 0, status=status,
             source_id=source_id, product_id=product_id, area_id=area_id,
-            area_sha256=area_sha256, access_mode=access_mode,
+            area_sha256=area_sha256, area_geometry_json=area_geometry_json, access_mode=access_mode,
             terms_evidence=terms, coverage_evidence=coverage,
             access_evidence=access_evidence, cost_evidence=cost_evidence, quota_evidence=quota_evidence,
             attribution=attribution, retain_source_bytes=rights["retain_source_bytes"],
@@ -261,13 +276,13 @@ class SourcePolicy:
     @classmethod
     def from_json(cls, content: bytes | str) -> SourcePolicy:
         if isinstance(content, bytes):
-            if not 0 < len(content) <= 64 * 1024:
+            if not 0 < len(content) <= 256 * 1024:
                 raise PolicyError("Policy JSON size is invalid.")
             try:
                 raw = content.decode("utf-8")
             except UnicodeDecodeError:
                 raise PolicyError("Policy must be valid UTF-8 JSON.") from None
-        elif isinstance(content, str) and 0 < len(content.encode("utf-8")) <= 64 * 1024:
+        elif isinstance(content, str) and 0 < len(content.encode("utf-8")) <= 256 * 1024:
             raw = content
         else:
             raise PolicyError("Policy JSON size is invalid.")
@@ -321,8 +336,8 @@ class SourcePolicy:
                 raise PolicyError("Evidence must be reviewed no later than policy approval.")
 
     def as_dict(self) -> dict[str, Any]:
-        return {
-            "schema_version": 1, "policy_id": self.policy_id, "revision": self.revision,
+        value = {
+            "schema_version": self.schema_version, "policy_id": self.policy_id, "revision": self.revision,
             "status": self.status, "source_id": self.source_id, "product_id": self.product_id,
             "area_id": self.area_id, "area_sha256": self.area_sha256, "access_mode": self.access_mode,
             "terms_evidence": self.terms_evidence.as_dict() if self.terms_evidence else None,
@@ -340,6 +355,17 @@ class SourcePolicy:
             "currency": self.currency, "valid_from": self.valid_from, "expires_at": self.expires_at,
             "approved_by": self.approved_by, "approved_at": self.approved_at,
         }
+        if self.schema_version == 2:
+            value["area_geometry"] = json.loads(self.area_geometry_json or "null")
+        return value
+
+    @property
+    def area_geometry(self) -> dict[str, Any] | None:
+        """Return a fresh copy so callers cannot mutate the immutable policy snapshot."""
+        if self.area_geometry_json is None:
+            return None
+        value = json.loads(self.area_geometry_json)
+        return value if isinstance(value, dict) else None
 
     def canonical_json(self) -> str:
         return json.dumps(self.as_dict(), sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)

@@ -1,5 +1,11 @@
 # ForestProof — decision and context ledger
 
+## Exact operating geometry and trusted validator are import gates — 11 December 2026
+
+Every LIVE policy that can authorize an import must bind the exact WGS84 operating geometry to its immutable revision and digest. Every imported record must be fully covered by that geometry and accepted by code-registered validation for its exact source, product, validator ID and validator version. Receipt-supplied `PASS` values, runtime policy data and catalog footprints are not enough. Use one production registry for import, owner reads and recovery; keep it empty until the source adapter and validator are reviewed together. Recovery must re-run the validator on the retained receipt rather than trust only a stored validation label. Policy v1 may remain readable for historical compatibility but cannot authorize new LIVE imports.
+
+This records code provenance and spatial containment, not permission, legal boundaries or source science by itself. No area, provider, access cost, retention/publication right, feed activation, merge or deployment is approved by this decision. See [LIVE area and validator contract](LIVE_AREA_VALIDATION.md).
+
 ## Single-owner session boundary — 11 December 2026
 
 Build the first LIVE identity layer as a separate, single-owner API session service rather than extending synthetic `owner_demo` assertions or accepting a caller-supplied organization header. The API requires its server-to-server token in addition to the human credential; keep that token out of browser code. Use an scrypt password verifier, opaque HMAC-hashed session tokens, a host-only Secure/HttpOnly/SameSite=Strict cookie, exact HTTPS Origin and CSRF for mutations, idle/absolute expiry, bounded failed-login delay, and a private auth database distinct from both case databases. Make malformed-login responses generic and non-cacheable. Do not store plaintext passwords, cookies, CSRF tokens, or raw client addresses in SQLite.

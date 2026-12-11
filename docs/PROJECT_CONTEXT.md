@@ -1,5 +1,11 @@
 # ForestProof — canonical project context
 
+## Latest Operation Living Earth extension — area-bound import — 11 December 2026
+
+The separate worktree branch `codex/operation-living-earth-area-validator` is building on the source-bound LIVE import candidate PR #75, without changing the Explore release candidate PR #67 or the original checkout. It pins canonical WGS84 area geometry and its digest in source-policy schema v2, and requires a code-trusted validator for the exact source/product/validator/version tuple. Historical v1 policies remain readable, but cannot authorize new LIVE imports. The same empty-by-default validator registry is used for import, owner reads, and encrypted recovery; recovery reruns the exact validator on retained source bytes. No real source validator is registered yet, so production import remains closed.
+
+Local Python 3.12 verification passed: 61 worker tests; all 198 API tests completed (188 passed, 10 platform skips); 18 recovery tests ran (10 passed, 8 Windows-only skips); compileall passed. Hosted CI is pending. This is a code trust and containment foundation, not a verified official boundary or source approval. No source was queried, no genuine record was imported, and no live feed, merge, deployment, publication or charge was activated. See the [area and validator contract](LIVE_AREA_VALIDATION.md) and [current execution status](../execution/CURRENT_STATUS.md).
+
 ## Operation Living Earth — current operational state — 11 December 2026
 
 The owner approved implementation of the “Operation Living Earth” vision. Keep draft PR #67 as its separate Explore release candidate. Draft PRs #68–#70 build the disabled queue, source-policy registry, and fixture-only receipt pipeline. Draft PR #71 adds the API session foundation; PR #72 adds same-origin web sign-in and a server-side session proxy. Draft [PR #73](https://github.com/thegodmustwin/forestproof/pull/73), `codex/operation-living-earth-live-case-store`, adds an explicitly gated, isolated, empty single-owner LIVE SQLite case store on top of #72. Draft [PR #74](https://github.com/thegodmustwin/forestproof/pull/74), `codex/operation-living-earth-recovery`, adds a manual encrypted recovery bundle stacked on #73. None of these operational candidates changes or widens PR #67.

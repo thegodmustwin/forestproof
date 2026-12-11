@@ -38,6 +38,12 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 from services.worker.source_policy import PolicyError, SourcePolicy
 from services.worker.source_receipts import ReceiptIntegrityError, SourceReceipt
+from services.worker.area_geometry import geometry_is_within_area
+from services.worker.trusted_validators import (
+    TrustedSourceValidatorRegistry,
+    TrustedValidatorError,
+    configured_live_source_validators,
+)
 
 
 MAGIC = b"FPLB1\x00"
@@ -372,8 +378,15 @@ def _validate_normalized_observation(value: object) -> dict[str, object]:
     return value
 
 
-def _validate_live_import_links(case_data: bytes, queue_data: bytes, policy_data: bytes) -> None:
-    """Verify imported LIVE rows against their job, receipt, and exact policy."""
+def _validate_live_import_links(
+    case_data: bytes,
+    queue_data: bytes,
+    policy_data: bytes,
+    *,
+    validators: TrustedSourceValidatorRegistry | None = None,
+) -> None:
+    """Re-run the shared trusted validator against each exact restored receipt."""
+    trusted_validators = validators if validators is not None else configured_live_source_validators()
     case_db = sqlite3.connect(":memory:")
     queue_db = sqlite3.connect(":memory:")
     policy_db = sqlite3.connect(":memory:")
@@ -459,6 +472,10 @@ def _validate_live_import_links(case_data: bytes, queue_data: bytes, policy_data
                 )
             except (TypeError, ValueError, json.JSONDecodeError) as error:
                 raise RecoveryError("A LIVE normalized source record is invalid.") from error
+            if (policy.schema_version != 2 or policy.area_geometry is None
+                    or not geometry_is_within_area(policy.area_geometry, normalized_value["geometry"])):
+                raise RecoveryError("A LIVE observation is outside its exact versioned approved area.")
+            trusted_validators.validate(receipt, normalized_value)
             if (
                 canonical_normalized != normalized_json
                 or not hmac.compare_digest(hashlib.sha256(normalized_json.encode("utf-8")).hexdigest(), normalized_sha256)
@@ -498,7 +515,8 @@ def _validate_live_import_links(case_data: bytes, queue_data: bytes, policy_data
                 or bytes_used < receipt.payload_bytes
             ):
                 raise RecoveryError("A LIVE observation does not match its normalized receipt lineage.")
-    except (PolicyError, ReceiptIntegrityError, sqlite3.Error, TypeError, ValueError, UnicodeError) as error:
+    except (PolicyError, ReceiptIntegrityError, TrustedValidatorError, sqlite3.Error,
+            TypeError, ValueError, UnicodeError) as error:
         if isinstance(error, RecoveryError):
             raise
         raise RecoveryError("LIVE import lineage could not be verified.") from error
