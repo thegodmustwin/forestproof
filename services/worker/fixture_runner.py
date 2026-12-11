@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Callable, Mapping
+from typing import Any, Callable, Mapping
 
 from services.worker.ingestion_queue import BudgetExceeded, Job, JobQueue
 from services.worker.source_policy import PolicyDenied, PolicyError, PolicySnapshot, SourcePolicyRegistry
@@ -35,6 +35,7 @@ class FixtureArtifact:
     product_id: str = "fixture-product-v1"
     area_id: str = "fixture-area-v1"
     area_sha256: str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    normalized_observation: Mapping[str, Any] | None = None
 
 
 class FixtureRunner:
@@ -226,6 +227,7 @@ class FixtureRunner:
                 quality_checks=artifact.quality_checks,
                 media_type=artifact.media_type,
                 payload=artifact.payload,
+                normalized_observation=artifact.normalized_observation,
             )
         except ReceiptError:
             return self.queue.fail(job.id, token, error_code="RECEIPT_INVALID", retryable=False)
@@ -247,9 +249,11 @@ class FixtureRunner:
                 job.id,
                 token,
                 result={
+                    "execution_mode": "FIXTURE",
                     "receipt_id": receipt.receipt_id,
                     "receipt_sha256": receipt.envelope_sha256(),
                     "quality_status": receipt.quality_status,
+                    "normalized_sha256": receipt.normalized_observation_sha256,
                 },
                 receipt=receipt,
                 max_storage_bytes=current_policy.policy.max_storage_bytes,

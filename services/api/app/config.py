@@ -23,6 +23,9 @@ class Settings:
     owner_session_pepper: str | None = field(default=None, repr=False)
     live_enabled: bool = False
     live_case_store_enabled: bool = False
+    live_import_enabled: bool = False
+    live_worker_database_path: Path | None = None
+    live_source_policy_database_path: Path | None = None
     demo_evidence_directory: Path | None = None
 
 
@@ -60,5 +63,8 @@ def get_settings() -> Settings:
         owner_session_pepper=os.getenv("FORESTPROOF_OWNER_SESSION_PEPPER"),
         live_enabled=(mode == "live" and os.getenv("FORESTPROOF_LIVE_ENABLED", "false").lower() == "true"),
         live_case_store_enabled=(mode == "live" and os.getenv("FORESTPROOF_LIVE_CASE_STORE_ENABLED", "false").lower() == "true"),
+        live_import_enabled=(mode == "live" and os.getenv("FORESTPROOF_LIVE_IMPORT_ENABLED", "false").lower() == "true"),
+        live_worker_database_path=Path(os.getenv("FORESTPROOF_LIVE_WORKER_SQLITE_PATH", root / "data" / "private" / "live-worker.sqlite3")),
+        live_source_policy_database_path=Path(os.getenv("FORESTPROOF_LIVE_POLICY_SQLITE_PATH", root / "data" / "private" / "live-source-policy.sqlite3")),
         demo_evidence_directory=demo_evidence_directory,
     )

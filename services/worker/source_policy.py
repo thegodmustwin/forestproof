@@ -19,6 +19,8 @@ from pathlib import Path
 from typing import Any, Mapping
 from urllib.parse import urlsplit
 
+from services.worker.private_storage import ensure_private_sqlite_path
+
 
 _SCHEMA_VERSION = 1
 _APPLICATION_ID = 0x46505750
@@ -378,7 +380,7 @@ class SourcePolicyRegistry:
             raise ValueError("Policy registry must be separate from DEMO and worker queue storage.")
 
     def _connect(self) -> sqlite3.Connection:
-        self.database.parent.mkdir(parents=True, exist_ok=True)
+        ensure_private_sqlite_path(self.database)
         connection = sqlite3.connect(self.database, timeout=5, isolation_level=None)
         connection.execute("PRAGMA busy_timeout = 5000")
         return connection

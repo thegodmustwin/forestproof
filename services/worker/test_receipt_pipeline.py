@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import sqlite3
 from datetime import datetime, timezone
 
@@ -8,7 +9,7 @@ import pytest
 from services.worker.fixture_runner import FixtureArtifact, FixtureRunner
 from services.worker.ingestion_queue import CheckpointConflict, JobQueue, QueueError
 from services.worker.source_policy import PolicyDenied, SourcePolicy, SourcePolicyRegistry
-from services.worker.source_receipts import ReceiptIntegrityError, SourceReceipt, SourceReceiptStore
+from services.worker.source_receipts import ReceiptError, ReceiptIntegrityError, SourceReceipt, SourceReceiptStore
 
 
 NOW = datetime(2026, 12, 11, 14, 0, tzinfo=timezone.utc)
@@ -70,7 +71,7 @@ def policy_mapping(**overrides) -> dict:
 
 def setup_pipeline(tmp_path, *, policy_overrides=None):
     private = tmp_path / "private"
-    private.mkdir()
+    private.mkdir(mode=0o700)
     queue_path = private / "worker.sqlite3"
     queue = JobQueue(queue_path, clock=lambda: NOW)
     queue.prepare()
@@ -128,6 +129,7 @@ def test_fixture_runner_commits_receipt_checkpoint_and_job_together(tmp_path):
     assert completed.status == "SUCCEEDED"
     assert completed.requests_used == 1
     assert completed.bytes_used == len(PAYLOAD)
+    assert completed.result["execution_mode"] == "FIXTURE"
     assert completed.result["quality_status"] == "PASS"
     assert receipts.summary() == {"receipt_count": 1, "retained_payload_bytes": len(PAYLOAD)}
     receipt = receipts.get(completed.result["receipt_id"])
@@ -288,3 +290,49 @@ def test_receipt_cannot_be_committed_without_charged_retrieval(tmp_path):
 
     assert queue.get_job(queued.id).status == "LEASED"
     assert receipts.summary()["receipt_count"] == 0
+
+
+def test_v2_receipt_binds_a_normalized_observation_and_rejects_sensitive_keys():
+    normalized = {"schema_version": 1, "classification": "SOURCE_CLASS"}
+    receipt = SourceReceipt.create(
+        source_id=SOURCE_ID,
+        product_id=PRODUCT_ID,
+        area_id=AREA_ID,
+        area_sha256=AREA_SHA256,
+        source_record_id="observation-normalized-1",
+        source_version="provider-revision-1",
+        observed_at="2026-12-10T11:30:00Z",
+        acquired_at="2026-12-11T14:00:00Z",
+        policy_id=POLICY_ID,
+        policy_revision=1,
+        policy_sha256="c" * 64,
+        validator_id="fixture-validator",
+        validator_version="v1",
+        quality_status="PASS",
+        quality_checks=("FIXTURE_SHAPE_VALID",),
+        media_type="application/json",
+        payload=PAYLOAD,
+        normalized_observation=normalized,
+    )
+
+    assert receipt.as_dict()["schema_version"] == 2
+    assert receipt.normalized_observation == normalized
+    restored = SourceReceipt.from_stored(receipt.canonical_json(), receipt.payload, receipt.envelope_sha256())
+    assert restored.normalized_observation == normalized
+    assert restored.normalized_observation_sha256 == receipt.normalized_observation_sha256
+
+    altered = {**receipt.as_dict(), "normalized_observation": {**normalized, "classification": "ALTERED"}}
+    altered_json = json.dumps(altered, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    with pytest.raises(ReceiptIntegrityError, match="envelope digest"):
+        SourceReceipt.from_stored(altered_json, receipt.payload, receipt.envelope_sha256())
+
+    with pytest.raises(ReceiptError, match="prohibited field"):
+        SourceReceipt.create(
+            source_id=SOURCE_ID, product_id=PRODUCT_ID, area_id=AREA_ID, area_sha256=AREA_SHA256,
+            source_record_id="observation-secret-1", source_version="provider-revision-1",
+            observed_at="2026-12-10T11:30:00Z", acquired_at="2026-12-11T14:00:00Z",
+            policy_id=POLICY_ID, policy_revision=1, policy_sha256="c" * 64,
+            validator_id="fixture-validator", validator_version="v1", quality_status="PASS",
+            quality_checks=("FIXTURE_SHAPE_VALID",), media_type="application/json", payload=PAYLOAD,
+            normalized_observation={"api_key": "never-allowed"},
+        )

@@ -1,6 +1,20 @@
 # Next Actions
 
-## Current priority — recoverable LIVE data path and bounded source qualification — 11 December 2026
+## Current priority — review the source-bound LIVE import candidate — 11 December 2026
+
+The local branch `codex/operation-living-earth-live-import` extends draft PR #74 with a default-off authenticated import boundary and v2 recovery lineage checks. Its local API, worker and recovery checks pass, but hosted CI and code review have not yet run. No provider adapter or real source approval exists.
+
+1. Review the complete #73 → #74 → import stack and run hosted CI on the candidate before merge. Keep Explore PR #67 separate.
+2. Build an approved area registry that stores the exact reviewed geometry alongside its digest, then require source-specific validation to prove every imported record is within that area. Register/allowlist a validator version and make its quality checks auditable; a receipt's `PASS` label alone is not independent scientific validation.
+3. Continue qualifying one exact source/product/area in parallel: native eligibility, repeated usable observations, latency, terms, attribution, access, quota, cost and retention/publication rights. No external feed or paid service is authorized by this code.
+4. Implement retention expiry/deletion and withdrawal handling across the case store, receipt ledger, worker database, backups and exports before retaining genuine records. Current behavior blocks exposure after expiry but does not purge stored copies.
+5. Add private evidence upload and reproducible dossier reconstruction, then exercise an actual v2 import bundle through the Linux recovery tool and restore it to a separately controlled destination. Confirm source receipt and ledger hashes survive; do not activate the restored service automatically.
+6. Only after source, area, cost/terms, owner identity, storage, validator, retention and recovery gates pass, build the source adapter and bounded scheduler. Demonstrate repeat ingestion, idempotent replay, stale/unavailable handling, audit, and emergency stop using a reviewed real source.
+7. Complete one genuine owner review, recorded response, dated follow-up and recoverable dossier. Then build a separate public projector that exposes only source-authorized fields and verified attribution, freshness, uncertainty, withdrawal and cache behavior.
+
+The public site remains a research preview; the owner-only live pilot and public live monitoring are NOT READY. No user action is needed for the local implementation work; qualification, provider setup or server work will require separate verified access/authority at their own gates.
+
+## Previous priority — recoverable LIVE data path and bounded source qualification — 11 December 2026 (superseded above)
 
 Draft [PR #74](https://github.com/thegodmustwin/forestproof/pull/74), `codex/operation-living-earth-recovery`, is stacked on [PR #73](https://github.com/thegodmustwin/forestproof/pull/73). It adds a manual Linux-only encrypted bundle for the complete LIVE case/follow-up store, owner-auth sessions/audit, queue and source receipts, policy revisions, private evidence, provisioned API/web secrets, and secret-free runtime configuration. Restore validates the payload, stages into a new private directory, revokes captured sessions, and never activates or transfers the data. Windows Python 3.12 compileall and diff checks pass; the focused suite ran 15 tests, seven passed and eight Linux-only cases skipped. Initial hosted run [48790765552](https://github.com/thegodmustwin/forestproof/actions/runs/48790765552) exposed an incomplete queue fixture; six recovery tests errored before bundle creation while the other six jobs passed. The fixture was expanded to the application schema. Follow-up hosted run [48794247128](https://github.com/thegodmustwin/forestproof/actions/runs/48794247128) ran all 15 Linux recovery cases: 14 passed and one no-overwrite test failed because it supplied an invalid five-byte envelope, which the writer correctly rejected before reaching the overwrite check. The test now uses a valid encrypted envelope to isolate no-overwrite behavior. Corrected hosted run [48794915073](https://github.com/thegodmustwin/forestproof/actions/runs/48794915073) passed all seven workflow jobs, including all 15 Linux recovery cases. The candidate is unmerged and undeployed.
 

@@ -118,6 +118,31 @@ CREATE TABLE IF NOT EXISTS audit_events (
 CREATE INDEX IF NOT EXISTS idx_audit_aggregate ON audit_events(aggregate_type, aggregate_id, occurred_at ASC);
 """
 
+LIVE_IMPORT_SCHEMA = """
+CREATE TABLE IF NOT EXISTS live_import_ledger (
+  observation_id TEXT PRIMARY KEY REFERENCES observations(id),
+  job_id TEXT NOT NULL UNIQUE,
+  receipt_id TEXT NOT NULL UNIQUE,
+  receipt_sha256 TEXT NOT NULL,
+  policy_id TEXT NOT NULL,
+  policy_revision INTEGER NOT NULL CHECK (policy_revision > 0),
+  policy_sha256 TEXT NOT NULL,
+  area_id TEXT NOT NULL,
+  area_sha256 TEXT NOT NULL,
+  source_record_id TEXT NOT NULL,
+  source_version TEXT NOT NULL,
+  normalized_sha256 TEXT NOT NULL,
+  normalized_json TEXT NOT NULL,
+  record_key_kind TEXT NOT NULL CHECK (record_key_kind IN ('PROVIDER_NATIVE', 'DERIVED_CELL')),
+  imported_by TEXT NOT NULL,
+  imported_at TEXT NOT NULL
+);
+CREATE TRIGGER IF NOT EXISTS live_import_ledger_no_update BEFORE UPDATE ON live_import_ledger
+BEGIN SELECT RAISE(ABORT, 'LIVE import lineage is append-only'); END;
+CREATE TRIGGER IF NOT EXISTS live_import_ledger_no_delete BEFORE DELETE ON live_import_ledger
+BEGIN SELECT RAISE(ABORT, 'LIVE import lineage is append-only'); END;
+"""
+
 
 VALID_TRANSITIONS = {
     "NEW": {"UNDER_REVIEW"},
@@ -130,7 +155,9 @@ VALID_TRANSITIONS = {
 }
 
 _LIVE_DATABASE_APPLICATION_ID = 0x4650574C
-_LIVE_DATABASE_SCHEMA_VERSION = 1
+_LIVE_DATABASE_SCHEMA_VERSION = 2
+_LIVE_IMPORT_TABLE = "live_import_ledger"
+_LIVE_IMPORT_TRIGGERS = {"live_import_ledger_no_update", "live_import_ledger_no_delete"}
 
 
 class Store:
@@ -259,14 +286,31 @@ class Store:
                 raise RuntimeError("LIVE database has an unexpected application identity")
             if application_id == 0 and user_tables:
                 raise RuntimeError("Refusing to adopt an unmarked database as LIVE case storage")
-            if application_id == _LIVE_DATABASE_APPLICATION_ID and schema_version != _LIVE_DATABASE_SCHEMA_VERSION:
+            if application_id == 0 and schema_version != 0:
+                raise RuntimeError("Refusing to adopt an unmarked database with an unexpected schema version")
+            if application_id == _LIVE_DATABASE_APPLICATION_ID and schema_version not in {1, _LIVE_DATABASE_SCHEMA_VERSION}:
                 raise RuntimeError("LIVE database schema version is unsupported")
             if existed and application_id == _LIVE_DATABASE_APPLICATION_ID:
                 integrity = connection.execute("PRAGMA quick_check").fetchone()[0]
                 if integrity != "ok":
                     raise RuntimeError("LIVE database integrity check failed")
+                if schema_version == _LIVE_DATABASE_SCHEMA_VERSION:
+                    tables = {row[0] for row in connection.execute(
+                        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"
+                    )}
+                    triggers = {row[0] for row in connection.execute(
+                        "SELECT name FROM sqlite_master WHERE type = 'trigger'"
+                    )}
+                    if _LIVE_IMPORT_TABLE not in tables or not _LIVE_IMPORT_TRIGGERS.issubset(triggers):
+                        raise RuntimeError("LIVE import lineage schema is incomplete")
             connection.execute("PRAGMA journal_mode = WAL")
             connection.executescript(SCHEMA)
+            if application_id == _LIVE_DATABASE_APPLICATION_ID and schema_version == 1:
+                connection.executescript("BEGIN IMMEDIATE;\n" + LIVE_IMPORT_SCHEMA +
+                                         f"\nPRAGMA user_version = {_LIVE_DATABASE_SCHEMA_VERSION};\nCOMMIT;")
+            elif application_id == 0:
+                connection.executescript("BEGIN IMMEDIATE;\n" + LIVE_IMPORT_SCHEMA +
+                                         f"\nPRAGMA user_version = {_LIVE_DATABASE_SCHEMA_VERSION};\nCOMMIT;")
             connection.execute(f"PRAGMA application_id = {_LIVE_DATABASE_APPLICATION_ID}")
             connection.execute(f"PRAGMA user_version = {_LIVE_DATABASE_SCHEMA_VERSION}")
             connection.commit()
@@ -390,6 +434,130 @@ class Store:
             if observation is None:
                 raise HTTPException(status_code=404, detail="Observation not found")
             return observation
+
+    def import_live_observation(self, observation: dict[str, Any], lineage: dict[str, Any]) -> tuple[dict[str, Any], bool]:
+        """Atomically add one prevalidated LIVE observation and immutable lineage."""
+        if self.settings.mode != "live" or not self._live_store_ready():
+            raise RuntimeError("LIVE import requires the authenticated isolated case store")
+        required_lineage = {
+            "job_id", "receipt_id", "receipt_sha256", "policy_id", "policy_revision", "policy_sha256",
+            "area_id", "area_sha256", "source_record_id", "source_version", "normalized_sha256",
+            "normalized_json", "record_key_kind", "imported_by", "imported_at",
+        }
+        if set(lineage) != required_lineage:
+            raise ValueError("Validated LIVE import lineage has an unsupported shape")
+        if observation.get("raw_evidence_ref") != lineage["receipt_id"]:
+            raise ValueError("LIVE observation must reference its verified source receipt")
+        normalized_digest = hashlib.sha256(lineage["normalized_json"].encode("utf-8")).hexdigest()
+        if normalized_digest != lineage["normalized_sha256"]:
+            raise ValueError("LIVE normalized record digest is inconsistent")
+
+        columns = (
+            "id", "organization_id", "source_id", "source_product", "source_record_id", "observation_type",
+            "classification", "confidence_value", "confidence_meaning", "spatial_resolution_meters",
+            "observed_at", "published_at", "ingested_at", "processing_version", "forest_classification",
+            "quality_flags_json", "geometry_json", "raw_evidence_ref", "created_at",
+        )
+        if set(observation) != set(columns) - {"quality_flags_json", "geometry_json"} | {"quality_flags", "geometry"}:
+            raise ValueError("Validated LIVE observation has an unsupported shape")
+        if observation["organization_id"] != "forestproof-live-owner":
+            raise ValueError("LIVE import must remain in the single-owner organization")
+        with self._lock, self._connection() as connection:
+            prior = connection.execute(
+                "SELECT * FROM live_import_ledger WHERE job_id = ?", (lineage["job_id"],)
+            ).fetchone()
+            if prior is not None:
+                existing_lineage = dict(prior)
+                if any(existing_lineage[key] != value for key, value in lineage.items() if key != "imported_at"):
+                    raise HTTPException(status_code=409, detail="This worker job was already imported with different evidence.")
+                current = self._row(connection.execute(
+                    "SELECT * FROM observations WHERE id = ?", (existing_lineage["observation_id"],)
+                ).fetchone())
+                if current is None:
+                    raise RuntimeError("LIVE import lineage points to a missing observation")
+                connection.commit()
+                return current, False
+
+            collision = connection.execute(
+                "SELECT id FROM observations WHERE source_id = ? AND source_record_id = ? AND processing_version = ?",
+                (observation["source_id"], observation["source_record_id"], observation["processing_version"]),
+            ).fetchone()
+            if collision is not None:
+                raise HTTPException(status_code=409, detail="This source version is already represented by another import.")
+
+            connection.execute(
+                """INSERT INTO observations (
+                    id, organization_id, source_id, source_product, source_record_id,
+                    observation_type, classification, confidence_value, confidence_meaning,
+                    spatial_resolution_meters, observed_at, published_at, ingested_at,
+                    processing_version, forest_classification, quality_flags_json,
+                    geometry_json, raw_evidence_ref, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    observation["id"], observation["organization_id"], observation["source_id"],
+                    observation["source_product"], observation["source_record_id"], observation["observation_type"],
+                    observation["classification"], observation["confidence_value"], observation["confidence_meaning"],
+                    observation["spatial_resolution_meters"], observation["observed_at"], observation["published_at"],
+                    observation["ingested_at"], observation["processing_version"], observation["forest_classification"],
+                    json.dumps(observation["quality_flags"], sort_keys=True, separators=(",", ":")),
+                    json.dumps(observation["geometry"], sort_keys=True, separators=(",", ":")),
+                    observation["raw_evidence_ref"], observation["created_at"],
+                ),
+            )
+            connection.execute(
+                """INSERT INTO live_import_ledger (
+                    observation_id, job_id, receipt_id, receipt_sha256, policy_id, policy_revision, policy_sha256,
+                    area_id, area_sha256, source_record_id, source_version, normalized_sha256, normalized_json,
+                    record_key_kind, imported_by, imported_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    observation["id"], lineage["job_id"], lineage["receipt_id"], lineage["receipt_sha256"],
+                    lineage["policy_id"], lineage["policy_revision"], lineage["policy_sha256"], lineage["area_id"],
+                    lineage["area_sha256"], lineage["source_record_id"], lineage["source_version"],
+                    lineage["normalized_sha256"], lineage["normalized_json"], lineage["record_key_kind"],
+                    lineage["imported_by"], lineage["imported_at"],
+                ),
+            )
+            self._audit(
+                connection, observation["organization_id"], "OBSERVATION", observation["id"],
+                "LIVE_OBSERVATION_IMPORTED", lineage["imported_by"],
+                {"job_id": lineage["job_id"], "receipt_id": lineage["receipt_id"],
+                 "policy_id": lineage["policy_id"], "policy_revision": lineage["policy_revision"]},
+            )
+            connection.commit()
+            created = self._row(connection.execute(
+                "SELECT * FROM observations WHERE id = ?", (observation["id"],)
+            ).fetchone())
+            if created is None:
+                raise RuntimeError("LIVE observation disappeared after its import transaction")
+            return created, True
+
+    def get_live_import_lineage(self, observation_id: str) -> dict[str, Any] | None:
+        if self.settings.mode != "live":
+            return None
+        with self._connection() as connection:
+            row = connection.execute(
+                "SELECT * FROM live_import_ledger WHERE observation_id = ?", (observation_id,)
+            ).fetchone()
+            return dict(row) if row is not None else None
+
+    def get_live_import_lineage_by_job(self, job_id: str) -> dict[str, Any] | None:
+        if self.settings.mode != "live":
+            return None
+        with self._connection() as connection:
+            row = connection.execute(
+                "SELECT * FROM live_import_ledger WHERE job_id = ?", (job_id,)
+            ).fetchone()
+            return dict(row) if row is not None else None
+
+    def live_import_storage_bytes(self) -> int:
+        if self.settings.mode != "live":
+            return 0
+        with self._connection() as connection:
+            row = connection.execute(
+                "SELECT COALESCE(SUM(length(normalized_json)), 0) FROM live_import_ledger"
+            ).fetchone()
+            return int(row[0])
 
     def create_case(self, organization_id: str, observation_id: str, title: str, owner_organization: str,
                     reviewer: str | None, actor: str | None = None) -> dict[str, Any]:
