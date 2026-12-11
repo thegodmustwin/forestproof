@@ -1,5 +1,15 @@
 # Current Status
 
+## Operation Living Earth source-policy gate — 11 December 2026
+
+Draft [PR #69](https://github.com/thegodmustwin/forestproof/pull/69) adds the second operational foundation on top of queue draft [PR #68](https://github.com/thegodmustwin/forestproof/pull/68), which is stacked on the unchanged Explore candidate [PR #67](https://github.com/thegodmustwin/forestproof/pull/67). PR #69 adds a versioned, append-only SQLite registry with exact provider/product/area and area-digest binding; approval and validity checks; and fields for rights, coverage, access, attribution, retention/publication, cost/quota, expiry, budgets and approval metadata. It rejects secret-like fields and duplicate JSON keys and checks registry integrity.
+
+The combined queue/policy suite passed 34 cases locally on Python 3.13. The full shared workflow passed on PR #68 head 9f03c63 (https://github.com/thegodmustwin/forestproof/actions/runs/48726455956) and PR #69 head 93c1aa3 (https://github.com/thegodmustwin/forestproof/actions/runs/48729658175). Both remain draft and unmerged. No provider request or deployment occurred.
+
+The registry is empty and not connected to queue claims. Evidence URLs/hashes are operator assertions rather than authenticated source documents; approval actor identity is not authenticated; source geometry is not independently checked; and recorded budgets/deletion duties are not enforced. There is no scheduler, adapter, immutable LIVE receipt store, production owner identity, isolated LIVE case store, production recovery or public live projection. Existing RADD/OPERA receipt rehearsals remain offline and disconnected.
+
+Next build a private immutable receipt envelope/store and fixture-only runner, then integrate policy authorization before queue claims and commit a validated receipt atomically with its source checkpoint. Keep fixtures provider-free. The full staged acceptance sequence is in [Operation Living Earth](../docs/OPERATION_LIVING_EARTH.md) and [next actions](NEXT_ACTIONS.md).
+
 ## Operation Living Earth queue foundation — 11 December 2026
 
 The owner authorized an ambitious implementation campaign while keeping external activations gated. Pushed branch `codex/operation-living-earth-queue` starts from reviewed PR #67 candidate commit `6887bfe` and is open as draft [PR #68](https://github.com/thegodmustwin/forestproof/pull/68). PR #67’s branch and pull request were not changed. The new branch adds a standard-library, file-backed SQLite queue in `services/worker/ingestion_queue.py` and a test suite in `services/worker/test_queue.py`. It defaults to disabled; rejects the default/configured DEMO database; accepts only bounded, non-secret job metadata; provides idempotency, expiring worker leases, request/byte budgets, bounded exponential retries, dead letters, explicit cancellation/replay, emergency disablement, append-only lifecycle audit events, and source/product/area compare-and-swap checkpoints that commit atomically with successful jobs. A sanitized CLI reports queue counts only.

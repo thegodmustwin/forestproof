@@ -1,5 +1,19 @@
 # Next Actions
 
+## Current priority — policy, receipts and replayable acquisition — 11 December 2026
+
+The operational work is a three-step review stack: Explore candidate PR #67, durable queue PR #68, and source-policy PR #69. PR #68 and #69 are open draft PRs and their latest hosted workflows passed (https://github.com/thegodmustwin/forestproof/actions/runs/48726455956 and https://github.com/thegodmustwin/forestproof/actions/runs/48729658175). Thirty-four combined local queue/policy cases passed on Python 3.13. No source or host was activated.
+
+1. Review PRs #67, #68 and #69 in stack order. CI passing is evidence about the tested code, not approval to merge or launch.
+2. Build an immutable private source-receipt envelope/store and a fixture-only runner. Preserve source/product/area identity, exact source version and permitted bytes/reference, hashes, observation/acquisition times, processing identity, quality results, and the policy revision used. Identical receipts must be idempotent; changed source versions must append rather than overwrite.
+3. Integrate policy authorization before queue claim; enforce request/byte limits while retrieving fixtures; validate the receipt; persist it; then commit the source checkpoint atomically. Exercise restart, duplicate, changed revision, partial transfer, expired policy, cancellation and exhausted budgets with local fixtures only.
+4. Then implement person-level owner authentication and explicit LIVE database/evidence paths with migrations and fail-closed DEMO/LIVE separation. The existing owner_demo gateway is synthetic, not production identity.
+5. Extend encrypted backup/restore to the future LIVE store and permitted receipt objects; prove recovery in an independently controlled destination.
+6. Continue source/product/area qualification one at a time. NASA DIST-HLS remains first to qualify, not selected or active. Establish repeat useful coverage, exact rights, access, costs/quota, source lag and area suitability before ingestion.
+7. After those gates, complete one genuine owner review → response → dated follow-up → dossier; then build and approve the public projection and state-derived Mission Control.
+
+No task below this point changes the boundary above: the current public research preview is not a live-monitoring service.
+
 ## Current priority — Operation Living Earth engineering — 11 December 2026
 
 The first independent operational component is pushed on branch `codex/operation-living-earth-queue` as draft [PR #68](https://github.com/thegodmustwin/forestproof/pull/68), based on PR #67 candidate commit `6887bfe`. It adds a disabled-by-default durable queue. Fourteen tests pass locally; the Python 3.12 queue job and full shared workflow pass at `2f8300a` ([run](https://github.com/thegodmustwin/forestproof/actions/runs/48724937267)). PR #67 remains untouched; neither PR has been merged or deployed.

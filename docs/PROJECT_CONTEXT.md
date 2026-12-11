@@ -1,5 +1,13 @@
 # ForestProof — canonical project context
 
+## Operation Living Earth — current operational state — 11 December 2026
+
+The owner approved implementation of the “Operation Living Earth” vision. Keep draft PR #67 as its separate Explore release candidate. Draft PR #68 adds a disabled-by-default durable SQLite worker queue. Draft PR #69 is stacked on #68 and adds an append-only, versioned source-policy registry that binds exact provider/product/area identity and an area digest to recorded rights, coverage, access, cost/quota, attribution, retention/publication, budgets, validity and approval evidence. PR #67 remains unchanged.
+
+The combined queue/policy suite passed 34 cases locally on Python 3.13. The full shared workflow passed for PR #68 (https://github.com/thegodmustwin/forestproof/actions/runs/48726455956) and PR #69 (https://github.com/thegodmustwin/forestproof/actions/runs/48729658175). PRs #67, #68 and #69 are open drafts; none is merged or deployed.
+
+This is not yet an ingestion service. The policy registry is empty and not connected to queue authorization; entered evidence references are unverified assertions; approval identity, geometry verification and runtime budget enforcement are absent. No scheduler, source adapter, immutable LIVE receipt store, production owner identity, isolated LIVE case store, independent production recovery or public live alert projection exists. No source, payment or provider request was activated. The next build is a private receipt envelope/store and fixture-only runner, then an atomic policy → queue → receipt → checkpoint path. See [Operation Living Earth](OPERATION_LIVING_EARTH.md), [current status](../execution/CURRENT_STATUS.md), and [next actions](../execution/NEXT_ACTIONS.md).
+
 ## Operation Living Earth campaign — 11 December 2026
 
 The owner approved implementation of the “Operation Living Earth” vision. The operational work is isolated on pushed branch `codex/operation-living-earth-queue`, based on the reviewed PR #67 candidate commit `6887bfe`, and is open as draft [PR #68](https://github.com/thegodmustwin/forestproof/pull/68). PR #67 itself remains unchanged. The first code slice is a disabled-by-default durable worker queue under `services/worker/ingestion_queue.py`: idempotent jobs, leases, bounded retry and request/byte budgets, atomic source checkpoints, emergency stop, replay and append-only lifecycle audit. Fourteen tests pass locally on Python 3.13; the pinned Python 3.12 queue job and full shared workflow passed at `2f8300a` ([run](https://github.com/thegodmustwin/forestproof/actions/runs/48724937267)). The branch is not merged or deployed.
