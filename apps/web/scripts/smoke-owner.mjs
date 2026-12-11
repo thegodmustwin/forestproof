@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { delimiter, join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { promisify } from "node:util";
 
@@ -35,6 +35,8 @@ const apiHeaders = { "X-Forestproof-Internal-Token": token, "X-Forestproof-Owner
 const apiBase = `http://127.0.0.1:${apiPort}`;
 const webBase = `http://127.0.0.1:${webPort}`;
 const apiDir = resolve(process.cwd(), "../../services/api");
+const repoRoot = resolve(process.cwd(), "../..");
+const apiPythonPath = [repoRoot, process.env.PYTHONPATH].filter(Boolean).join(delimiter);
 const python = process.env.FORESTPROOF_SMOKE_PYTHON || "python3";
 const realCatalog = process.env.FORESTPROOF_SMOKE_REAL_CATALOG === "1";
 const children = [];
@@ -67,7 +69,7 @@ async function waitFor(url, child, expectedStatus = 200) {
 try {
   const api = start(python, ["-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", String(apiPort)], {
     cwd: apiDir,
-    env: { ...process.env, FORESTPROOF_MODE: "owner_demo", FORESTPROOF_INTERNAL_API_TOKEN: token, FORESTPROOF_OWNER_SUBJECT: subject,
+    env: { ...process.env, PYTHONPATH: apiPythonPath, FORESTPROOF_MODE: "owner_demo", FORESTPROOF_INTERNAL_API_TOKEN: token, FORESTPROOF_OWNER_SUBJECT: subject,
       FORESTPROOF_SQLITE_PATH: join(temp, "demo.sqlite"), EVIDENCE_STORAGE_PATH: join(temp, "evidence"),
       FORESTPROOF_COPERNICUS_CATALOG_ENABLED: realCatalog ? "true" : "false",
       WEB_ORIGIN: gatewayPort === null ? webBase : `http://127.0.0.1:${gatewayPort}` },

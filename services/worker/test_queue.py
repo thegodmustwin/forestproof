@@ -325,7 +325,7 @@ def test_schema_version_is_recorded_and_future_schema_is_rejected(tmp_path):
         assert db.execute("PRAGMA user_version").fetchone()[0] == 2
 
     future_path = tmp_path / "future" / "queue.sqlite3"
-    future_path.parent.mkdir()
+    future_path.parent.mkdir(mode=0o700)
     with sqlite3.connect(future_path) as db:
         db.execute("PRAGMA user_version = 3")
     with pytest.raises(RuntimeError, match="newer than this worker supports"):
