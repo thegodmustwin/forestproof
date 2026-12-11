@@ -216,6 +216,9 @@ def test_live_case_store_flag_cannot_adopt_demo_or_unmarked_database(monkeypatch
     unmarked = tmp_path / "unmarked.sqlite3"
     with sqlite3.connect(unmarked) as connection:
         connection.execute("CREATE TABLE unrelated(value TEXT)")
+    if os.name == "posix":
+        # Reach the identity check; LIVE intentionally rejects broad file modes first.
+        unmarked.chmod(0o600)
     with pytest.raises(RuntimeError, match="unmarked database"):
         Store(replace(settings, database_path=unmarked)).prepare()
 
