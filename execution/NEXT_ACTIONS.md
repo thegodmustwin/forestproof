@@ -1,5 +1,18 @@
 # Next Actions
 
+## Current priority — complete and review retention inventory slice — 11 December 2026
+
+The independent retention inventory is under implementation on `codex/operation-living-earth-retention-inventory`, stacked on [PR #76](https://github.com/thegodmustwin/forestproof/pull/76). The first tool, `tools.live_retention.inventory`, accepts one encrypted recovery bundle and returns redacted aggregate counts after in-memory decryption and the existing recovery integrity/validator checks. It is read-only and never executes a purge.
+
+1. Finish review and hosted Linux verification for the inventory, particularly encrypted bundle creation/decryption, evidence-object reconciliation, exact retention deadlines, and the no-plaintext/no-mutation guarantee.
+2. Review the source-retention decision separately from the human-case retention decision. An expired source permission does not by itself decide whether a named human case, action, or audit event can be retained; determine how to represent legal holds and required provenance without keeping prohibited source bytes.
+3. Extend inventory to a controlled index of every encrypted recovery bundle, host snapshot, exported dossier and Environmental Memory object. Do not claim erasure until those copies are enumerated and the same withdrawal/expiry is propagated or the copy has expired.
+4. Only after the source terms and owner-approved policy define what may be removed, implement an explicit, authenticated, append-only deletion workflow with backup invalidation/expiry and a recovery proof. No deletion or source-data intake is authorized by this inventory PR.
+5. In parallel, qualify one exact alert source/product/area and its actual repeat coverage, access method, cost/quota, attribution, retention and redistribution rights. The production source-specific validator registry remains empty.
+6. After source, area, policy, owner identity and independent restore gates pass, carry one permitted genuine observation through owner review, response, dated follow-up, dossier reproduction and restore. Only then can an owner-only pilot be accepted; public projection needs a separate publication decision.
+
+The public site remains the research preview. The single-owner LIVE store is a code candidate, empty and not deployed. No real feed is active; full owner-only and public live launches remain NOT READY.
+
 ## Current priority — review area and source-validator candidate — 11 December 2026
 
 Draft [PR #76](https://github.com/thegodmustwin/forestproof/pull/76), stacked on PR #75, extends the source-bound import candidate without changing PR #67 or the original checkout. Local Python 3.12 checks pass: 61 worker tests, 198 API tests (188 passed, 10 platform skips), 18 recovery tests (10 passed, 8 Windows-only skips), and compileall. All seven hosted jobs passed on implementation commit `168d3f9` ([run 48829304655](https://github.com/thegodmustwin/forestproof/actions/runs/48829304655)); the PR shows current-head checks. Keep review separate from deployment or feed activation.

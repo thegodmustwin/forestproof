@@ -6,6 +6,12 @@ This campaign follows the owner’s 11 December 2026 direction in the “Operati
 
 ## Product north star
 
+### Retention and withdrawal must be observable before they are executable — 11 December 2026
+
+The current implementation adds `tools/live_retention/inventory.py` as a read-only reviewer for one encrypted LIVE recovery bundle. It authenticates and validates the bundle, decrypts into memory, reports aggregate receipt/policy deadlines and dependent case/evidence counts, checks evidence object digests, and prints a redacted report. It always plans zero changes. It is a preparation step for responsible expiry/withdrawal, not a deletion job.
+
+Separate permissions for source payloads, normalized records, metadata, human-authored cases and published projections. A change or withdrawal in source policy can make an observation unavailable immediately, but must not silently erase a human review or assert that old backup/export copies are gone. The current schemas make source receipt, policy, queue, and audit histories append-only; any future deletion design must state which payload is erased, which tombstone/provenance survives, what must be revalidated in recovery, and how every known backup/export receives the action. A single valid bundle cannot answer those questions for all copies.
+
 `permitted observation → source receipt → quality assessment → named human review → documented response → dated follow-up → later evidence → bounded assessment → recoverable dossier`
 
 The long-term asset is the permissioned, source-grounded history connecting observations, human decisions, actions, and follow-up. Owning satellites or rebuilding every detection algorithm is not the objective. Keep operating cost and retained data bounded; use a relational store and a small worker until measured workload proves they are inadequate.
