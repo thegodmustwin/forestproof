@@ -1,5 +1,11 @@
 # ForestProof — repository and system map
 
+## Operation Living Earth — durable worker queue — 11 December 2026
+
+The local `codex/operation-living-earth-queue` branch adds `services/worker/queue.py` and `services/worker/test_queue.py`. This separate operational branch is based on the reviewed PR #67 candidate (`6887bfe`) and does not widen or alter PR #67. The standard-library SQLite queue is file-backed, disabled by default, and refuses the configured/default DEMO database. It supports idempotent enqueue, bounded request and transfer budgets, expiring leases, bounded exponential retry, dead letters, cancellation and replay, emergency-disable lease revocation, append-only lifecycle audit events, and source/product/area compare-and-swap checkpoints committed atomically with successful jobs. The CLI exposes only initialization, sanitized status, and explicit queue enable/disable operations.
+
+Fourteen isolated local tests pass. The worker queue has not yet run hosted CI and is not connected to provider discovery, a scheduler, scientific validation, source receipts, the API, LIVE storage or publication. Queue enablement is not source permission or feed activation; do not configure a worker against a provider yet. See [the worker boundary](../services/worker/README.md) and [the operational build program](OPERATION_LIVING_EARTH.md).
+
 ## Release candidate and Sentinel-2 access evidence — 11 December 2026
 
 Draft [PR #67](https://github.com/thegodmustwin/forestproof/pull/67) publishes the `codex/release-candidate-20261211` integration of PR #65 followed by PR #66, preserving both dated documentation histories. Its current head `d9c132f` passed both hosted workflows, including the synthetic desktop/mobile exact-version browser path. Nothing is merged or deployed. The candidate recomputes the public archive's exact content digest and adds isolated browser coverage using test-only synthetic records. The archive remains disabled, and the digest is not an authenticity signature. See [the current bounded source report](SENTINEL2_BOUNDED_ACCESS_20261211.md) for the side-by-side Earth Search legacy/C1 query, small C1 object checks, terms/metadata discrepancy and remaining gates. The current implementation only selects the legacy collection; C1 has not been integrated or selected.

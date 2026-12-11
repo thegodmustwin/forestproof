@@ -1,5 +1,11 @@
 # FORESTPROOF Project Brain
 
+## Operation Living Earth — operational work begins — 11 December 2026
+
+The owner authorized building the larger operational vision. Keep draft PR #67 as its own Explore release candidate. A distinct local branch `codex/operation-living-earth-queue` starts from candidate commit `6887bfe` and adds the first real worker-engine component: a disabled-by-default file-backed SQLite queue with idempotency, budgets, leases, bounded retries, dead letters, transactional source checkpoints, emergency disablement, replay/cancellation, and append-only audit events. Fourteen Python 3.12 tests pass locally; hosted CI has not run for this branch. Nothing was pushed, merged or deployed, and no source/feed was activated.
+
+This queue does not yet have a scheduler, source adapter or receipt/object store; production authentication, isolated LIVE case storage, owner workflow, independent recovery and public live projection remain unfinished. The immediate next engineering step is to add an explicit source/area policy and immutable source-receipt contract, then run the queue test suite in CI. Continue with person-level owner identity and a separate LIVE database/evidence boundary before genuine case work. Do not enable provider retrieval until exact source/product/area rights, quality, quota/cost, retention, and owner policy are established. Full sequence: `docs/OPERATION_LIVING_EARTH.md`.
+
 ## Release stabilization and Sentinel-2 access — 11 December 2026
 
 The independent release review is directionally right: freeze feature expansion and finish a reviewable Explore release before adding speculative interfaces. The integrated `codex/release-candidate-20261211` branch is published as draft PR #67, based on PR #65 first and PR #66 second; both dated histories survived resolution of the three shared-document conflicts. PR #67 is the integration check target. PRs #65/#66 remain open drafts, no branch is merged, and Contabo is unchanged.

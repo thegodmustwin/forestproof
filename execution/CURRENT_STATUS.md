@@ -1,5 +1,13 @@
 # Current Status
 
+## Operation Living Earth queue foundation — 11 December 2026
+
+The owner authorized an ambitious implementation campaign while keeping external activations gated. I created local branch `codex/operation-living-earth-queue` from reviewed PR #67 candidate commit `6887bfe`. PR #67’s branch and pull request were not changed. The new branch adds a standard-library, file-backed SQLite queue in `services/worker/queue.py` and a test suite in `services/worker/test_queue.py`. It defaults to disabled; rejects the default/configured DEMO database; accepts only bounded, non-secret job metadata; provides idempotency, expiring worker leases, request/byte budgets, bounded exponential retries, dead letters, explicit cancellation/replay, emergency disablement, append-only lifecycle audit events, and source/product/area compare-and-swap checkpoints that commit atomically with successful jobs. A sanitized CLI reports queue counts only.
+
+**Verification:** 14 isolated queue tests and Python compilation passed locally on Python 3.12. Hosted CI has not yet run on this new branch. No source adapter, scheduler, provider request, receipt store, LIVE API, production identity, public projection, backup integration, Contabo change, merge or deployment exists. Enabling the queue by itself would not authorize or start a source.
+
+The separate [Operation Living Earth build program](../docs/OPERATION_LIVING_EARTH.md) records the full target, dependencies and evidence gates. Next: run the worker suite in hosted CI; define the source-policy and immutable receipt interfaces; then implement production owner identity and isolated LIVE storage as another independently reviewable slice. Keep PR #67 release review separate. Continue source/area qualification and owner recovery in parallel.
+
 ## Release candidate and bounded Sentinel-2 qualification — 11 December 2026
 
 The `codex/release-candidate-20261211` branch is published as draft [PR #67](https://github.com/thegodmustwin/forestproof/pull/67), combining PR #65 first and PR #66 second. The three shared-document conflicts were resolved while preserving both dated checkpoints. PR #67 is the single integration review/check target; PRs #65 and #66 remain separate drafts and are not merged. No merge or Contabo deployment occurred. The original `D:\FORESTPROOF` checkout remains separate with its existing local changes.
