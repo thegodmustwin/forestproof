@@ -21,7 +21,7 @@ The queue provides:
 - Source/product/area-bound compare-and-swap checkpoints. Advancing a checkpoint and marking a job complete share one SQLite transaction, so a stale concurrent run cannot silently move the cursor backward.
 - Append-only queue audit events for lifecycle and operator actions. Audit events contain identifiers and reason codes, not request contents or secrets.
 
-This is a tested queue component, not a running ingestion engine. It has no source adapter, scheduler, source terms registry, scientific validator, immutable source-receipt/object store, API integration, owner-authenticated control plane, LIVE case workflow, public projection, backup/restore integration or host deployment. Those are separate milestones described in [Operation Living Earth](../../docs/OPERATION_LIVING_EARTH.md). The queue's local tests use isolated fixtures and do not query any provider.
+This is a tested queue component, not a running ingestion engine. It has no source adapter, scheduler, source terms registry, scientific validator, connected LIVE source-receipt/object store, API integration, owner-authenticated control plane, LIVE case workflow, public projection, backup/restore integration or host deployment. Existing RADD fixture and historical OPERA receipt rehearsals are separate offline components and do not prove LIVE provenance. Those are separate milestones described in [Operation Living Earth](../../docs/OPERATION_LIVING_EARTH.md). The queue's local tests use isolated fixtures and do not query any provider.
 
 Run its tests from the repository root:
 

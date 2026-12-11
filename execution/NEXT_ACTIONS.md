@@ -2,9 +2,9 @@
 
 ## Current priority — Operation Living Earth engineering — 11 December 2026
 
-The first independent operational component is implemented on local branch `codex/operation-living-earth-queue`, based on PR #67 candidate commit `6887bfe`. It adds a disabled-by-default durable queue and 14 passing local tests. PR #67 remains untouched; neither branch has been merged or deployed.
+The first independent operational component is pushed on branch `codex/operation-living-earth-queue` as draft [PR #68](https://github.com/thegodmustwin/forestproof/pull/68), based on PR #67 candidate commit `6887bfe`. It adds a disabled-by-default durable queue. Fourteen tests pass locally; the Python 3.12 queue job and full shared workflow pass at `2f8300a` ([run](https://github.com/thegodmustwin/forestproof/actions/runs/48724937267)). PR #67 remains untouched; neither PR has been merged or deployed.
 
-1. Run the new worker queue suite in hosted Python 3.12 CI and review the implementation for state-transition, recovery and privacy issues. Keep the queue disabled and provider-free.
+1. Review draft PR #68 for state-transition, recovery, privacy and scope issues. Keep the queue disabled and provider-free.
 2. Add a source-policy contract that binds an exact provider/product/area to reviewed terms evidence, access path, attribution, retention/publication permissions, request/byte/storage budgets, expiry and explicit owner approval. No provider or area is approved by the existence of this schema.
 3. Add an immutable source-receipt contract and a fixture-only adapter/runner that demonstrates discovery → bounded retrieval → digest/size validation → receipt persistence → checkpoint commit. Test duplicates, revisions, partial transfers, restart, cancellation, expired policy and budget exhaustion. Do not make external requests in the test runner.
 4. In a separate reviewable slice, implement person-level owner authentication and an explicit LIVE database/evidence path with migrations and fail-closed DEMO/LIVE separation. The current `owner_demo` gateway is synthetic and is not production identity.
