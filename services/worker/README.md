@@ -1,10 +1,10 @@
 # Worker boundary and durable queue
 
-`queue.py` is the first operational-engine foundation for Operation Living Earth. It is standard-library-only Python and uses one explicit, file-backed SQLite database. Initialize it with:
+`ingestion_queue.py` is the first operational-engine foundation for Operation Living Earth. It is standard-library-only Python and uses one explicit, file-backed SQLite database. Initialize it with:
 
 ```powershell
-python -m services.worker.queue --database C:\ForestProof\private\ingestion-queue.sqlite3 init
-python -m services.worker.queue --database C:\ForestProof\private\ingestion-queue.sqlite3 status
+python -m services.worker.ingestion_queue --database C:\ForestProof\private\ingestion-queue.sqlite3 init
+python -m services.worker.ingestion_queue --database C:\ForestProof\private\ingestion-queue.sqlite3 status
 ```
 
 Choose a private path with owner-only filesystem access. The CLI reports counts and whether claims are enabled; it never prints requests, lease tokens, or provider data. The queue refuses the default/configured DEMO case database. Do not place secrets, raw evidence, personal field details, or sensitive exact locations in job metadata. The module does not encrypt the SQLite file; host ACLs and protected backups remain necessary.

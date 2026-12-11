@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from services.worker.queue import (
+from services.worker.ingestion_queue import (
     BudgetExceeded,
     CheckpointConflict,
     IdempotencyConflict,
