@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+import sqlite3
 from dataclasses import replace
 
 from fastapi import HTTPException
@@ -19,7 +21,7 @@ ORIGIN = "https://forestproof.example"
 PASSWORD_VERIFIER = f"scrypt$32768$8$1${'00' * 16}${'00' * 32}"
 
 
-def configure_live_auth(monkeypatch, tmp_path, *, enabled=True):
+def configure_live_auth(monkeypatch, tmp_path, *, enabled=True, case_store_enabled=False):
     monkeypatch.setattr(
         owner_sessions,
         "_verify_password",
@@ -41,6 +43,7 @@ def configure_live_auth(monkeypatch, tmp_path, *, enabled=True):
         owner_password_verifier=PASSWORD_VERIFIER if enabled else None,
         owner_session_pepper="test-only-pepper-0123456789-abcdef" if enabled else None,
         live_enabled=False,
+        live_case_store_enabled=case_store_enabled,
     )
     monkeypatch.setattr(main, "settings", settings)
     monkeypatch.setattr(main, "store", Store(settings))
@@ -111,6 +114,155 @@ def test_live_owner_login_is_secure_separate_and_does_not_enable_live_cases(monk
     assert not settings.database_path.exists()
     assert not settings.demo_database_path.exists()
     assert settings.owner_auth_database_path.exists()
+
+
+def test_live_case_store_is_owner_only_empty_and_separate_from_demo(monkeypatch, tmp_path):
+    settings = configure_live_auth(monkeypatch, tmp_path, case_store_enabled=True)
+    internal = {"X-Forestproof-Internal-Token": INTERNAL_TOKEN}
+    with TestClient(main.app, base_url=ORIGIN) as client:
+        login = client.post(
+            "/api/v1/owner/session/login",
+            json={"username": "owner", "password": PASSWORD},
+            headers={**internal, "Origin": ORIGIN},
+        )
+        assert login.status_code == 200
+        csrf = login.json()["csrf_token"]
+
+        health = client.get("/api/v1/health")
+        assert health.json()["owner_case_store"] == "ENABLED"
+        assert health.json()["source_acquisition"] == "DISABLED"
+        assert health.json()["public_live_projection"] == "DISABLED"
+
+        areas = client.get("/api/v1/monitoring-areas", headers=internal)
+        sources = client.get("/api/v1/sources", headers=internal)
+        observations = client.get("/api/v1/observations", headers=internal)
+        cases = client.get("/api/v1/cases", headers=internal)
+        assert areas.status_code == sources.status_code == observations.status_code == cases.status_code == 200
+        assert areas.json() == []
+        assert sources.json()["sources"] == []
+        assert sources.json()["status"] == "NO_APPROVED_SOURCE"
+        assert observations.json()["items"] == []
+        assert observations.json()["mode"] == "LIVE"
+        assert cases.json()["items"] == []
+        assert all(response.headers["cache-control"] == "no-store" for response in (areas, sources, observations, cases))
+
+        # A clearly marked test-only row demonstrates that a LIVE observation
+        # cannot be promoted to a case until a dedicated verified receipt exists.
+        with main.store._connection() as connection:
+            connection.execute(
+                """INSERT INTO observations (
+                    id, organization_id, source_id, source_product, source_record_id,
+                    observation_type, classification, confidence_value, confidence_meaning,
+                    spatial_resolution_meters, observed_at, published_at, ingested_at,
+                    processing_version, forest_classification, quality_flags_json,
+                    geometry_json, raw_evidence_ref, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    "test-observation", main.LIVE_OWNER_ORGANIZATION_ID, "fixture-source", "fixture-product",
+                    "fixture-record", "TEST_ONLY", "UNVERIFIED_TEST_RECORD", None, None, None,
+                    "2026-12-11T08:00:00Z", None, "2026-12-11T08:01:00Z", "fixture-v1", None,
+                    '["TEST_ONLY"]', '{"type":"Point","coordinates":[0,0]}', "test-only-receipt", "2026-12-11T08:01:00Z",
+                ),
+            )
+            connection.commit()
+
+        for path in ("/api/v1/observations", "/api/v1/observations/test-observation"):
+            blocked = client.get(path, headers=internal)
+            assert blocked.status_code == 503, (path, blocked.status_code, blocked.text)
+            assert "verified live source provenance is unavailable" in blocked.json()["detail"].lower()
+
+        created = client.post(
+            "/api/v1/cases",
+            json={
+                "observation_id": "test-observation",
+                "title": "Test-only private case",
+                "owner_organization": "caller-supplied organization",
+                "reviewer": "pretend reviewer",
+            },
+            headers={**internal, "Origin": ORIGIN, "X-CSRF-Token": csrf, "X-Organization-ID": "attacker-tenant"},
+        )
+        # LIVE does not call the DEMO provenance validator or relabel the row.
+        assert created.status_code == 503
+        assert "verified live source provenance is unavailable" in created.json()["detail"].lower()
+        assert created.headers["cache-control"] == "no-store"
+        assert client.get("/api/v1/cases", headers=internal).json()["items"] == []
+
+    assert settings.database_path.exists()
+    assert settings.owner_auth_database_path.exists()
+    assert not settings.demo_database_path.exists()
+    if os.name == "posix":
+        assert settings.database_path.parent.stat().st_mode & 0o777 == 0o700
+        assert settings.evidence_directory.stat().st_mode & 0o777 == 0o700
+        assert settings.database_path.stat().st_mode & 0o777 == 0o600
+
+
+def test_live_case_store_flag_cannot_adopt_demo_or_unmarked_database(monkeypatch, tmp_path):
+    settings = configure_live_auth(monkeypatch, tmp_path, case_store_enabled=True)
+    aliased = replace(settings, database_path=settings.demo_database_path)
+    with pytest.raises(RuntimeError, match="separate from DEMO"):
+        Store(aliased).prepare()
+    assert not settings.demo_database_path.exists()
+
+    demo_evidence = tmp_path / "demo-evidence"
+    database_inside_demo_evidence = replace(
+        settings,
+        database_path=demo_evidence / "live.sqlite3",
+        demo_evidence_directory=demo_evidence,
+    )
+    with pytest.raises(RuntimeError, match="separate from DEMO evidence"):
+        Store(database_inside_demo_evidence).prepare()
+    assert not demo_evidence.exists()
+
+    unmarked = tmp_path / "unmarked.sqlite3"
+    with sqlite3.connect(unmarked) as connection:
+        connection.execute("CREATE TABLE unrelated(value TEXT)")
+    with pytest.raises(RuntimeError, match="unmarked database"):
+        Store(replace(settings, database_path=unmarked)).prepare()
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX hard-link protections are platform-specific")
+def test_live_case_store_rejects_hard_link_aliases(monkeypatch, tmp_path):
+    settings = configure_live_auth(monkeypatch, tmp_path, case_store_enabled=True)
+    settings.demo_database_path.parent.mkdir(parents=True)
+    settings.demo_database_path.write_bytes(b"not opened or modified")
+    settings.database_path.parent.mkdir(parents=True, mode=0o700)
+    os.link(settings.demo_database_path, settings.database_path)
+
+    with pytest.raises(RuntimeError, match="hard link"):
+        Store(settings).prepare()
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX permission protections are platform-specific")
+def test_live_case_store_does_not_change_shared_directory_permissions(monkeypatch, tmp_path):
+    settings = configure_live_auth(monkeypatch, tmp_path, case_store_enabled=True)
+    shared = tmp_path / "shared"
+    shared.mkdir(mode=0o755)
+    settings = replace(settings, database_path=shared / "forestproof-live.sqlite3")
+
+    with pytest.raises(RuntimeError, match="must already be private"):
+        Store(settings).prepare()
+    assert shared.stat().st_mode & 0o777 == 0o755
+    assert not settings.database_path.exists()
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX permission protections are platform-specific")
+def test_live_case_store_refuses_existing_database_with_broad_permissions(monkeypatch, tmp_path):
+    settings = configure_live_auth(monkeypatch, tmp_path, case_store_enabled=True)
+    settings.database_path.parent.mkdir(parents=True, mode=0o700)
+    settings.database_path.write_bytes(b"pre-existing operator file")
+    settings.database_path.chmod(0o644)
+
+    with pytest.raises(RuntimeError, match="must already be private"):
+        Store(settings).prepare()
+    assert settings.database_path.read_bytes() == b"pre-existing operator file"
+    assert settings.database_path.stat().st_mode & 0o777 == 0o644
+
+
+def test_live_case_store_is_not_created_without_owner_auth(monkeypatch, tmp_path):
+    settings = configure_live_auth(monkeypatch, tmp_path, enabled=False, case_store_enabled=True)
+    Store(settings).prepare()
+    assert not settings.database_path.exists()
+    assert not settings.evidence_directory.exists()
 
 
 def test_owner_auth_is_disabled_in_demo_mode(monkeypatch, tmp_path):

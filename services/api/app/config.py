@@ -22,6 +22,8 @@ class Settings:
     owner_password_verifier: str | None = field(default=None, repr=False)
     owner_session_pepper: str | None = field(default=None, repr=False)
     live_enabled: bool = False
+    live_case_store_enabled: bool = False
+    demo_evidence_directory: Path | None = None
 
 
 def get_settings() -> Settings:
@@ -40,6 +42,7 @@ def get_settings() -> Settings:
         Path(os.getenv("FORESTPROOF_LIVE_EVIDENCE_PATH", root / "data" / "live" / "evidence"))
         if mode == "live" else Path(os.getenv("EVIDENCE_STORAGE_PATH", root / "data" / "local" / "evidence"))
     )
+    demo_evidence_directory = Path(os.getenv("EVIDENCE_STORAGE_PATH", root / "data" / "local" / "evidence"))
     return Settings(
         mode=mode,
         database_path=database,
@@ -56,4 +59,6 @@ def get_settings() -> Settings:
         owner_password_verifier=os.getenv("FORESTPROOF_OWNER_PASSWORD_VERIFIER"),
         owner_session_pepper=os.getenv("FORESTPROOF_OWNER_SESSION_PEPPER"),
         live_enabled=(mode == "live" and os.getenv("FORESTPROOF_LIVE_ENABLED", "false").lower() == "true"),
+        live_case_store_enabled=(mode == "live" and os.getenv("FORESTPROOF_LIVE_CASE_STORE_ENABLED", "false").lower() == "true"),
+        demo_evidence_directory=demo_evidence_directory,
     )

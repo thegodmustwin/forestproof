@@ -1,5 +1,13 @@
 # Current Status
 
+## Operation Living Earth — isolated LIVE case-store candidate — 11 December 2026
+
+The child branch `codex/operation-living-earth-live-case-store` is the proposed draft PR #73 stacked on PR #72, and remains separate from Explore PR #67. It adds a separate `FORESTPROOF_LIVE_CASE_STORE_ENABLED` flag; isolated, empty, version-marked LIVE SQLite initialization; path checks against DEMO, owner-auth and evidence storage; private POSIX directory/file modes; owner-authenticated LIVE API access; `Cache-Control: no-store`; and empty source/area/legal views rather than synthetic fixtures. Case creation remains blocked until a distinct LIVE source-policy and receipt validator exists; operational status explicitly leaves source acquisition and public projection disabled.
+
+The full API suite passed in an isolated Python 3.12 environment. Python 3.12 compileall and `git diff --check` also passed. Hosted CI remains pending, and PR #73 has not yet been pushed/opened. No source, payment, production setting, merge or deployment occurred.
+
+The candidate's store is empty and has no observation import, source-policy/receipt bridge, evidence upload, credential provisioning, backup integration, or independent restore. It is an operational storage foundation, not a pilot or launch. Next: complete tests and CI; then add policy-validated manual import and recovery while source/product/area qualification proceeds separately. Owner-only pilot and public live launch remain NOT READY.
+
 ## Operation Living Earth owner sign-in candidate — 11 December 2026
 
 Draft PR #71, `codex/operation-living-earth-owner-auth`, is based on receipt PR #70 and remains separate from Explore PR #67. Its API foundation provides scrypt password verification, opaque HMAC-hashed sessions, secure cookie settings, exact HTTPS Origin and CSRF checks, hashed-client throttling, append-only auth events, owner-only POSIX SQLite permissions, and sanitized login validation errors. The auth database is separate from LIVE and DEMO case paths; the API storage adapter still creates no case database in LIVE mode.

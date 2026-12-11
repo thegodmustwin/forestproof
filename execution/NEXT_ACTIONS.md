@@ -1,17 +1,17 @@
 # Next Actions
 
-## Current priority — finish the owner-only path and source qualification — 11 December 2026
+## Current priority — finish the LIVE owner store and genuine import path — 11 December 2026
 
-The operational stack has backend owner sessions in draft PR #71 and same-origin web sign-in/proxy in draft [PR #72](https://github.com/thegodmustwin/forestproof/pull/72), stacked on #71. PR #71's implementation commit `a1c123c` passed all six hosted jobs in [workflow run 48753301800](https://github.com/thegodmustwin/forestproof/actions/runs/48753301800). All six jobs for PR #72 passed on exact head `9ca135c` in [workflow run 48763599863](https://github.com/thegodmustwin/forestproof/actions/runs/48763599863), including both Node-version test/build/smoke paths and the owner-access browser flow. Local Node dependencies were unavailable, so checks ran in hosted CI. Neither candidate opens LIVE data, activates a source, nor changes a production host.
+The proposed `codex/operation-living-earth-live-case-store` PR #73 builds on the backend sessions (#71) and same-origin sign-in (#72). It creates only an empty, isolated, owner-only LIVE SQLite workspace behind its own disabled-by-default flag; no source or public feature is activated. The full API suite passed in an isolated Python 3.12 environment; Python 3.12 compileall and diff checks pass; hosted CI remains pending. The earlier six-job hosted results for #71 and #72 remain recorded in [current status](CURRENT_STATUS.md). No candidate is merged or deployed.
 
-1. Review the release stack PR #67 and operational PRs #68–#72 in dependency order. Passing CI is implementation evidence, not merge or launch approval.
-2. Build isolated LIVE case/evidence storage and schema migrations, with real server-side owner authorization on every read/write. Keep DEMO separate and fail closed. Add a safe owner credential enrollment/rotation path without default credentials.
-3. Extend encrypted recovery to auth, cases, source receipts and permitted evidence; verify a restore in a separate destination with database integrity, referential integrity, receipt provenance, review history and dossier reconstruction.
-4. In parallel, qualify one exact source/product/area for native eligibility, repeat usable observations, access/reuse terms, attribution, latency, quota and measured operating cost. NASA DIST-HLS, RADD and GLAD-L remain candidates only; no source is approved or active.
-5. Connect the existing policy → bounded queue → provider adapter → immutable receipt → checkpoint/scheduler only after the source-specific gate passes. Keep dry-run, request/byte limits, stale-source state, and emergency stop.
-6. Carry one authorized genuine observation through named review, response, dated follow-up, dossier export and independent restore. Only then approve the allowlisted public projection with attribution, uncertainty, freshness, expiry, withdrawal and private-data exclusion.
+1. Push and open #73 as a draft, then verify the shared hosted workflow. Review PRs #67–#73 in their dependency order; passing checks do not merge or deploy a candidate.
+2. Add safe private owner credential provisioning/rotation without defaults, then a manual import that requires an authenticated owner, current exact-source/product/area policy approval, a verifiable immutable source receipt, source-native scientific fields, idempotency, and an audit event. Keep import disabled when any policy/provenance field is missing.
+3. Connect the case store, owner-auth database, source receipts and permitted evidence to encrypted backup/restore; verify an isolated restore including database/reference integrity, review history and dossier reconstruction. Complete an independent-device/off-host recovery test before genuine use.
+4. In parallel, qualify one exact source/product/area for native eligibility, repeat useful observations, access/reuse terms, attribution, latency, quota and measured operating cost. NASA DIST-HLS, RADD and GLAD-L remain candidates only; no source is approved or active.
+5. After the source gate passes, connect policy → bounded queue → source adapter → validated immutable receipt → LIVE import/checkpoint. Preserve retry/byte limits, stale/unavailable status, replay and emergency stop.
+6. Carry one authorized genuine observation through named review, response, dated follow-up, dossier export and independent restore. Only then build and specifically approve the allowlisted public projection with attribution, uncertainty, freshness, expiry, withdrawal and private-data exclusion.
 
-The current public site is a research preview. The queue and receipt pipeline use local fixtures only; the new auth candidate is not production-ready.
+The current public site is a research preview. The queue and receipt pipeline use local fixtures only. The proposed #73 store is empty, has no import path or recovery, and is not production-ready.
 
 ## Previous priority — policy, receipts and replayable acquisition — 11 December 2026 (superseded)
 
