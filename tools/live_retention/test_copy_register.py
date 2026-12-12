@@ -71,6 +71,8 @@ class TestCopyRegister(unittest.TestCase):
             path = Path(directory) / "private-copy.bin"
             content = b"opaque generated backup fixture"
             path.write_bytes(content)
+            if os.name == "posix":
+                path.chmod(0o600)
             digest = hashlib.sha256(content).hexdigest()
             entry = {
                 "copy_ref": "local-copy-private-reference",
