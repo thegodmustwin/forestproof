@@ -1,5 +1,10 @@
 # ForestProof — repository and system map
 
+## Private declared-copy register — 12 December 2026
+
+`tools/live_retention/copy_register.py` audits only entries in an operator-maintained private manifest. It classifies known copy types, data classes, storage kinds, declared presence/verification claims and retention windows; it can check explicitly declared local files for regular-file presence and optional expected-digest agreement. Reports include redacted per-entry statuses indexed by manifest order plus aggregate counts, omit the manifest's paths/references/digests, keep remote references unchecked, and permanently mark discovery as incomplete. No broad device scan, network connection, deletion, expiry or restore occurs. The committed `copy-register.example.json` is empty on purpose; actual operator data must stay out of Git. Windows ACLs are outside the tool's verification boundary. The candidate is in draft PR #78, stacked on PR #77; implementation commit `471c382` passed all seven hosted jobs in [run 48934272870](https://github.com/thegodmustwin/forestproof/actions/runs/48934272870). See `tools/live_retention/README.md` and `docs/LIVE_RETENTION_INVENTORY.md`.
+
+
 ## LIVE retention inventory — 11 December 2026
 
 `tools/live_retention/inventory.py` authenticates up to 100 explicitly supplied encrypted LIVE recovery bundles using `tools/live_recovery/encrypted_bundle.py`, inspects validated SQLite/evidence contents in memory, then emits separate aggregate JSON counts per snapshot (never summed across copies). It evaluates receipt acquisition time plus the exact recorded policy retention period, flags superseded/inactive/unclear policy states for human review, counts dependent cases/actions/follow-ups/evidence rows, and checks evidence object hashes and lengths. It never mutates a source or produces a delete command. It does not discover other backup/export classes. See [`docs/LIVE_RETENTION_INVENTORY.md`](LIVE_RETENTION_INVENTORY.md).

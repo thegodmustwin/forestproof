@@ -1,5 +1,10 @@
 # Operation Living Earth
 
+## Copy visibility after retention inventory — 12 December 2026
+
+The retention inventory candidate can examine only explicitly supplied encrypted LIVE recovery bundles. The follow-on `tools/live_retention/copy_register.py` adds an operator-declared register for other known copy classes: host/provider snapshots, exported dossiers, Environmental Memory archives, public projections, and off-host copies. It is a redacted, read-only declaration audit that gives the operator entry-level statuses indexed by private manifest order without exposing identifiers or locations. Remote references are not contacted; local file presence and optional operator-digest comparison are the only independent checks. Neither tool discovers unlisted copies, verifies remote claims, tests restoration through the copy register, or proves erasure. No actual register is populated in the repository and no production LIVE copy set is known. The candidate remains unmerged and undeployed.
+
+
 **Purpose:** deliver the operational machinery for ForestProof while keeping every real-data activation behind its own evidence, rights, owner, and recovery gates.
 
 This campaign follows the owner’s 11 December 2026 direction in the “Operation Living Earth” brief. It is a build program, not a claim of production readiness. The core strategy is to integrate legitimate upstream science, preserve enough provenance to reproduce decisions, and build ForestProof’s lasting value in the accountable workflow from observation to follow-up. The system must never turn a satellite signal into a legal conclusion or an environmental outcome claim by itself.
