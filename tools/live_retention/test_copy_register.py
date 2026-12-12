@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import hashlib
+import os
+from unittest.mock import patch
+import sys
 import json
 from pathlib import Path
 import tempfile
@@ -115,6 +118,30 @@ class TestCopyRegister(unittest.TestCase):
         unsupported_claim = remote_copy(operator_claim="RESTORE_TESTED")
         with self.assertRaises(CopyRegisterError):
             audit_copy_register(manifest_with(unsupported_claim))
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "network mount classification is Linux-specific")
+    @patch("tools.live_retention.copy_register._linux_filesystem_for", return_value="nfs4")
+    def test_network_mounted_file_locator_is_rejected(self, _filesystem: object) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            entry = remote_copy(
+                storage_kind="LOCAL_DEVICE",
+                locator_kind="LOCAL_FILE",
+                locator=str(Path(directory) / "private-copy.fpor"),
+                operator_reported_state="PRESENT",
+            )
+            with self.assertRaises(CopyRegisterError):
+                audit_copy_register(manifest_with(entry), as_of="2026-12-12T12:00:00Z")
+
+    @unittest.skipUnless(os.name == "nt", "UNC paths are a Windows-only case")
+    def test_windows_unc_local_file_is_rejected_before_any_file_check(self) -> None:
+        entry = remote_copy(
+            storage_kind="LOCAL_DEVICE",
+            locator_kind="LOCAL_FILE",
+            locator=r"\\server\share\private-copy.fpor",
+            operator_reported_state="PRESENT",
+        )
+        with self.assertRaises(CopyRegisterError):
+            audit_copy_register(manifest_with(entry), as_of="2026-12-12T12:00:00Z")
 
     def test_manifest_and_review_timestamps_must_be_timezone_qualified(self) -> None:
         with self.assertRaises(CopyRegisterError):

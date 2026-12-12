@@ -1,12 +1,13 @@
 """Review operator-declared backup copies without claiming complete discovery.
 
 The private manifest may contain local paths and opaque storage references. The
-report intentionally contains aggregate counts only. Local-file checks are
+report intentionally contains redacted entry checks and aggregate counts. Local-file checks are
 read-only; remote references are never contacted; no copy is deleted or changed.
 """
 from __future__ import annotations
 
 import argparse
+import ctypes
 from collections import Counter
 from datetime import datetime, timezone
 import hashlib
@@ -64,6 +65,10 @@ _LOCAL_AVAILABILITY = ("PRESENT", "MISSING", "UNSAFE_OR_UNREADABLE", "REMOTE_NOT
 _LOCAL_INTEGRITY = ("NOT_REQUESTED", "MATCH", "MISMATCH", "SKIPPED_SIZE_LIMIT", "NOT_CHECKED")
 _HEX_DIGEST = re.compile(r"^[0-9a-fA-F]{64}$")
 _COPY_REF = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+_LINUX_REMOTE_FILESYSTEMS = {
+    "9p", "autofs", "ceph", "cifs", "davfs", "fuse", "glusterfs",
+    "nfs", "nfs4", "smb3", "sshfs",
+}
 _MANIFEST_KEYS = {"schema_version", "assessed_at", "copies"}
 _COPY_REQUIRED = {
     "copy_ref", "copy_class", "storage_kind", "locator_kind", "locator",
@@ -74,6 +79,65 @@ _COPY_OPTIONAL = {"claim_date", "evidence_ref", "retention_until", "expected_sha
 
 class CopyRegisterError(ValueError):
     """A safe, non-sensitive copy-register validation or read error."""
+
+
+def _has_link_or_reparse_component(path: Path) -> bool:
+    for component in (path, *path.parents):
+        try:
+            metadata = component.stat(follow_symlinks=False)
+        except FileNotFoundError:
+            continue
+        except OSError:
+            return True
+        if stat.S_ISLNK(metadata.st_mode) or getattr(metadata, "st_reparse_tag", 0):
+            return True
+    return False
+
+
+def _linux_filesystem_for(path: Path) -> str | None:
+    try:
+        lines = Path("/proc/self/mountinfo").read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return None
+    target = os.path.abspath(path)
+    selected_mount = ""
+    selected_type: str | None = None
+    for line in lines:
+        left, separator, right = line.partition(" - ")
+        if not separator:
+            continue
+        fields = left.split()
+        filesystem = right.split()
+        if len(fields) < 5 or not filesystem:
+            continue
+        mountpoint = re.sub(
+            r"\\([0-7]{3})",
+            lambda match: chr(int(match.group(1), 8)),
+            fields[4],
+        )
+        if target == mountpoint or target.startswith(mountpoint.rstrip("/") + "/"):
+            if len(mountpoint) > len(selected_mount):
+                selected_mount = mountpoint
+                selected_type = filesystem[0]
+    return selected_type
+
+
+def _uses_supported_local_filesystem(path: Path) -> bool:
+    if os.name == "nt":
+        drive = path.drive
+        if not drive or drive.startswith("\\\\") or not re.fullmatch(r"[A-Za-z]:", drive):
+            return False
+        try:
+            drive_type = ctypes.WinDLL("kernel32", use_last_error=True).GetDriveTypeW(f"{drive}\\")
+        except (AttributeError, OSError):
+            return False
+        return drive_type in {2, 3}  # removable or fixed local disk
+    if sys.platform.startswith("linux"):
+        filesystem = _linux_filesystem_for(path)
+        if filesystem is None:
+            return False
+        return filesystem.lower() not in _LINUX_REMOTE_FILESYSTEMS and not filesystem.lower().startswith("fuse.")
+    return False
 
 
 def _instant(value: object, label: str) -> datetime:
@@ -102,8 +166,8 @@ def _reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]
 
 def _read_private_manifest(path: Path) -> dict[str, object]:
     absolute = Path(os.path.abspath(path))
-    if any(component.is_symlink() for component in (absolute, *absolute.parents)):
-        raise CopyRegisterError("The private copy-register path cannot contain symbolic links.")
+    if not _uses_supported_local_filesystem(absolute) or _has_link_or_reparse_component(absolute):
+        raise CopyRegisterError("The private copy-register path must stay on a supported local filesystem.")
     try:
         metadata = absolute.stat(follow_symlinks=False)
         if not stat.S_ISREG(metadata.st_mode) or metadata.st_nlink != 1:
@@ -193,8 +257,11 @@ def _validate_manifest(manifest: object) -> tuple[datetime, list[dict[str, objec
             raise CopyRegisterError("locator_kind must be LOCAL_FILE or REMOTE_REFERENCE.")
         if locator_kind == "LOCAL_FILE" and storage_kind not in {"LOCAL_DEVICE", "VPS_FILESYSTEM"}:
             raise CopyRegisterError("A local file must use a local device or VPS filesystem storage kind.")
-        if locator_kind == "LOCAL_FILE" and not Path(locator).is_absolute():
-            raise CopyRegisterError("A local file locator must be an absolute path.")
+        local_path = Path(locator)
+        if locator_kind == "LOCAL_FILE" and (
+            not local_path.is_absolute() or not _uses_supported_local_filesystem(local_path)
+        ):
+            raise CopyRegisterError("A local file locator must be an absolute path on a supported local filesystem.")
 
         data_classes = entry["data_classes"]
         if (
@@ -255,7 +322,7 @@ def _validate_manifest(manifest: object) -> tuple[datetime, list[dict[str, objec
 def _check_local_file(locator: str, expected_sha256: str | None) -> tuple[str, str]:
     """Check only a declared local regular file; never return its path or digest."""
     absolute = Path(os.path.abspath(locator))
-    if any(component.is_symlink() for component in (absolute, *absolute.parents)):
+    if not _uses_supported_local_filesystem(absolute) or _has_link_or_reparse_component(absolute):
         return "UNSAFE_OR_UNREADABLE", "NOT_CHECKED"
     try:
         metadata = absolute.stat(follow_symlinks=False)
@@ -284,8 +351,12 @@ def _check_local_file(locator: str, expected_sha256: str | None) -> tuple[str, s
             ):
                 return "UNSAFE_OR_UNREADABLE", "NOT_CHECKED"
             digest = hashlib.sha256()
+            total_bytes = 0
             with os.fdopen(descriptor, "rb", closefd=False) as stream:
                 while chunk := stream.read(1024 * 1024):
+                    total_bytes += len(chunk)
+                    if total_bytes > MAX_LOCAL_HASH_BYTES:
+                        return "PRESENT", "SKIPPED_SIZE_LIMIT"
                     digest.update(chunk)
             after = os.fstat(descriptor)
             if (
