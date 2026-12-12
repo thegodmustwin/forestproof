@@ -2,7 +2,7 @@
 
 ## Latest retention milestone — declared-copy visibility — 12 December 2026
 
-The roadmap now includes a read-only, private manifest audit for known copy classes after the encrypted-bundle retention inventory. This reduces one visibility gap while explicitly leaving completeness, remote verification, restore proof, and erasure unresolved. It is draft PR #78, stacked on retention-inventory PR #77, not a production feature. Next is review plus CI, followed by an owner-populated private register and separately tested restores. Source/area qualification and the genuine owner workflow remain launch-critical dependencies.
+The roadmap now includes a read-only, private manifest audit for known copy classes after the encrypted-bundle retention inventory. This reduces one visibility gap while explicitly leaving completeness, remote verification, restore proof, and erasure unresolved. It is draft PR #78, stacked on retention-inventory PR #77, not a production feature. The implementation commit `471c382` passed all seven hosted jobs in [run 48934272870](https://github.com/thegodmustwin/forestproof/actions/runs/48934272870). Next is independent review, followed by an owner-populated private register and separately tested restores. Source/area qualification and the genuine owner workflow remain launch-critical dependencies.
 
 
 ## Operation Living Earth — read-only retention inventory — 11 December 2026
