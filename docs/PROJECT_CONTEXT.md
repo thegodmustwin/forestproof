@@ -1,5 +1,12 @@
 # ForestProof — canonical project context
 
+## Latest Operation Living Earth extension — declared-copy visibility — 12 December 2026
+
+A new isolated candidate adds `tools/live_retention/copy_register.py` and a strict private JSON manifest format for operator-declared copies such as encrypted recovery bundles, host snapshots, dossier exports, Environmental Memory archives, public projections, and off-host copies. It emits aggregate counts and redacted per-entry statuses indexed by manifest order, so the operator can map a finding back to the private register. For explicitly declared local files it can check regular-file presence and, when supplied, compare a streaming SHA-256 against the operator's expected digest; it never emits paths, references, or hashes. Remote references are never contacted, and operator-reported verification claims are never validated by this tool. The report always says discovery is incomplete and performs no mutation or deletion.
+
+This is a declaration audit, not a populated inventory or proof that any copy was found, restored, or erased. The example manifest is intentionally empty; no real production records or private copy references are included in Git. Keep the actual register outside the repository. The implementation is being reviewed in a new draft stacked on retention inventory PR #77; it does not alter Explore PR #67. See the copy-register contract in `LIVE_RETENTION_INVENTORY.md` and current status in `execution/CURRENT_STATUS.md`.
+
+
 ## Operation Living Earth extension — retention visibility — 11 December 2026
 
 The current follow-up implementation is a read-only retention inventory for up to 100 explicitly supplied encrypted LIVE recovery bundles per invocation. It reuses the recovery verifier and reports aggregate receipt/policy deadlines, linked owner cases and follow-ups, evidence-object integrity, and the queue/auth/policy metadata that lacks its own retention rule. Decryption remains in memory; each bundle gets a separate hidden recovery-phrase prompt and a separate aggregate report, so overlapping counts are never summed. No secret, identifier, geometry, evidence name, or note is printed. No file is deleted or changed.

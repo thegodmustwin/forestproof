@@ -1,5 +1,10 @@
 # ForestProof Roadmap
 
+## Latest retention milestone — declared-copy visibility — 12 December 2026
+
+The roadmap now includes a read-only, private manifest audit for known copy classes after the encrypted-bundle retention inventory. This reduces one visibility gap while explicitly leaving completeness, remote verification, restore proof, and erasure unresolved. It is an implementation candidate on a stacked draft branch, not a production feature. Next is review plus CI, followed by an owner-populated private register and separately tested restores. Source/area qualification and the genuine owner workflow remain launch-critical dependencies.
+
+
 ## Operation Living Earth — read-only retention inventory — 11 December 2026
 
 The next independent slice is `tools/live_retention/inventory.py` on `codex/operation-living-earth-retention-inventory`, stacked on PR #76. It inspects one encrypted recovery snapshot through the existing bundle verifier, writes only a redacted aggregate report to stdout, checks source receipt retention dates and case/evidence dependencies, and always plans zero deletions. Local isolated Python 3.12 checks passed (two unit checks; one Linux-only bundle integration skipped on Windows), as did compileall and diff checks. Hosted Linux CI is pending. This is a visibility and review tool, not a purge mechanism or an all-copies inventory.

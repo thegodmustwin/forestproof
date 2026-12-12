@@ -40,3 +40,15 @@ Do not remove an immutable receipt or its queue job before a versioned tombstone
 ## Current verification boundary
 
 The Windows Python 3.12 inventory suite now runs 5 cases (4 passed; the Linux-only bundle fixture test is skipped on Windows), and `compileall` passes. Hosted Verify ForestProof run [48836832249](https://github.com/thegodmustwin/forestproof/actions/runs/48836832249) passed all seven jobs for the initial implementation. Current-head run [48840563856](https://github.com/thegodmustwin/forestproof/actions/runs/48840563856) passed all seven jobs for multi-snapshot commit `18d011f`, including the Linux-only encrypted-bundle integration with generated fixtures. This tool has not been run against a production bundle or the Contabo server. No source records, owner credentials, real case, public projection, or personal evidence were used.
+
+## Private declared-copy register
+
+The companion `python -m tools.live_retention.copy_register --manifest <private-register.json>` command accepts a strict, operator-maintained declaration of known copies. It classifies copy type, storage kind, data classes, owner-reported state, owner-reported verification and optional retention date. It checks only explicitly named local files for safe regular-file presence and, optionally, match to a user-supplied SHA-256. It emits aggregate counts and redacted per-entry statuses indexed by manifest order, and never returns paths, storage locators, evidence references or hashes. The manifest must remain outside Git.
+
+This is not device scanning or provider discovery. Remote storage is never contacted; reported claims are not independently verified; no restore is attempted; and unlisted copies may exist. A digest match does not prove authenticity, encryption, decryptability or restore. Linux checks private modes for the register and local files; Windows ACLs are not verified. Expiry means review, not deletion. The report always marks discovery incomplete and zeroes restore tests, mutations and deletions. The empty example file is a schema aid only; it does not describe the owner's actual backup set.
+
+Run it only in an operator-controlled environment:
+
+~~~
+`python -m tools.live_retention.copy_register --manifest /private/forestproof-ops/copy-register.private.json`
+~~~

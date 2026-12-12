@@ -1,5 +1,10 @@
 # FORESTPROOF Project Brain
 
+## Operation Living Earth — declared-copy visibility candidate — 12 December 2026
+
+The next retention slice is a read-only register for operator-declared copies, stacked on draft PR #77. It can count declared copy classes/data classes and check only explicitly declared local-file presence or match to an operator-supplied SHA-256. It does not search devices or services, inspect remote references, prove a claimed restore, establish a complete inventory, or delete/expire anything. The report gives the operator redacted entry statuses indexed by manifest order plus aggregate counts, omits copy identifiers and locations, and always says discovery is incomplete. The template is empty; populate any working register privately, never in Git. This is not evidence of a production backup inventory because ForestProof's production LIVE store and feed are not active. Read `docs/LIVE_RETENTION_INVENTORY.md` and `execution/NEXT_ACTIONS.md`.
+
+
 ## Operation Living Earth — retention review foundation — 11 December 2026
 
 `tools/live_retention/inventory.py` is a read-only, aggregate-only inspection of up to 100 explicitly supplied encrypted LIVE recovery bundles per run. It decrypts each only in process memory, reuses recovery validation, checks receipt/policy deadlines and links to human cases/evidence, and always reports zero mutations/deletions. It emits separate per-snapshot counts because records may overlap; it does not discover other backup copies or exports, and source expiry does not authorize deleting the human case. Its branch is stacked on area-validation PR #76 and does not alter Explore PR #67. Current launch remains NOT READY: no source validator, verified source/area policy, genuine LIVE record, independent-host restore, or public live projector is active.

@@ -1,5 +1,14 @@
 # Next Actions
 
+## Next actions — copy register and launch gates — 12 December 2026
+
+1. Review the private copy-register candidate and its hosted checks. Keep the operator's working manifest outside Git; populate only copies the owner can actually identify, attach evidence for declared checks, and mark unknowns as unknown. Do not turn undeclared classes into claims that no copy exists.
+2. Once a private manifest is deliberately populated, run the redacted register audit and review local presence/digest disagreements. Independently restore each relevant backup using the separate recovery tool and record that result; the register does not test restoration.
+3. Continue the launch gates separately: approve one source/product/area with evidenced coverage, freshness, rights and cost; register an exact trusted validator; connect a genuine receipt to the owner workflow; test recovery on an independent destination; then publish only approved, attributed fields with freshness/gap behavior.
+
+The register itself discovers nothing and is not a production inventory. See tools/live_retention/README.md and docs/OPERATION_LIVING_EARTH.md.
+
+
 ## Current priority — complete and review retention inventory slice — 11 December 2026
 
 The read-only retention inventory is on draft [PR #77](https://github.com/thegodmustwin/forestproof/pull/77), stacked on [PR #76](https://github.com/thegodmustwin/forestproof/pull/76). `tools.live_retention.inventory` accepts up to 100 explicitly supplied encrypted recovery bundles, prompts separately for their passphrases, and returns redacted per-snapshot aggregate counts after in-memory decryption and recovery validation. Counts are kept separate because snapshots can overlap. Hosted run [48836832249](https://github.com/thegodmustwin/forestproof/actions/runs/48836832249) passed all seven jobs for the initial implementation. Current-head run [48840563856](https://github.com/thegodmustwin/forestproof/actions/runs/48840563856) passed all seven jobs for multi-snapshot commit `18d011f`, including the Linux encrypted-bundle integration. This remains a read-only inventory, not a purge or proof of erasure.
