@@ -1,3 +1,6 @@
 -r requirements.txt
+# The offline OPERA adapter is tested with the same pinned GDAL stack used by
+# the NASA research tool; these raster dependencies are not API runtime deps.
+-r ../../tools/nasa_dist_research/requirements.txt
 pytest==9.1.1
 httpx==0.28.1

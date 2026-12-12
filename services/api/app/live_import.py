@@ -35,6 +35,11 @@ from .store import Store
 _SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 _JOB_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}\Z")
 _QUALITY_FLAG = re.compile(r"[A-Z][A-Z0-9_]{0,63}\Z")
+_PROVIDER_ATTRIBUTE = re.compile(r"[a-z][a-z0-9_]{0,63}\Z")
+_SENSITIVE_PROVIDER_ATTRIBUTE = re.compile(
+    r"(authorization|api[_-]?key|access[_-]?token|refresh[_-]?token|password|passwd|secret|credential|private[_-]?key)",
+    re.IGNORECASE,
+)
 _QUEUE_TABLES = frozenset({
     "queue_control", "ingestion_jobs", "source_checkpoints", "queue_audit_events", "source_receipts",
 })
@@ -69,6 +74,7 @@ class NormalizedObservation(BaseModel):
     published_at: str | None = Field(..., max_length=64)
     forest_classification: str | None = Field(..., min_length=1, max_length=128)
     quality_flags: list[str] = Field(min_length=1, max_length=50)
+    provider_attributes: dict[str, str | int | float | bool | None] = Field(default_factory=dict, max_length=24)
     geometry: Geometry
     record_key_kind: Literal["PROVIDER_NATIVE", "DERIVED_CELL"]
 
@@ -100,6 +106,32 @@ class NormalizedObservation(BaseModel):
         prohibited = {"DEMO_DATA", "NOT_A_LIVE_DETECTION"}
         if any(value in prohibited or value.startswith("FIXTURE_") for value in values):
             raise ValueError("Synthetic flags cannot be imported as LIVE evidence")
+        return values
+
+    @field_validator("provider_attributes")
+    @classmethod
+    def bounded_provider_attributes(cls, values: dict[str, str | int | float | bool | None]) -> dict[str, str | int | float | bool | None]:
+        if len(values) > 24:
+            raise ValueError("provider_attributes exceeds its supported size")
+        for key, value in values.items():
+            if (not isinstance(key, str) or not _PROVIDER_ATTRIBUTE.fullmatch(key)
+                    or _SENSITIVE_PROVIDER_ATTRIBUTE.search(key)):
+                raise ValueError("Provider attribute names must be bounded lower-case identifiers")
+            if value is None or type(value) is bool:
+                continue
+            if type(value) is int:
+                if abs(value) > 1_000_000_000_000:
+                    raise ValueError("Provider integer attributes exceed the supported range")
+                continue
+            if type(value) is float:
+                if not isfinite(value) or abs(value) > 1_000_000_000_000:
+                    raise ValueError("Provider numeric attributes must be finite and bounded")
+                continue
+            if type(value) is str:
+                if len(value) > 160 or any(ord(char) < 0x20 for char in value):
+                    raise ValueError("Provider text attributes exceed the supported size")
+                continue
+            raise ValueError("Provider attributes must be simple scalar values")
         return values
 
     @model_validator(mode="after")
@@ -500,6 +532,7 @@ class LiveImportService:
                 published_at=normalized.published_at,
                 received_at=receipt.acquired_at,
                 quality_flags=normalized.quality_flags,
+                provider_attributes=normalized.provider_attributes,
                 attribution=policy_snapshot.policy.attribution,
             )
         except (ValidationError, TypeError, ValueError, KeyError):

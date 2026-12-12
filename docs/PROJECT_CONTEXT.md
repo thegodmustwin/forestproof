@@ -1,5 +1,9 @@
 # ForestProof — canonical project context
 
+## OPERA adapter and real-data gate — 12 December 2026
+
+The current local candidate adds an offline OPERA DIST-ALERT-HLS V1 adapter, source-metadata-bound grid checks, and an immutable source-byte receipt path. Six focused tests and 67 worker tests pass. It has not yet processed the owner's real TIFFs: the downloads lack the packaged CMR metadata sidecar, the public UMM search result did not supply a usable CRS code, and unauthenticated extended metadata access returned 403. No real source receipt or LIVE record exists. Before any Contabo transfer or publication, resolve the source specification's export-control notice and the exact access, retention, attribution, and reuse terms. Production activation, approved area policy, feed cost/quota, and an independently recovered real dossier remain open.
+
 ## Latest Operation Living Earth extension — declared-copy visibility — 12 December 2026
 
 A new isolated candidate adds `tools/live_retention/copy_register.py` and a strict private JSON manifest format for operator-declared copies such as encrypted recovery bundles, host snapshots, dossier exports, Environmental Memory archives, public projections, and off-host copies. It emits aggregate counts and redacted per-entry statuses indexed by manifest order, so the operator can map a finding back to the private register. For explicitly declared local files it can check regular-file presence and, when supplied, compare a streaming SHA-256 against the operator's expected digest; it never emits paths, references, or hashes. Remote references are never contacted, and operator-reported verification claims are never validated by this tool. The report always says discovery is incomplete and performs no mutation or deletion.

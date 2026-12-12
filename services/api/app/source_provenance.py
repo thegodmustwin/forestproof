@@ -7,11 +7,17 @@ adapters must separately enforce authorization, source terms and storage.
 from __future__ import annotations
 
 from datetime import date, datetime
+import math
+import re
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from .demo_data import DEMO_ORGANIZATION_ID
+
+
+_PROVIDER_ATTRIBUTE = re.compile(r"[a-z][a-z0-9_]{0,63}\Z")
+_SENSITIVE_ATTRIBUTE = re.compile(r"(authorization|api[_-]?key|access[_-]?token|refresh[_-]?token|password|passwd|secret|credential|private[_-]?key)", re.IGNORECASE)
 
 
 class SourceProvenance(BaseModel):
@@ -32,6 +38,7 @@ class SourceProvenance(BaseModel):
     published_at: datetime | None = None
     received_at: datetime
     quality_flags: list[str] = Field(max_length=50)
+    provider_attributes: dict[str, str | int | float | bool | None] = Field(default_factory=dict, max_length=24)
     completeness: Literal["UNKNOWN"] = "UNKNOWN"
     attribution: str | None = Field(default=None, max_length=500)
 
@@ -48,6 +55,26 @@ class SourceProvenance(BaseModel):
         if value is not None and (value.tzinfo is None or value.utcoffset() is None):
             raise ValueError("Provenance timestamps must include a timezone")
         return value
+
+    @field_validator("provider_attributes")
+    @classmethod
+    def provider_attributes_are_bounded(cls, values: dict[str, str | int | float | bool | None]) -> dict[str, str | int | float | bool | None]:
+        if len(values) > 24:
+            raise ValueError("Provider attributes exceed their supported size")
+        for key, value in values.items():
+            if (not isinstance(key, str) or not _PROVIDER_ATTRIBUTE.fullmatch(key)
+                    or _SENSITIVE_ATTRIBUTE.search(key)):
+                raise ValueError("Provider attribute names must be bounded lower-case identifiers")
+            if value is None or type(value) is bool:
+                continue
+            if type(value) is int and abs(value) <= 1_000_000_000_000:
+                continue
+            if type(value) is float and math.isfinite(value) and abs(value) <= 1_000_000_000_000:
+                continue
+            if type(value) is str and len(value) <= 160 and not any(ord(char) < 0x20 for char in value):
+                continue
+            raise ValueError("Provider attributes must be bounded simple scalar values")
+        return values
 
     @model_validator(mode="after")
     def ensure_distinct_source_semantics(self) -> "SourceProvenance":

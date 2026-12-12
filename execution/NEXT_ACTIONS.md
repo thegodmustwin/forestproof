@@ -1,5 +1,15 @@
 # Next Actions
 
+## Next source-qualification actions — 12 December 2026
+
+1. Using the existing Earthdata sign-in in the browser, obtain the official packaged `cmr.json` metadata sidecar for one of the already-downloaded OPERA granules. Save it privately in Downloads; do not paste credentials, upload the file to GitHub, or send secrets in chat. The current public CMR search response lacks a usable coordinate-system code, so the TIFFs alone cannot pass the grid-identity check.
+2. Resolve the source handling gate before moving any OPERA files to Contabo or publishing results: review the V1 specification's export-control notice and confirm the applicable access, processing, retention, attribution, and publication terms for the owner and intended host. No legal conclusion has been made.
+3. Replay the local granule with its metadata sidecar. Require the catalog tile, CRS code, and ULX/ULY to match the raster; then measure eligible pixels, source dates, repeated coverage, and the separate Fmask research screen. A failed match or an empty usable area means this source/area pair is not qualified.
+4. Only after source and area are qualified and an exact retention policy is approved, exercise the source receipt and idempotent import with one real observation. Carry it through owner review, response, dated follow-up, dossier export, and a restore in an independent destination.
+5. Keep public projection and production activation behind the existing gates: verified freshness/gaps, approved attribution and public fields, protected private routes, no-store owner views, and a tested emergency stop. Do not add a paid access path until cost and quota are evidenced.
+
+The adapter is an offline engineering candidate, not a deployed or live feed. See [`docs/NASA_DIST_HLS_ADAPTER.md`](../docs/NASA_DIST_HLS_ADAPTER.md) and [`docs/DIRECT_SOURCE_EVALUATION.md`](../docs/DIRECT_SOURCE_EVALUATION.md).
+
 ## Next actions — copy register and launch gates — 12 December 2026
 
 1. Review the private copy-register candidate and its hosted checks. Keep the operator's working manifest outside Git; populate only copies the owner can actually identify, attach evidence for declared checks, and mark unknowns as unknown. Do not turn undeclared classes into claims that no copy exists.

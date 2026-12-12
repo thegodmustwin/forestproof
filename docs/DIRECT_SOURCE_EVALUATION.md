@@ -2,6 +2,12 @@
 
 **Initial access check:** 2026-11-12 UTC. **Evidence and terms reviewed:** 2026-11-13. **Latest qualification update:** 2026-12-07. This is a source assessment, not evidence of an operating live feed, official Geta boundary, legal finding, or production readiness. The provisional research box (36.60, -0.49, 36.63, -0.46) is not an authorized operational filter.
 
+## OPERA real-file adapter checkpoint — 2026-12-12
+
+The local candidate now requires the exact packaged CMR metadata before extracting a DIST-HLS cell. It compares the published tile, EPSG code, and upper-left coordinates with the GeoTIFF grid, and recognizes V1 `DATA-MASK` codes 0/1/2 without inventing a nodata value. Synthetic adapter tests pass, but the downloaded TIFF layer sets have not produced a real candidate: no packaged `cmr.json` is present, the public CMR UMM result lacks a usable `HORIZONTAL_CS_CODE`, and the extended metadata asset returned HTTP 403 without authenticated access. No source receipt, LIVE import, or feed activation occurred.
+
+The next evidence needed is the official sidecar from the owner's authenticated Earthdata session, followed by the export-control/access/retention/reuse review. Do not transfer raw source bytes to Contabo or publish a source-derived alert until those handling terms are resolved. This remains source research, not launch approval.
+
 ## Current source and area recheck — 2026-12-07
 
 ### NASA catalog follow-up

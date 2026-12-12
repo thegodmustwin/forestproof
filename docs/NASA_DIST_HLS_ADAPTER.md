@@ -1,0 +1,122 @@
+# NASA OPERA DIST-HLS adapter candidate
+
+**Status: offline engineering candidate, not an approved feed or launch feature.**
+This document records a source-bound replay design for NASA OPERA DIST-ALERT-HLS
+V1. It does not establish official Geta coverage, a verified alert, source terms,
+deployment readiness, or permission to publish records. The research rectangle
+used elsewhere in ForestProof remains provisional.
+
+## Real-file checkpoint — 12 December 2026
+
+Six synthetic adapter tests and the 67-test worker suite pass. The downloaded
+granule layer sets have not passed a real replay because the local downloads do
+not include the packaged `cmr.json`. Read-only CMR UMM search responses matched
+the raster tile and upper-left coordinates, but did not supply a usable
+`HORIZONTAL_CS_CODE`; unauthenticated access to the extended-metadata asset
+returned HTTP 403. The adapter therefore has not emitted a real candidate or
+receipt. An owner-authenticated retrieval of the official sidecar is still
+needed.
+
+The product specification's export-control notice and the applicable access,
+processing, retention, attribution, and redistribution terms remain unresolved.
+Do not transfer these raw layers to Contabo, include them in Git, or publish
+records until the handling rules are confirmed. No production validator is
+registered and no live feed is active.
+
+## What the product is
+
+OPERA DIST-HLS is a 30 m, Landsat/Sentinel-derived disturbance product. ForestProof
+would consume an upstream raster and preserve its source identity, dates, native
+algorithm state, quality checks, and a bounded derived cell as evidence for human
+review. It does not operate a satellite, decide the cause of change, establish
+forest tenure or legality, or verify what happened on the ground. See the [NASA
+JPL product overview](https://www.jpl.nasa.gov/go/opera/products/) and the [official
+DIST-HLS V1 specification](https://lpdaac.usgs.gov/documents/1766/OPERA_DIST_HLS_Product_Specification_V1.pdf).
+
+The V1 status numbers are algorithm states:
+
+| Code | Native meaning | ForestProof interpretation |
+| --- | --- | --- |
+| 0 | No disturbance | No active disturbance state in this product cell |
+| 1–3 | First, provisional, or confirmed below the product's 50% threshold | Active algorithm state; review needed |
+| 4–6 | First, provisional, or confirmed at/above that threshold | Active algorithm state; review needed |
+| 7–8 | Finished below/at-or-above the threshold | Historical/finished state; not a new current alert |
+
+The product's word **confirmed** describes its algorithmic state. It is not field
+confirmation, a legal finding, or proof that ForestProof independently observed
+forest loss. `DATA-MASK` is preserved as source metadata; this adapter selects only
+code `1` (land) and does not turn mask codes into a legal or ecological conclusion.
+V1 defines mask codes 0 (not land), 1 (land), and 2 (water), and does not declare a
+nodata value for this layer. The adapter does not treat 255 as mask nodata.
+
+## Candidate replay contract
+
+`services/worker/opera_dist_hls.py` is intentionally offline: it has no catalog
+client, network access, scheduler, or production registration. Given four
+caller-supplied layers from the exact same V1 granule plus its source-published
+CMR metadata document, it:
+
+1. Checks the filename identity, acquisition and processing times, exact source
+   CMR metadata, tile, EPSG code, upper-left raster origin, 30 m north-up grid,
+   dimensions, data types, fill values, and exact layer set. It does not infer
+   the EPSG hemisphere from the MGRS latitude-band letter.
+2. Reads only the bounded raster window intersecting the supplied WGS84 area.
+3. Emits up to a caller-bounded number of **derived cell candidates** only for
+   active states 1–6 on land, assessed on the scene date, with a first-detection
+   date no more than 366 days before that scene, and a complete cell contained
+   by the supplied area.
+4. Keeps source values and dates in `provider_attributes`. It leaves confidence
+   and forest classification unknown rather than inventing them.
+5. Can validate a source receipt against the exact source raster bytes, tile,
+   version, acquisition time, selected pixel, normalized fields, and cell
+   geometry. Receipt integrity is not a provider signature or independent proof
+   of where a downloaded file came from.
+
+The HLS Fmask review is a separate research screen. It is not the OPERA product's
+official eligibility rule, is not silently bundled with the OPERA receipt, and
+would need its own source/policy decision before it could affect a live import.
+The local two-date comparison found the 3 November sample substantially obscured
+under that conservative screen and the 5 December sample much clearer. Two scenes
+cannot establish normal cadence, sustained coverage, or field truth.
+
+## Receipt and scale boundary
+
+The candidate archive packages the four original OPERA layers, the CMR metadata
+document, and their hashes inside the existing bounded receipt format. It requires an authorized,
+source/product/area-specific policy that explicitly permits retaining source
+bytes, normalized records, and receipt metadata. No such NASA policy is currently
+approved, so production import remains closed.
+
+**This archive design is suitable only for a one-record replay.** Each record
+would otherwise repeat the same multi-megabyte granule. Before recurring or
+multi-record ingestion, design and test a content-addressed shared source-object
+store (or an equally reproducible, rights-approved representation) so a granule
+is retained and verified once while cell receipts refer to its immutable digest.
+Do not loop `create_source_receipt` over a tile's candidates as a production
+pipeline.
+
+The adapter's `PASS` means its mechanical checks passed. It does not mean the
+source/area has been scientifically qualified or approved. The production
+trusted-validator registry remains empty. There is no approved source-policy
+snapshot, no live scheduler, no live record, and no public projection.
+
+## Access, rights, and activation gates
+
+Before enabling any remote retrieval or hosting retained source assets:
+
+- Confirm the exact area is eligible and produces repeated usable observations.
+- Reconcile current NASA/LP DAAC access and reuse terms, attribution, retention,
+  redistribution, and the export-control notice in the V1 specification. Public
+  catalog availability or an account login is not the same as approval to retain
+  or republish a source product.
+- Measure request limits, transfer, storage, processing, and host cost; no
+  recurring cost or paid service has been approved.
+- Approve exact area geometry and an authorized policy revision, then register
+  the exact validator version only after independent code/scientific review.
+- Prove duplicate/revision/retry behavior, staleness, emergency stop, private
+  owner review, and an independent restore before any pilot acceptance.
+
+NASA source materials remain on the owner's computer and are not part of this
+repository. Development raster dependencies are included through the pinned
+NASA research requirements for tests only; the API runtime dependency list is
+unchanged. The existing synthetic DEMO path remains separate.

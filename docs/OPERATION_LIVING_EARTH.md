@@ -1,5 +1,11 @@
 # Operation Living Earth
 
+## Source-adapter qualification — 12 December 2026
+
+An offline NASA OPERA DIST-HLS V1 adapter candidate now consumes source-published CMR grid metadata rather than guessing the raster CRS from an MGRS latitude band. It checks `MGRS_TILE_ID`, `HORIZONTAL_CS_CODE`, `ULX`, and `ULY` against the exact TIFF grid and carries the metadata and original source layers into the bounded receipt. The V1 data mask is treated as categories 0/1/2 with no nodata value. Six focused adapter cases and 67 worker tests pass.
+
+This does not qualify the real source/area pair. The owner's downloaded granules lack the packaged `cmr.json`; public CMR UMM metadata does not expose a usable CRS code, and unauthenticated access to the extended metadata asset returned 403. The adapter has not produced a real candidate or receipt. Before a replay that retains source bytes, resolve the V1 specification's export-control notice and the applicable processing/retention/attribution terms. Then obtain the sidecar through the owner's Earthdata session and validate the raster. No scheduler, live validator registration, deployment, source policy, or public projection was enabled.
+
 ## Copy visibility after retention inventory — 12 December 2026
 
 The retention inventory candidate can examine only explicitly supplied encrypted LIVE recovery bundles. The follow-on `tools/live_retention/copy_register.py` adds an operator-declared register for other known copy classes: host/provider snapshots, exported dossiers, Environmental Memory archives, public projections, and off-host copies. It is a redacted, read-only declaration audit that gives the operator entry-level statuses indexed by private manifest order without exposing identifiers or locations. Remote references are not contacted; local file presence and optional operator-digest comparison are the only independent checks. Neither tool discovers unlisted copies, verifies remote claims, tests restoration through the copy register, or proves erasure. No actual register is populated in the repository and no production LIVE copy set is known. The candidate remains unmerged and undeployed.
