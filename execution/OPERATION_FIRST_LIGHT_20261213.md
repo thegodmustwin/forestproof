@@ -6,7 +6,7 @@ Move ForestProof from a source-adapter candidate to a reproducible, evidence-bou
 
 ## Verified state
 
-- Work is on the clean candidate branch `codex/operation-first-light-nasa-hls`, based on commit `fa58f24284fc2cd356c36398d3e1dafef35f78e8`. The original `D:\FORESTPROOF` checkout was not available in this session; changes are confined to the isolated candidate worktree.
+- Candidate commit `03a936e` is pushed to `codex/operation-first-light-nasa-hls` (based on `fa58f24284fc2cd356c36398d3e1dafef35f78e8`); the remote ref matches. The original `D:\FORESTPROOF` checkout was not available in this session; changes are confined to the isolated candidate worktree.
 - The owner’s Downloads folder contains the four exact V1 GeoTIFF layers for `OPERA_L3_DIST-ALERT-HLS_T37MBV_20261205T074253Z_20261207T050657Z_L8_30_v1`. The matching `.cmr.json` sidecar is not there yet.
 - Public CMR granule `G4442926443-LPCLOUD` identifies this granule and exposes the tile and upper-left coordinate values, but its `HORIZONTAL_CS_CODE` is the literal string `Null`. Those values are insufficient to establish the raster CRS. The adapter must not guess a CRS from the tile name.
 - CMR links the exact sidecar at the protected LP DAAC asset URL below. Authenticated Earthdata access is required; an unauthenticated request previously returned HTTP 403:
