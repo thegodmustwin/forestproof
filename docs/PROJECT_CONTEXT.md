@@ -1,8 +1,12 @@
 # ForestProof — canonical project context
 
+## Operation First Light — 13 December 2026
+
+The next milestone is a reproducible, bounded replay of one real OPERA DIST-ALERT-HLS V1 granule. Four Dec 5 T37MBV TIFF layers are present in the owner's Downloads folder, but the matching authenticated CMR `.cmr.json` sidecar is still missing. Public CMR UMM reports `HORIZONTAL_CS_CODE="Null"`; the adapter correctly refuses to infer a CRS. The local candidate now includes aggregate-only replay diagnostics, a one-granule command-line runner, a synthetic authorized-receipt test, and a shared pinned NumPy/Rasterio runtime. No real candidate/receipt exists and LIVE is still disabled. See [Operation First Light](../execution/OPERATION_FIRST_LIGHT_20261213.md) for the exact next action, direct sidecar URL, source-term distinctions, tests and launch limits.
+
 ## OPERA adapter and real-data gate — 12 December 2026
 
-The current local candidate adds an offline OPERA DIST-ALERT-HLS V1 adapter, source-metadata-bound grid checks, and an immutable source-byte receipt path. Six focused tests and 67 worker tests pass. It has not yet processed the owner's real TIFFs: the downloads lack the packaged CMR metadata sidecar, the public UMM search result did not supply a usable CRS code, and unauthenticated extended metadata access returned 403. No real source receipt or LIVE record exists. Before any Contabo transfer or publication, resolve the source specification's export-control notice and the exact access, retention, attribution, and reuse terms. Production activation, approved area policy, feed cost/quota, and an independently recovered real dossier remain open.
+The earlier local candidate added an offline OPERA DIST-ALERT-HLS V1 adapter, source-metadata-bound grid checks, and an immutable source-byte receipt path. At that checkpoint, the downloads lacked the packaged CMR metadata sidecar and public UMM did not supply a usable CRS. Clarify the Product Specification's document-level export-control notice separately from the product's CC BY 4.0 listing, and review the exact access, retention, attribution, jurisdiction and reuse conditions before transfer or publication. No real source receipt or LIVE record exists. Production activation, approved area policy, feed cost/quota, and an independently recovered real dossier remain open.
 
 ## Latest Operation Living Earth extension — declared-copy visibility — 12 December 2026
 

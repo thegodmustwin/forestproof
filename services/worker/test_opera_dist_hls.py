@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import io
+import json
+import zipfile
 from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 from copy import deepcopy
@@ -11,7 +14,10 @@ from rasterio.transform import from_origin
 from shapely.geometry import Polygon
 
 from services.worker import opera_dist_hls as adapter
+from services.worker.area_geometry import canonical_area_geometry
+from services.worker.source_policy import SourcePolicy, SourcePolicyRegistry
 from services.worker.source_receipts import SourceReceipt
+from tools.nasa_dist_research import replay_opera_dist_hls as replay
 
 
 GRANULE = "OPERA_L3_DIST-ALERT-HLS_T36MZE_20261205T100000Z_20261206T120000Z_S2A_30_v1"
@@ -67,6 +73,9 @@ def make_synthetic_granule(tmp_path):
                     {"Name": "HORIZONTAL_CS_CODE", "Values": ["EPSG:32636"]},
                     {"Name": "ULX", "Values": [str(transform.c)]},
                     {"Name": "ULY", "Values": [str(transform.f)]},
+                    # July 2026 onward can include out-of-order inputs; retain
+                    # the source's full, possibly comma-separated lineage.
+                    {"Name": "Input_DIST-ALERT_granule", "Values": ["input-a,input-b"]},
                 ],
             },
         }],
@@ -107,6 +116,65 @@ def make_receipt(paths, candidate):
     )
 
 
+def authorize_synthetic_policy(tmp_path, candidate, area):
+    """Authorize only a synthetic fixture so the public receipt path is tested."""
+    geometry = area
+    _, geometry_sha256 = canonical_area_geometry(geometry)
+    assert geometry_sha256 == candidate.area_sha256
+    reviewed_at = ACQUIRED + timedelta(days=2)
+
+    def evidence(name):
+        return {
+            "uri": f"https://example.invalid/synthetic/{name}",
+            "sha256": "b" * 64,
+            "reviewed_at": "2026-12-01T00:00:00Z",
+            "reviewed_by": "fixture-reviewer",
+        }
+
+    policy = SourcePolicy.from_mapping({
+        "schema_version": 2,
+        "policy_id": "synthetic-opera-fixture",
+        "revision": 1,
+        "status": "APPROVED",
+        "source_id": adapter.SOURCE_ID,
+        "product_id": adapter.PRODUCT_ID,
+        "area_id": candidate.area_id,
+        "area_sha256": candidate.area_sha256,
+        "area_geometry": geometry,
+        "access_mode": "PUBLIC",
+        "terms_evidence": evidence("terms"),
+        "coverage_evidence": evidence("coverage"),
+        "access_evidence": evidence("access"),
+        "cost_evidence": evidence("cost"),
+        "quota_evidence": evidence("quota"),
+        "attribution": "Synthetic fixture only; this is not an approved NASA policy.",
+        "retain_source_bytes": "ALLOW",
+        "retain_normalized_records": "ALLOW",
+        "retain_receipt_metadata": "ALLOW",
+        "publish_record_level": "DENY",
+        "publish_aggregates": "DENY",
+        "retention_days": 30,
+        "max_requests_per_cycle": 4,
+        "max_transfer_bytes_per_cycle": 1_000_000,
+        "max_storage_bytes": 10_000_000,
+        "max_vendor_cost_minor": 0,
+        "currency": "USD",
+        "valid_from": "2026-01-01T00:00:00Z",
+        "expires_at": "2027-01-01T00:00:00Z",
+        "approved_by": "fixture-reviewer",
+        "approved_at": "2026-12-01T00:00:00Z",
+    })
+    registry = SourcePolicyRegistry(tmp_path / "synthetic-policy.sqlite3")
+    registry.record(policy, recorded_at=reviewed_at)
+    return registry.authorize(
+        policy_id=policy.policy_id,
+        revision=policy.revision,
+        source_id=policy.source_id,
+        product_id=policy.product_id,
+        area_id=policy.area_id,
+        area_sha256=policy.area_sha256,
+        now=reviewed_at,
+    )
 def test_extraction_keeps_native_state_and_excludes_finished_water_and_stale_cells(tmp_path):
     paths, area, metadata = make_synthetic_granule(tmp_path)
 
@@ -122,6 +190,83 @@ def test_extraction_keeps_native_state_and_excludes_finished_water_and_stale_cel
     assert item.normalized_observation["provider_attributes"]["opera_dist_data_mask_code"] == 1
     assert item.normalized_observation["confidence_value"] is None
     assert item.normalized_observation["record_key_kind"] == "DERIVED_CELL"
+
+
+def test_bounded_diagnostics_count_sample_assessment_and_candidates_without_coordinates(tmp_path):
+    paths, area, metadata = make_synthetic_granule(tmp_path)
+    diagnostics = {}
+
+    candidates = list(adapter._iter_eligible_cells(
+        paths, area, area_id="synthetic-area", cmr_metadata=metadata,
+        expected_size=SMALL_GRID, max_candidates=100, diagnostics=diagnostics,
+    ))
+
+    assert len(candidates) == 1
+    assert diagnostics["granule_id"] == GRANULE
+    assert diagnostics["source_crs_epsg"] == 32636
+    assert diagnostics["sampled_cell_centres"] == 9
+    assert diagnostics["complete_layer_cells"] == 5
+    assert diagnostics["current_land_assessed_cells"] == 3
+    assert diagnostics["eligible_alert_cells_before_full_cell_check"] == 1
+    assert diagnostics["eligible_full_cells"] == 1
+    assert diagnostics["eligible_status_counts"] == {"3": 1}
+    assert diagnostics["scan_complete"] is True
+    assert "geometry" not in diagnostics and "coordinates" not in diagnostics
+
+
+def test_offline_replay_report_separates_valid_candidate_from_source_error(tmp_path, monkeypatch):
+    paths, area, metadata = make_synthetic_granule(tmp_path)
+    metadata_path = tmp_path / f"{GRANULE}.cmr.json"
+    metadata_path.write_text(json.dumps(metadata), encoding="utf-8")
+    monkeypatch.setattr(adapter, "PRODUCT_GRID_SIZE", SMALL_GRID)
+    # Keep the tiny fixture internal to this test; production reports use the
+    # fixed provisional research rectangle and production-size product grid.
+    monkeypatch.setattr(replay, "AREA_GEOMETRY", area)
+
+    report = replay.build_report(
+        tmp_path, GRANULE, metadata_path=metadata_path, use_provisional_area=True,
+    )
+
+    assert report["status"] == "VALID_SOURCE_CANDIDATES_FOUND"
+    assert report["candidate_count"] == 1
+    assert report["pixel_accounting"]["sampled_cell_centres_in_area"] == 9
+    assert report["pixel_accounting"]["eligible_native_status_counts"] == {"3": 1}
+    assert report["source_grid"]["grid_and_layer_alignment"] == "PASS"
+    assert "coordinates" not in json.dumps(report)
+
+    capped = replay.build_report(
+        tmp_path, GRANULE, metadata_path=metadata_path, use_provisional_area=True, max_candidates=1,
+    )
+    assert capped["pixel_accounting"]["candidate_limit_hit"] is True
+    assert capped["pixel_accounting"]["scan_complete"] is False
+    assert capped["pixel_accounting"]["not_eligible_under_adapter_filter"] is None
+
+
+def test_offline_replay_distinguishes_valid_zero_candidates_from_invalid_grid(tmp_path, monkeypatch):
+    paths, area, metadata = make_synthetic_granule(tmp_path)
+    metadata_path = tmp_path / f"{GRANULE}.cmr.json"
+    metadata_path.write_text(json.dumps(metadata), encoding="utf-8")
+    with rasterio.open(paths["status"], "r+") as dataset:
+        status = dataset.read(1)
+        status[1, 1] = 7  # A finished native state is valid input, not a new candidate.
+        dataset.write(status, 1)
+    monkeypatch.setattr(adapter, "PRODUCT_GRID_SIZE", SMALL_GRID)
+    monkeypatch.setattr(replay, "AREA_GEOMETRY", area)
+
+    empty = replay.build_report(
+        tmp_path, GRANULE, metadata_path=metadata_path, use_provisional_area=True,
+    )
+    assert empty["status"] == "VALID_SOURCE_NO_ELIGIBLE_CANDIDATES"
+    assert empty["candidate_count"] == 0
+    assert empty["source_grid"]["grid_and_layer_alignment"] == "PASS"
+
+    invalid_metadata = deepcopy(metadata)
+    invalid_metadata["items"][0]["umm"]["AdditionalAttributes"][1]["Values"] = ["EPSG:32736"]
+    metadata_path.write_text(json.dumps(invalid_metadata), encoding="utf-8")
+    invalid = replay.build_report(
+        tmp_path, GRANULE, metadata_path=metadata_path, use_provisional_area=True,
+    )
+    assert invalid["status"] == "INVALID_OR_INCOMPLETE_PRODUCT"
 
 
 def test_public_extractor_does_not_allow_test_grid_override(tmp_path):
@@ -168,6 +313,27 @@ def test_receipt_creation_requires_a_policy_snapshot(tmp_path):
 
     with pytest.raises(adapter.DistHlsError, match="authorized immutable source-policy snapshot"):
         adapter.create_source_receipt(paths, candidate, None, retrieved_at=ACQUIRED + timedelta(days=2))
+
+
+def test_public_receipt_creation_replays_exact_synthetic_policy_and_preserves_multi_granule_lineage(tmp_path, monkeypatch):
+    paths, area, metadata = make_synthetic_granule(tmp_path)
+    candidate = extract_candidate(paths, area, metadata)[0]
+    snapshot = authorize_synthetic_policy(tmp_path, candidate, area)
+    retrieved_at = ACQUIRED + timedelta(days=2)
+    monkeypatch.setattr(adapter, "PRODUCT_GRID_SIZE", SMALL_GRID)
+
+    receipt = adapter.create_source_receipt(paths, candidate, snapshot, retrieved_at=retrieved_at)
+
+    assert receipt.policy_id == snapshot.policy.policy_id
+    assert receipt.policy_revision == snapshot.policy.revision
+    assert receipt.policy_sha256 == snapshot.sha256
+    assert receipt.source_record_id == candidate.source_record_id
+    assert adapter.validate_nasa_opera_dist_hls_v1(receipt, candidate.normalized_observation) == adapter.QUALITY_CHECKS
+    with zipfile.ZipFile(io.BytesIO(receipt.payload), "r") as archive:
+        preserved_metadata = json.loads(archive.read("source-metadata.json"))
+    attributes = preserved_metadata["items"][0]["umm"]["AdditionalAttributes"]
+    lineage = next(item for item in attributes if item["Name"] == "Input_DIST-ALERT_granule")
+    assert lineage["Values"] == ["input-a,input-b"]
 
 
 def test_granule_layers_must_share_one_exact_v1_identity(tmp_path):

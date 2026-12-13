@@ -1,5 +1,13 @@
 # Current Status
 
+## Operation First Light — 13 December 2026
+
+Candidate `codex/operation-first-light-nasa-hls` is being extended from `fa58f24`. The four exact Dec 5 T37MBV OPERA DIST-HLS V1 TIFF layers are present in the owner's Downloads folder, but the matching authenticated CMR `.cmr.json` sidecar is absent. CMR UMM returns `HORIZONTAL_CS_CODE="Null"`, so real source replay remains blocked; no real candidate, source receipt, LIVE record, or launch qualification exists.
+
+The candidate adds bounded aggregate diagnostics and `tools/nasa_dist_research/replay_opera_dist_hls.py`, synthetic authorized-policy → receipt → validator coverage, multi-input metadata preservation, and shared pinned NumPy/Rasterio dependencies for adapter CI, the API image, and recovery tooling. Local Python 3.12 verification passed: focused adapter/replay suite (10 tests); full worker suite (71 tests); recovery/retention suite (21 passed, 10 platform-specific skips); API suite (passed). `compileall` and `git diff --check` passed. A stale recovery fixture was corrected to the shared immutable-receipt validator contract before the green run. These Windows checks do not substitute for hosted Linux CI or a Docker image build. The API image now has the pinned raster runtime available for adapter imports; image size, build duration, memory use, and cold-start impact have not been measured. A hosted run has not been obtained for this candidate; branch pushes alone do not trigger the current workflow. No PR, merge, deployment, provider activation, data transfer to Contabo or paid service was performed.
+
+The immediate owner step is to download the exact protected `.cmr.json` companion listed in [the First Light checkpoint](OPERATION_FIRST_LIGHT_20261213.md), into Downloads, under the existing Earthdata browser session. Then rerun the one-granule local report. See [next actions](NEXT_ACTIONS.md) for the gated sequence.
+
 ## OPERA DIST-HLS offline adapter candidate — 12 December 2026
 
 The local branch `codex/operation-first-light-nasa-hls` adds an offline, unregistered adapter for OPERA DIST-ALERT-HLS V1. It requires the source-published CMR metadata document to bind granule identity, tile, EPSG code, and upper-left raster origin to the GeoTIFFs; it preserves that metadata and the original layers in a bounded, hash-checked receipt. The validator remains absent from the production registry, and receipt creation still requires an exact approved source/product/area retention policy. V1 `DATA-MASK` values are 0/1/2 with no declared nodata value; the adapter now follows that contract instead of assuming 255.

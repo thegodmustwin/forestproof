@@ -1,8 +1,12 @@
 # FORESTPROOF Project Brain
 
+## Operation First Light — 13 December 2026
+
+The candidate now has a bounded offline replay report and a tested synthetic receipt path. The replay requires the exact CMR sidecar: four T37MBV Dec 5 TIFFs are in Downloads, while public UMM has no usable CRS (`HORIZONTAL_CS_CODE="Null"`). The exact authenticated sidecar URL and one owner action are recorded in `execution/OPERATION_FIRST_LIGHT_20261213.md`. No real replay or receipt exists. CI is being extended to exercise the adapter and prove the validator imports in API/recovery while LIVE registration remains empty. Preserve the source distinction: product-specific CC BY 4.0 and controlled Earthdata access are separate from the export-control notice printed in the specification document; neither tells us our Contabo costs.
+
 ## OPERA adapter qualification gate — 12 December 2026
 
-An offline OPERA DIST-HLS V1 adapter candidate now checks the official CMR grid metadata against the source rasters and preserves it with source bytes in a bounded receipt. It deliberately does not infer a southern/northern EPSG code from the MGRS latitude band. The official V1 `DATA-MASK` is `0=not land`, `1=land`, `2=water`, without a declared nodata value. Six adapter fixtures and the 67-test worker suite pass. The owner's local TIFFs have not yielded a real source candidate because their packaged `cmr.json` is missing and the unauthenticated catalog response lacks the required CRS code. No policy allows retaining these source bytes yet; resolve export-control and reuse handling before moving data to Contabo or enabling LIVE. This is implementation progress, not feed qualification or launch readiness.
+An offline OPERA DIST-HLS V1 adapter candidate checks official CMR grid metadata against source rasters and preserves it with source bytes in a bounded receipt. It does not infer EPSG from an MGRS latitude band. The V1 `DATA-MASK` is `0=not land`, `1=land`, `2=water`, without a declared nodata value. The owner's real TIFFs remain unqualified because the packaged `cmr.json` is missing and the public UMM response lacks a usable CRS. No source-retention policy exists. The Product Specification's document-level export-control notice and the dataset's CC BY 4.0 listing are distinct evidence; clarify exact source/access/jurisdiction and reuse terms before Contabo transfer or LIVE. This is implementation progress, not feed qualification or launch readiness.
 
 ## Operation Living Earth — declared-copy visibility candidate — 12 December 2026
 

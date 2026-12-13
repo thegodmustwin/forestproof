@@ -1,5 +1,9 @@
 # ForestProof — repository and system map
 
+## Operation First Light replay runner — 13 December 2026
+
+`tools/nasa_dist_research/replay_opera_dist_hls.py` runs the offline adapter against one exact local OPERA V1 granule and an explicitly acknowledged provisional research rectangle. `services/worker/opera_dist_hls.py` can provide aggregate diagnostics without cell coordinates. The runner distinguishes missing metadata/layers, invalid input, valid no-overlap, valid zero-candidate and candidate-found results; it reports the source grid, per-granule pixel accounting, dates, byte totals, elapsed time and Python-managed peak memory. It does not contact NASA, create a receipt or activate LIVE. Shared dependency pins are in `services/worker/requirements-opera-dist-hls.txt` and are installed by adapter CI, the API image and encrypted recovery tooling. See [the dated replay checkpoint](../execution/OPERATION_FIRST_LIGHT_20261213.md).
+
 ## OPERA source-adapter candidate — 12 December 2026
 
 `services/worker/opera_dist_hls.py` is an offline candidate only; it is not wired to the queue, scheduler, production validator registry, or public projection. It parses exact DIST-HLS V1 layer sets, requires packaged CMR metadata to match the raster's tile/CRS/origin, extracts bounded whole cells under an explicit WGS84 area, keeps algorithm states separate from ground truth, and packages source metadata plus original layer bytes into a verifiable receipt. `services/worker/test_opera_dist_hls.py` uses synthetic fixtures; six cases pass. The actual local granules remain unqualified because the owner's TIFF-only downloads lack the packaged metadata document and the public UMM result has no usable CRS code. See [`docs/NASA_DIST_HLS_ADAPTER.md`](NASA_DIST_HLS_ADAPTER.md) and [`docs/DIRECT_SOURCE_EVALUATION.md`](DIRECT_SOURCE_EVALUATION.md).

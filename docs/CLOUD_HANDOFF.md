@@ -1,5 +1,9 @@
 # ForestProof — Cloud continuation handoff
 
+## Operation First Light — 13 December 2026
+
+Current candidate work is on `codex/operation-first-light-nasa-hls`. The four T37MBV Dec 5 OPERA V1 TIFFs are in the owner's Downloads folder; the matching protected `.cmr.json` is still missing. Public CMR UMM returns CRS `Null`, so the adapter correctly fails closed. The candidate now contains an aggregate replay report/CLI, synthetic receipt-path and lineage tests, and shared pinned raster dependencies available in API/recovery runtimes without registering the validator. No real replay, source receipt, live record, or hosted candidate CI result exists. The exact sidecar URL and next owner step are in [the First Light checkpoint](../execution/OPERATION_FIRST_LIGHT_20261213.md). Do not transfer source material to Contabo, activate LIVE or claim launch readiness based on the synthetic tests.
+
 ## Latest verified state — 8 December 2026
 
 Begin with the [8 December launch checkpoint](../execution/LAUNCH_CHECKPOINT_20261208.md). The public research visibility route is reachable; the interactive Contabo preview is protected and synthetic. The owner saved a local review entry and its encrypted owner-review archive was restored successfully on the same laptop. That ledger is not the server's shared synthetic API database and has not been transferred to Contabo. Do not merge or restore it into the preview volume.

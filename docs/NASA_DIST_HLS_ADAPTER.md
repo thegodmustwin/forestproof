@@ -1,5 +1,13 @@
 # NASA OPERA DIST-HLS adapter candidate
 
+## Bounded replay runner — 13 December 2026
+
+`tools/nasa_dist_research/replay_opera_dist_hls.py` reports one source granule's exact identity, grid alignment, source bytes, sampled/complete/current-land-assessed cells, native status and mask counts, eligible full-cell candidates, date ranges, elapsed time and Python-managed peak memory. It emits no cell coordinates, makes no network requests, and creates no source receipt. It distinguishes a validated empty result from malformed input. The Geta rectangle requires an explicit flag and remains provisional.
+
+The adapter's optional diagnostics are aggregate-only and bounded by its 4-million-pixel window and candidate cap. Counts are per granule/tile; do not sum overlapping tiles as an area total. `not_eligible_under_adapter_filter` is a remainder, not a breakdown of mutually exclusive exclusion causes. Python memory excludes native GDAL allocations.
+
+The four Dec 5 T37MBV TIFF layers are in Downloads, but the matching sidecar is not. CMR UMM has `HORIZONTAL_CS_CODE="Null"`; no real replay or receipt has occurred. The current exact sidecar URL and source-access notes are in [the First Light checkpoint](../execution/OPERATION_FIRST_LIGHT_20261213.md).
+
 **Status: offline engineering candidate, not an approved feed or launch feature.**
 This document records a source-bound replay design for NASA OPERA DIST-ALERT-HLS
 V1. It does not establish official Geta coverage, a verified alert, source terms,

@@ -324,6 +324,7 @@ def _iter_eligible_cells(
     cmr_metadata: bytes | Mapping[str, Any] | None = None,
     expected_size: int,
     max_candidates: int = 100,
+    diagnostics: dict[str, Any] | None = None,
 ) -> Iterator[DistCellCandidate]:
     """Yield bounded source-state candidates whose complete 30 m cell is in-area.
 
@@ -346,6 +347,34 @@ def _iter_eligible_cells(
     )
     try:
         base = datasets["status"]
+        if diagnostics is not None:
+            diagnostics.clear()
+            diagnostics.update({
+                "granule_id": identity.granule_id,
+                "tile_id": identity.tile_id,
+                "sensor": identity.sensor,
+                "sensing_at": identity.sensing_at.isoformat().replace("+00:00", "Z"),
+                "processing_at": identity.processing_at.isoformat().replace("+00:00", "Z"),
+                "source_crs_epsg": grid_metadata.epsg,
+                "grid_upper_left_x_m": grid_metadata.upper_left_x,
+                "grid_upper_left_y_m": grid_metadata.upper_left_y,
+                "cmr_metadata_bytes": len(metadata_payload),
+                "source_layer_bytes": {name: Path(paths[name]).stat().st_size for name in LAYERS},
+                "bounding_window_pixels": 0,
+                "sampled_cell_centres": 0,
+                "complete_layer_cells": 0,
+                "current_land_assessed_cells": 0,
+                "eligible_alert_cells_before_full_cell_check": 0,
+                "eligible_full_cells": 0,
+                "native_status_counts_in_sample": {},
+                "data_mask_counts_in_sample": {},
+                "eligible_status_counts": {},
+                "eligible_first_detection_date_range": None,
+                "eligible_last_assessed_date_range": None,
+                "candidate_limit_hit": False,
+                "scan_complete": True,
+                "area_intersects_granule": False,
+            })
         area_in_source_crs = transform_geom("EPSG:4326", base.crs, area_geometry)
         area_projected = shape(area_in_source_crs)
         raw = from_bounds(*area_projected.bounds, base.transform)
@@ -356,6 +385,9 @@ def _iter_eligible_cells(
         if col1 <= col0 or row1 <= row0:
             return
         window = Window(col0, row0, col1 - col0, row1 - row0)
+        if diagnostics is not None:
+            diagnostics["area_intersects_granule"] = True
+            diagnostics["bounding_window_pixels"] = int(window.width) * int(window.height)
         if int(window.width) * int(window.height) > MAX_WINDOW_PIXELS:
             raise DistHlsError("The approved-area source window exceeds the pixel processing limit.")
         inside_centres = geometry_mask(
@@ -375,6 +407,21 @@ def _iter_eligible_cells(
         last_date = values["last_date"]
         data_mask = values["mask"]
         max_day = identity.acquisition_day
+        sampled_count = int(np.count_nonzero(inside_centres))
+        complete_layers = inside_centres & ~absent["status"] & ~absent["first_date"] & ~absent["last_date"] & ~absent["mask"]
+        if diagnostics is not None:
+            diagnostics["sampled_cell_centres"] = sampled_count
+            diagnostics["complete_layer_cells"] = int(np.count_nonzero(complete_layers))
+            assessed = complete_layers & (data_mask == 1) & (last_date == max_day)
+            diagnostics["current_land_assessed_cells"] = int(np.count_nonzero(assessed))
+            status_codes, status_counts = np.unique(status[complete_layers], return_counts=True)
+            diagnostics["native_status_counts_in_sample"] = {
+                str(int(code)): int(count) for code, count in zip(status_codes, status_counts)
+            }
+            mask_codes, mask_counts = np.unique(data_mask[complete_layers], return_counts=True)
+            diagnostics["data_mask_counts_in_sample"] = {
+                str(int(code)): int(count) for code, count in zip(mask_codes, mask_counts)
+            }
         valid = (
             inside_centres
             & ~absent["status"] & ~absent["first_date"] & ~absent["last_date"] & ~absent["mask"]
@@ -384,8 +431,13 @@ def _iter_eligible_cells(
             & (first_date >= 0) & (first_date <= max_day)
             & (first_date >= max_day - 366)
         )
+        if diagnostics is not None:
+            diagnostics["eligible_alert_cells_before_full_cell_check"] = int(np.count_nonzero(valid))
         area = shape(area_in_source_crs)
         emitted = 0
+        first_dates: list[str] = []
+        last_dates: list[str] = []
+        status_counts: dict[str, int] = {}
         for local_row, local_col in np.argwhere(valid):
             row, col = row0 + int(local_row), col0 + int(local_col)
             projected_cell = _cell_polygon(base, row, col)
@@ -425,6 +477,14 @@ def _iter_eligible_cells(
                 "geometry": geometry,
                 "record_key_kind": "DERIVED_CELL",
             }
+            status_counts[str(code)] = status_counts.get(str(code), 0) + 1
+            first_dates.append(first_on.isoformat())
+            last_dates.append(last_on.isoformat())
+            if diagnostics is not None:
+                diagnostics["eligible_full_cells"] = emitted + 1
+                diagnostics["eligible_status_counts"] = dict(sorted(status_counts.items()))
+                diagnostics["eligible_first_detection_date_range"] = [min(first_dates), max(first_dates)]
+                diagnostics["eligible_last_assessed_date_range"] = [min(last_dates), max(last_dates)]
             yield DistCellCandidate(
                 area_id=area_id, area_sha256=area_sha256, identity=identity,
                 grid_metadata=grid_metadata, grid_metadata_payload=metadata_payload,
@@ -434,6 +494,9 @@ def _iter_eligible_cells(
             )
             emitted += 1
             if emitted >= max_candidates:
+                if diagnostics is not None:
+                    diagnostics["candidate_limit_hit"] = True
+                    diagnostics["scan_complete"] = False
                 return
     except (OSError, rasterio.errors.RasterioError, ValueError, TypeError, OverflowError) as error:
         if isinstance(error, DistHlsError):
@@ -450,10 +513,12 @@ def iter_eligible_cells(
     area_id: str,
     cmr_metadata: bytes | Mapping[str, Any] | None = None,
     max_candidates: int = 100,
+    diagnostics: dict[str, Any] | None = None,
 ) -> Iterator[DistCellCandidate]:
     """Yield bounded candidates on the fixed 3660 × 3660 product grid."""
     yield from _iter_eligible_cells(
         paths, area_geometry, area_id=area_id, cmr_metadata=cmr_metadata, max_candidates=max_candidates,
+        diagnostics=diagnostics,
         expected_size=PRODUCT_GRID_SIZE,
     )
 

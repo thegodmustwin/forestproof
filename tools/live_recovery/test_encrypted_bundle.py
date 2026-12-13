@@ -29,8 +29,14 @@ from tools.live_recovery import encrypted_bundle as recovery
 PASSPHRASE = "fixture-only-long-random-recovery-phrase-123"
 
 
-def _validate_recovery_fixture(payload: bytes, normalized: dict) -> tuple[str, ...]:
-    if payload != b"recovery-only source bytes":
+def _validate_recovery_fixture(receipt: SourceReceipt, normalized: dict) -> tuple[str, ...]:
+    if (
+        receipt.source_id != "fixture-source"
+        or receipt.product_id != "fixture-product"
+        or receipt.validator_id != "fixture-validator"
+        or receipt.validator_version != "v1"
+        or receipt.payload != b"recovery-only source bytes"
+    ):
         raise ValueError("unexpected recovery fixture payload")
     if normalized.get("quality_flags") != ["NORMALIZED_SHAPE_VALID", "SOURCE_QUALITY_PASS"]:
         raise ValueError("unexpected recovery fixture checks")

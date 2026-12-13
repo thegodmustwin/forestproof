@@ -1,12 +1,18 @@
 # Direct-source evaluation: NASA DIST-HLS and GLAD-L
 
-**Initial access check:** 2026-11-12 UTC. **Evidence and terms reviewed:** 2026-11-13. **Latest qualification update:** 2026-12-07. This is a source assessment, not evidence of an operating live feed, official Geta boundary, legal finding, or production readiness. The provisional research box (36.60, -0.49, 36.63, -0.46) is not an authorized operational filter.
+**Initial access check:** 2026-11-12 UTC. **Evidence and terms reviewed:** 2026-11-13. **Latest qualification update:** 2026-12-13. This is a source assessment, not evidence of an operating live feed, official Geta boundary, legal finding, or production readiness. The provisional research box (36.60, -0.49, 36.63, -0.46) is not an authorized operational filter.
+
+## OPERA First Light — 2026-12-13
+
+The four Dec 5 T37MBV source layers are available locally. Public CMR UMM identifies granule `G4442926443-LPCLOUD` but supplies `HORIZONTAL_CS_CODE="Null"`; it cannot safely provide the CRS needed to validate the TIFF grid. The exact extended `.cmr.json` asset requires the owner's authenticated Earthdata session. No real replay or receipt is complete. See the [First Light checkpoint](../execution/OPERATION_FIRST_LIGHT_20261213.md) and offline [adapter guide](NASA_DIST_HLS_ADAPTER.md).
+
+The product-specific AWS Open Data Registry lists CC BY 4.0 and a controlled-access bucket, while the NASA portal records a July 21, 2026 change that can preserve multiple prior input granules as a comma-separated `Input_DIST-ALERT_granule` value. The candidate preserves this field verbatim. The export-control notice is printed in the Product Specification document; do not conflate a notice governing technical data in that document with the dataset's separate product license, and do not infer all export/access terms are settled. NASA/LP DAAC clarification remains needed before copying technical material or source material to Contabo or distributing derived alerts. Our own compute/storage/transfer/serving cost is unmeasured.
 
 ## OPERA real-file adapter checkpoint — 2026-12-12
 
 The local candidate now requires the exact packaged CMR metadata before extracting a DIST-HLS cell. It compares the published tile, EPSG code, and upper-left coordinates with the GeoTIFF grid, and recognizes V1 `DATA-MASK` codes 0/1/2 without inventing a nodata value. Synthetic adapter tests pass, but the downloaded TIFF layer sets have not produced a real candidate: no packaged `cmr.json` is present, the public CMR UMM result lacks a usable `HORIZONTAL_CS_CODE`, and the extended metadata asset returned HTTP 403 without authenticated access. No source receipt, LIVE import, or feed activation occurred.
 
-The next evidence needed is the official sidecar from the owner's authenticated Earthdata session, followed by the export-control/access/retention/reuse review. Do not transfer raw source bytes to Contabo or publish a source-derived alert until those handling terms are resolved. This remains source research, not launch approval.
+The next evidence needed is the official sidecar from the owner's authenticated Earthdata session, followed by source access/retention/reuse/jurisdiction review. Do not transfer raw source bytes to Contabo or publish a source-derived alert until those handling terms are resolved. This remains source research, not launch approval.
 
 ## Current source and area recheck — 2026-12-07
 

@@ -1,5 +1,16 @@
 # Next Actions
 
+## Operation First Light — 13 December 2026
+
+1. Download the exact T37MBV Dec 5 `.cmr.json` sidecar from the protected LP DAAC URL in [`OPERATION_FIRST_LIGHT_20261213.md`](OPERATION_FIRST_LIGHT_20261213.md) using the already signed-in Earthdata browser. Save it to `C:\Users\Owner\Downloads` with its original name; do not share credentials or upload the file to GitHub/chat.
+2. Run `tools/nasa_dist_research/replay_opera_dist_hls.py` locally against that sidecar and the four existing TIFFs. Review source/raster alignment, per-tile pixel accounting, status/date distributions, candidate count, runtime and memory limitations. A valid zero-candidate result is a source/area result, not a failed detector; malformed or mismatched input is an input failure.
+3. If the sample passes, repeat only for a few dated granules chosen to test usable coverage, late arrivals and staleness. Keep overlapping tiles separate until a spatially deduplicated area calculation is implemented. No automated recurring fetch yet.
+4. Before retaining recurring full rasters, implement content-addressed shared assets. Before recurring alerts can create or update cases, model human-controlled observation-to-episode links, revisions and late arrivals. Keep source receipt lineage immutable.
+5. Resolve exact source access/reuse/retention/export-control questions and measure owner/Contabo compute, transfer, storage and serving cost. Keep the NASA validator unregistered until an exact reviewed source/product/area policy exists.
+6. Then complete owner identity, isolated LIVE storage, one genuine review→action→follow-up→dossier, and an independently hosted restore. Public live projection remains a later approved step.
+
+No deployment, account activation, data transfer, provider activation, paid service, PR, merge or external contact is included in this candidate task.
+
 ## Next source-qualification actions — 12 December 2026
 
 1. Using the existing Earthdata sign-in in the browser, obtain the official packaged `cmr.json` metadata sidecar for one of the already-downloaded OPERA granules. Save it privately in Downloads; do not paste credentials, upload the file to GitHub, or send secrets in chat. The current public CMR search response lacks a usable coordinate-system code, so the TIFFs alone cannot pass the grid-identity check.

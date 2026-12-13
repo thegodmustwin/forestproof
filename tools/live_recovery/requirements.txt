@@ -1,2 +1,3 @@
 cryptography==46.0.5
 shapely==2.2.0
+-r ../../services/worker/requirements-opera-dist-hls.txt
