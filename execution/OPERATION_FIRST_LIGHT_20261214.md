@@ -29,7 +29,7 @@ The replay does not create source receipts, owner cases or LIVE observations. Th
 ## Verification
 
 - The focused OPERA adapter/replay suite passes 11 tests on Python 3.12; the full worker suite passes 72 tests; the API suite passes; owner-review passes 9 tests; recovery/retention passes 21 tests with 10 platform-specific skips. Python compileall and `git diff --check` pass.
-- These are local Windows checks. Candidate commit `b32c75c` is pushed to `codex/operation-first-light-nasa-hls` and is present on GitHub. The push itself did not trigger workflows. Draft [PR #79](https://github.com/thegodmustwin/forestproof/pull/79) now has the raster-research and main verification workflows in progress; a Docker image build remains outstanding.
+- These are local Windows checks. Candidate commit `b32c75c` is pushed to `codex/operation-first-light-nasa-hls` and is present on GitHub. Draft [PR #79](https://github.com/thegodmustwin/forestproof/pull/79) triggered hosted checks. The raster, recovery/owner and Node 20 checks passed; the API tests and dependency audit passed and its image built, but Rasterio's import check exposed missing `libexpat.so.1`. The Node 24 web check was still running at the last check. This candidate adds `libexpat1` and awaits a CI rerun; image size/startup impact remain unmeasured.
 - The raster replays are offline. One run's elapsed time and Python-managed memory do not establish production hosting cost or latency; native GDAL/Rasterio memory is not included.
 
 ## Next gate

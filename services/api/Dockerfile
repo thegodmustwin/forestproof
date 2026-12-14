@@ -7,6 +7,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 COPY services/api/requirements.txt ./services/api/requirements.txt
 COPY services/worker/requirements-opera-dist-hls.txt ./services/worker/requirements-opera-dist-hls.txt
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libexpat1 \
+    && rm -rf /var/lib/apt/lists/*
 RUN pip install --no-cache-dir -r services/api/requirements.txt
 COPY services/api/app ./app
 COPY services/worker ./services/worker
