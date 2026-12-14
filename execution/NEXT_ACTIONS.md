@@ -11,7 +11,15 @@
 3. Estimate total operating cost separately: `RequesterPays: false` does not price data transfer, server storage, backups, or bandwidth from Contabo.
 4. In parallel, compare a source whose access, coverage, and reuse terms better fit public service; do not activate it until the exact area, attribution, refresh cadence, and costs are qualified.
 
-The source notes are in [the NASA adapter boundary](../docs/NASA_DIST_HLS_ADAPTER.md), the [source evaluation](../docs/DIRECT_SOURCE_EVALUATION.md), and the [dated replay checkpoint](OPERATION_FIRST_LIGHT_20261214.md). This remains research—not a live feed, verified event, or launch milestone.
+### LP DAAC clarification to request
+
+The [product registry](https://registry.opendata.aws/nasa-operal3dist-alert-hlsv1/) lists CC BY 4.0 and `RequesterPays: false`. LP DAAC's [FAQ](https://forum.earthdata.nasa.gov/viewtopic.php?t=6891) says current products may be reused, sold, and redistributed with proper citation. The specification's warning is worded as applying to technical data “in this document,” although it is repeated throughout the file. These sources suggest the data product is reusable with attribution; they do not conclusively resolve that notice for product files, derived outputs, or a Kenya-hosted service. This is a clarification gate, not a basis to assume the product is prohibited.
+
+Draft for LP DAAC User Services (not sent):
+
+> ForestProof is evaluating the public OPERA_L3_DIST-ALERT-HLS V1 product for a service hosted in Kenya. We plan to retrieve selected 30 m COG layers, retain source provenance and bounded copies for reproducibility, and display attributed derived change summaries to users. The AWS product entry lists CC BY 4.0 and `RequesterPays: false`; the LP DAAC FAQ says current products have no restrictions on reuse, sale, or redistribution with citation. The Product Specification describes the product as provided for open distribution but repeats a notice that technical data in the document is controlled under U.S. export regulations. Does that notice apply only to the specification document, or also to the raster product, source copies, or derived outputs? Are there additional conditions for retrieval, caching, processing, or public display from Kenya, and what citation/attribution should we use?
+
+Send this through [LP DAAC User Services](https://www.earthdata.nasa.gov/centers/lp-daac/contact) when ready. No passwords or API keys are needed. While awaiting a reply, continue offline pixel usability and date/revision checks using already downloaded samples. Do not transfer data to Contabo, activate recurring ingestion, or publish a live layer yet. The source notes are in [the NASA adapter boundary](../docs/NASA_DIST_HLS_ADAPTER.md), the [source evaluation](../docs/DIRECT_SOURCE_EVALUATION.md), and the [dated replay checkpoint](OPERATION_FIRST_LIGHT_20261214.md). This remains research—not a live feed, verified event, or launch milestone.
 
 ## Operation First Light — 14 December 2026
 
