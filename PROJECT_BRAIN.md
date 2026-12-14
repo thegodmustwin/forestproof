@@ -1,8 +1,8 @@
 # FORESTPROOF Project Brain
 
-## Operation First Light — 13 December 2026
+## Operation First Light — 14 December 2026
 
-The candidate now has a bounded offline replay report and a tested synthetic receipt path. The replay requires the exact CMR sidecar: four T37MBV Dec 5 TIFFs are in Downloads, while public UMM has no usable CRS (`HORIZONTAL_CS_CODE="Null"`). The exact authenticated sidecar URL and one owner action are recorded in `execution/OPERATION_FIRST_LIGHT_20261213.md`. No real replay or receipt exists. CI is being extended to exercise the adapter and prove the validator imports in API/recovery while LIVE registration remains empty. Preserve the source distinction: product-specific CC BY 4.0 and controlled Earthdata access are separate from the export-control notice printed in the specification document; neither tells us our Contabo costs.
+Three locally complete OPERA DIST-HLS V1 scene sets now pass the offline replay; the supplied 5 Dec T37MBV CMR UMM record was enough to identify its granule but is not the protected package sidecar. The adapter handles CMR tile `37MBV` and CRS `Null` by requiring a matching EPSG/grid embedded in all TIFF layers. A metadata-only two-tile census found repeated catalog granules with variable processing delays, not a guarantee of usable pixels or freshness. Access remains unqualified: the CMR record points to Earthdata-protected `lp-prod-protected`; the AWS Open Data listing describes a separate `lp-protected` route and a no-sign command, but anonymous list and constructed-key HEAD probes from this environment returned 403; the object key was not verified. The listing's CC BY 4.0 label also does not resolve the Product Specification's export-control notice. No raster was fetched in this access check, no source bytes were moved to Contabo, and the validator remains unregistered; this is research, not a live feed or launch milestone. See `execution/OPERATION_FIRST_LIGHT_20261214.md`.
 
 ## OPERA adapter qualification gate — 12 December 2026
 

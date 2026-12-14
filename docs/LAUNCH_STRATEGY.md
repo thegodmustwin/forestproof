@@ -1,8 +1,8 @@
 # ForestProof — verified readiness and launch strategy
 
-## Current source qualification order — 7 December 2026
+## Current source qualification order — 14 December 2026
 
-NASA OPERA DIST-ALERT-HLS V1 is the first source to qualify for the bounded ForestProof 1.0 workflow. This priority reflects accessible local sample data, recent catalog footprints, and a product-specific CC BY 4.0 listing; it does not mean the source is ready for a live pilot. The provisional area, repeated usable coverage and delivery lag, overlapping-tile handling, production retrieval, measured Contabo costs, owner identity, isolated LIVE storage, receipt/replay and independent recovery remain open. Keep RADD and GLAD-L as alternatives. The [dated source matrix](DIRECT_SOURCE_EVALUATION.md#forestproof-10-source-qualification-matrix--2026-12-07) is the current gate-by-gate assessment.
+NASA OPERA DIST-ALERT-HLS V1 remains first to qualify for the bounded ForestProof 1.0 workflow; three local scene sets now replay and recent catalog metadata shows repeated products. This is not feed qualification. Access remains unresolved between the Earthdata-protected CMR path and a separately advertised AWS S3 path that returned 403 in anonymous probes from this environment. The product-specific CC BY 4.0 listing does not resolve the Product Specification export-control notice or applicable processing/hosting conditions. Repeat usable coverage and delivery lag, exact operating-area authority, overlap handling, production retrieval, measured Contabo costs, owner identity, isolated LIVE storage, receipt/replay and independent recovery all remain open. Keep RADD and GLAD-L as alternatives. The [14 December source review](DIRECT_SOURCE_EVALUATION.md#opera-first-light--2026-12-14) is the current gate assessment; the 7 December matrix below is historical context.
 
 ## Public experience update — 19 November 2026
 
