@@ -2,7 +2,7 @@
 
 ## Operation First Light — 14 December 2026
 
-1. Run hosted Linux CI and a Docker image build for the pushed candidate. Branch pushes do not trigger the repository's checks (they run on pull requests and on `main`); this needs a reviewable draft pull request or a deliberately enabled manual workflow.
+1. Review hosted Linux checks on draft [PR #79](https://github.com/thegodmustwin/forestproof/pull/79), then build the API Docker image and record its size/startup behavior. Do not merge or deploy as part of this check.
 2. Continue source/area qualification with a catalog-level history for the same exact tiles: acquisition and processing dates, late arrivals/revisions, and observed gaps. The two local T37 scenes demonstrate two successful samples 32 days apart, not a delivery cadence or staleness guarantee. Select a small follow-up raster sample only after checking handling terms.
 3. Resolve access, cost, attribution, retention and publication/export handling for NASA/LP DAAC before transferring raw scenes to Contabo or publishing derived alert aggregates. The current code does not fetch data or activate a provider.
 4. Keep the exact-area policy and production validator registry empty until geometry authority, scientific scope and source permissions are approved. Then prove bounded repeat/revision ingestion, owner authentication, isolated LIVE storage, one human-reviewed real case, dated follow-up, dossier replay and off-host restore.
