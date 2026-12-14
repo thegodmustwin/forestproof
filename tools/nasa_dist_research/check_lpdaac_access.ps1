@@ -59,7 +59,10 @@ function Get-AuthenticatedHeadStatus([System.Net.Http.HttpClient]$Client, [uri]$
             $hostName = $next.Host.ToLowerInvariant()
             $isLpDaac = $hostName -eq 'data.lpdaac.earthdatacloud.nasa.gov'
             $isAws = $hostName -eq 'amazonaws.com' -or $hostName.EndsWith('.amazonaws.com', [StringComparison]::OrdinalIgnoreCase)
-            if ($next.Scheme -ne 'https' -or (-not $isLpDaac -and -not $isAws)) { return 'REDIRECT BLOCKED (unexpected host)' }
+            if ($next.Scheme -ne 'https' -or (-not $isLpDaac -and -not $isAws)) {
+                # A DNS host and response status are safe to report; never display the signed URL or its query.
+                return "REDIRECT BLOCKED (HTTP $status; HTTPS=$($next.Scheme -eq 'https'); host=$hostName)"
+            }
             $current = $next
         }
         finally {

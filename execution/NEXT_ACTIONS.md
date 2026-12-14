@@ -2,20 +2,20 @@
 
 ## Operation First Light — exact next action — 14 December 2026
 
-Open **Windows PowerShell** on the laptop (do not choose **Run as administrator**) and run this one line:
+After the updated helper is available in the candidate worktree, open **Windows PowerShell** on the laptop (do not choose **Run as administrator**) and run this one line:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\.codex\worktrees\operation-first-light\forestproof\tools\nasa_dist_research\check_lpdaac_access.ps1"
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force; & "$env:USERPROFILE\.codex\worktrees\operation-first-light\forestproof\tools\nasa_dist_research\check_lpdaac_access.ps1"
 ```
 
-`-ExecutionPolicy Bypass` applies only to this PowerShell process; it does not change the computer's saved policy. A Windows credential prompt should appear. Enter the Earthdata username `richwangombe` and your password in that prompt. Do not paste either into the terminal or chat.
+This uses the same invocation style that worked in the owner's first run. The execution-policy change applies only to this PowerShell process; it does not change the computer's saved policy. A Windows credential prompt should appear. Enter the Earthdata username `richwangombe` and your password in that prompt. Do not paste either into the terminal or chat. The first run already confirmed Earthdata authentication, but the helper safely stopped at an unrecognized redirect. The updated helper will reveal only the redirect hostname/status; it will not print the signed URL or follow the host. Because the first run's temporary credentials were memory-only and expired, this rerun requires signing in again.
 
-1. **Run the local metadata-only access check.** In Windows PowerShell, run the command shown in the handoff for `tools/nasa_dist_research/check_lpdaac_access.ps1`. Enter the Earthdata password only in the Windows credential prompt. The script requests temporary NASA credentials in memory and sends two `HEAD` checks for the exact CMR metadata sidecar and vegetation status layer; it downloads no body or alert records, and saves no password, token, or temporary key. Share only the sanitized status lines. Do not paste any credential or screenshot showing one.
+1. **Run the local metadata-only access check.** Enter the Earthdata password only in the Windows credential prompt. The script requests temporary NASA credentials in memory and sends two `HEAD` checks for the exact CMR metadata sidecar and vegetation status layer; it downloads no body or alert records, and saves no password, token, or temporary key. Share only the sanitized result lines, including any reported hostname. Do not paste any credential or screenshot showing one.
 2. **Use the result to close the technical access question only.** HTTP 200 for a target means its metadata can be accessed by this account at that moment; 403 is not proof that an object is absent; 404 indicates that tested path was not found. A successful access check is not approval to retain or republish data.
 3. **Resolve the independent handling gate before transfer or live use.** Review the V1 Product Specification's export-control notice and current LP DAAC/OPERA usage terms for this owner, project, storage jurisdiction, retention, attribution, and publication. The registry's CC BY 4.0 label is relevant but is not by itself a ruling on every condition. `RequesterPays: false` is not a complete hosting/egress cost estimate.
 4. **Only then continue source/area qualification.** Measure repeat usable coverage, revisions, staleness, and tile overlap for an explicitly approved area. No scheduler, source-policy registration, Contabo transfer, live import, or publication is activated by the access check.
 
-The source notes are in [the NASA adapter boundary](../docs/NASA_DIST_HLS_ADAPTER.md) and [the dated replay checkpoint](OPERATION_FIRST_LIGHT_20261214.md). The tool's result is still pending; do not describe OPERA as a working live feed yet.
+The source notes are in [the NASA adapter boundary](../docs/NASA_DIST_HLS_ADAPTER.md) and [the dated replay checkpoint](OPERATION_FIRST_LIGHT_20261214.md). The exact redirect destination is still pending; do not describe OPERA as an accessible working live feed yet.
 
 ## Operation First Light — 14 December 2026
 
@@ -23,7 +23,7 @@ The source notes are in [the NASA adapter boundary](../docs/NASA_DIST_HLS_ADAPTE
 2. **Measure the source/area pair.** If the handling route is acceptable, replay a small number of cataloged dates over an explicitly authorized operating area. Measure usable pixels, delay, staleness, revisions and tile overlap. Keep the current Geta research rectangle provisional; catalog counts do not prove freshness or operational coverage.
 3. **Prove the closed loop.** After source and area qualify, use an approved policy and validator to prove bounded repeat/revision ingestion, owner authentication, isolated LIVE storage, one human-reviewed real case, dated follow-up, dossier replay and independent off-host restore.
 4. **Prepare a separate public projection.** After pilot acceptance, implement an allowlisted projection with freshness/gap, withdrawal and attribution behavior. Public research pages and an owner-only live pilot remain separate.
-5. **Keep PR #79 reviewable.** Candidate head `f5dcfad` passes all eight hosted checks in [run 49273050925](https://github.com/thegodmustwin/forestproof/actions/runs/49273050925), and the separate synthetic-raster suite passes in [run 49273050901](https://github.com/thegodmustwin/forestproof/actions/runs/49273050901). The PR remains draft and unmerged. Do not deploy as part of this verification.
+5. **Keep PR #79 reviewable.** The pre-follow-up candidate `815463a` passed the main workflow [49280362957](https://github.com/thegodmustwin/forestproof/actions/runs/49280362957) and separate synthetic-raster suite [49280362948](https://github.com/thegodmustwin/forestproof/actions/runs/49280362948). CI for the redirect-diagnostic update will run after push. The PR remains draft and unmerged. Do not deploy as part of this verification.
 
 No user action is needed for the completed local replay, dependency update or hosted checks. If a later access test needs the owner's Earthdata session, give one precise local step and explain what the request retrieves before asking. No deployment, provider activation, paid service, external contact or public record publication is authorized by this work.
 
