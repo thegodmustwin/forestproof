@@ -115,12 +115,13 @@ class DistCellCandidate:
 
 @dataclass(frozen=True)
 class GranuleGridMetadata:
-    """The source-published CMR grid identity required to validate a raster."""
+    """CMR grid identity cross-checked against the source raster header."""
 
     tile_id: str
     epsg: int
     upper_left_x: float
     upper_left_y: float
+    crs_provenance: str
 
 
 def _utc_compact(value: str) -> datetime:
@@ -210,8 +211,16 @@ def _cmr_records(document: Mapping[str, Any]) -> list[tuple[str | None, list[Any
     return records
 
 
-def _parse_grid_metadata(cmr_metadata: bytes | Mapping[str, Any], identity: GranuleIdentity) -> tuple[GranuleGridMetadata, bytes]:
-    """Require source CMR metadata that binds this granule to its exact raster grid."""
+def _parse_grid_metadata(
+    cmr_metadata: bytes | Mapping[str, Any], identity: GranuleIdentity, *, raster_epsg: int | None = None,
+) -> tuple[GranuleGridMetadata, bytes]:
+    """Bind CMR identity/origin to a raster CRS, with a narrow null-CRS fallback.
+
+    OPERA CMR's MGRS_TILE_ID omits the filename's leading ``T``. Some public
+    records publish ``HORIZONTAL_CS_CODE`` as the literal ``Null``; in that
+    case the CRS must come from the source GeoTIFF header. When CMR supplies an
+    EPSG code, it must agree with that same header.
+    """
     if isinstance(cmr_metadata, bytes):
         raw = cmr_metadata
         if not 1 <= len(raw) <= 1_048_576:
@@ -256,34 +265,49 @@ def _parse_grid_metadata(cmr_metadata: bytes | Mapping[str, Any], identity: Gran
     code = attributes.get("HORIZONTAL_CS_CODE")
     ulx = attributes.get("ULX")
     uly = attributes.get("ULY")
-    if tile != identity.tile_id:
+    cmr_tile = identity.tile_id[1:] if identity.tile_id.startswith("T") else identity.tile_id
+    if tile not in {identity.tile_id, cmr_tile}:
         raise DistHlsError("CMR metadata MGRS tile does not match the granule identifier.")
-    if not isinstance(code, str) or re.fullmatch(r"EPSG:\d{5}", code) is None:
-        raise DistHlsError("CMR metadata does not provide a supported EPSG coordinate-system code.")
-    epsg = int(code.split(":", 1)[1])
+    cmr_epsg: int | None = None
+    if isinstance(code, str) and re.fullmatch(r"EPSG:\d{5}", code):
+        cmr_epsg = int(code.split(":", 1)[1])
+    elif code != "Null":
+        raise DistHlsError("CMR metadata coordinate-system code is neither EPSG nor the supported Null value.")
+    if raster_epsg is not None and type(raster_epsg) is not int:
+        raise DistHlsError("The source GeoTIFF does not provide a supported EPSG coordinate-system code.")
+    if cmr_epsg is None and raster_epsg is None:
+        raise DistHlsError("CMR metadata CRS is Null and the source GeoTIFF does not provide an EPSG code.")
+    epsg = cmr_epsg if cmr_epsg is not None else raster_epsg
+    assert epsg is not None
     zone = int(identity.tile_id[1:3])
     if not 32601 <= epsg <= 32660 and not 32701 <= epsg <= 32760:
-        raise DistHlsError("CMR metadata coordinate system is not a supported UTM CRS.")
+        raise DistHlsError("The source coordinate system is not a supported UTM CRS.")
     if epsg % 100 != zone:
-        raise DistHlsError("CMR metadata UTM zone does not match the granule tile.")
+        raise DistHlsError("Source UTM zone does not match the granule tile.")
+    if raster_epsg is not None and raster_epsg != epsg:
+        raise DistHlsError("CMR coordinate system does not match the source GeoTIFF CRS.")
     try:
         upper_left_x, upper_left_y = float(ulx), float(uly)
     except (TypeError, ValueError, OverflowError):
         raise DistHlsError("CMR metadata does not contain valid raster origin coordinates.") from None
     if not math.isfinite(upper_left_x) or not math.isfinite(upper_left_y):
         raise DistHlsError("CMR metadata raster origin coordinates are not finite.")
-    return GranuleGridMetadata(identity.tile_id, epsg, upper_left_x, upper_left_y), raw
+    crs_provenance = "CMR_AND_GEOTIFF_MATCH" if cmr_epsg is not None else "GEOTIFF_CMR_NULL"
+    return GranuleGridMetadata(identity.tile_id, epsg, upper_left_x, upper_left_y, crs_provenance), raw
 
 
 def _open_and_check(
     paths: Mapping[str, str | Path], *, cmr_metadata: bytes | Mapping[str, Any], expected_size: int
 ) -> tuple[GranuleIdentity, GranuleGridMetadata, bytes, ExitStack, dict[str, Any]]:
     identity = parse_granule_paths(paths)
-    grid_metadata, metadata_payload = _parse_grid_metadata(cmr_metadata, identity)
     stack = ExitStack()
     try:
         datasets = {name: stack.enter_context(rasterio.open(paths[name])) for name in LAYERS}
         base = datasets["status"]
+        raster_epsg = base.crs.to_epsg() if base.crs is not None else None
+        grid_metadata, metadata_payload = _parse_grid_metadata(
+            cmr_metadata, identity, raster_epsg=raster_epsg,
+        )
         if (base.crs is None or base.crs.to_epsg() != grid_metadata.epsg
                 or base.width != expected_size or base.height != expected_size
                 or base.transform.b != 0 or base.transform.d != 0
@@ -356,6 +380,7 @@ def _iter_eligible_cells(
                 "sensing_at": identity.sensing_at.isoformat().replace("+00:00", "Z"),
                 "processing_at": identity.processing_at.isoformat().replace("+00:00", "Z"),
                 "source_crs_epsg": grid_metadata.epsg,
+                "source_crs_provenance": grid_metadata.crs_provenance,
                 "grid_upper_left_x_m": grid_metadata.upper_left_x,
                 "grid_upper_left_y_m": grid_metadata.upper_left_y,
                 "cmr_metadata_bytes": len(metadata_payload),
@@ -624,7 +649,11 @@ def create_source_receipt(
     if retrieved_utc < candidate.identity.sensing_at:
         raise DistHlsError("The source retrieval time precedes the scene acquisition.")
     identity = parse_granule_paths(paths)
-    grid_metadata, cmr_metadata_payload = _parse_grid_metadata(candidate.grid_metadata_payload, identity)
+    with rasterio.open(paths["status"]) as status_dataset:
+        raster_epsg = status_dataset.crs.to_epsg() if status_dataset.crs is not None else None
+    grid_metadata, cmr_metadata_payload = _parse_grid_metadata(
+        candidate.grid_metadata_payload, identity, raster_epsg=raster_epsg,
+    )
     if identity != candidate.identity or grid_metadata != candidate.grid_metadata:
         raise DistHlsError("The candidate does not match the supplied source granule.")
     payload = _asset_payload(paths, identity, grid_metadata, cmr_metadata_payload)
@@ -715,13 +744,6 @@ def _read_bundle(
             metadata_payload = archive.read("source-metadata.json")
             if hashlib.sha256(metadata_payload).hexdigest() != manifest["cmr_metadata_sha256"]:
                 raise DistHlsError("The source metadata digest does not match its immutable receipt.")
-            grid_metadata, _ = _parse_grid_metadata(metadata_payload, identity)
-            if (
-                manifest["epsg"] != grid_metadata.epsg
-                or not math.isclose(float(manifest["grid_upper_left_x"]), grid_metadata.upper_left_x, abs_tol=1e-6)
-                or not math.isclose(float(manifest["grid_upper_left_y"]), grid_metadata.upper_left_y, abs_tol=1e-6)
-            ):
-                raise DistHlsError("The source manifest grid does not match its CMR metadata.")
             if not isinstance(manifest["layers"], dict) or set(manifest["layers"]) != set(LAYERS):
                 raise DistHlsError("The source manifest does not list exactly the required layers.")
             assets: dict[str, bytes] = {}
@@ -739,6 +761,16 @@ def _read_bundle(
                     raise DistHlsError("A source asset digest does not match its immutable receipt.")
             if set(names) != expected_names:
                 raise DistHlsError("The source bundle contains unexpected or missing entries.")
+            with rasterio.io.MemoryFile(assets["status"]) as memory_file:
+                with memory_file.open() as status_dataset:
+                    raster_epsg = status_dataset.crs.to_epsg() if status_dataset.crs is not None else None
+            grid_metadata, _ = _parse_grid_metadata(metadata_payload, identity, raster_epsg=raster_epsg)
+            if (
+                manifest["epsg"] != grid_metadata.epsg
+                or not math.isclose(float(manifest["grid_upper_left_x"]), grid_metadata.upper_left_x, abs_tol=1e-6)
+                or not math.isclose(float(manifest["grid_upper_left_y"]), grid_metadata.upper_left_y, abs_tol=1e-6)
+            ):
+                raise DistHlsError("The source manifest grid does not match the CMR metadata and raster CRS.")
             return identity, assets, manifest, grid_metadata
     except DistHlsError:
         raise

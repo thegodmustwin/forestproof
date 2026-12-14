@@ -1,6 +1,16 @@
 # Next Actions
 
-## Operation First Light — 13 December 2026
+## Operation First Light — 14 December 2026
+
+1. Commit and push the locally verified candidate branch. Then request/review hosted Linux CI and a Docker image build; the Windows checks do not substitute for either.
+2. Continue source/area qualification with a catalog-level history for the same exact tiles: acquisition and processing dates, late arrivals/revisions, and observed gaps. The two local T37 scenes demonstrate two successful samples 32 days apart, not a delivery cadence or staleness guarantee. Select a small follow-up raster sample only after checking handling terms.
+3. Resolve access, cost, attribution, retention and publication/export handling for NASA/LP DAAC before transferring raw scenes to Contabo or publishing derived alert aggregates. The current code does not fetch data or activate a provider.
+4. Keep the exact-area policy and production validator registry empty until geometry authority, scientific scope and source permissions are approved. Then prove bounded repeat/revision ingestion, owner authentication, isolated LIVE storage, one human-reviewed real case, dated follow-up, dossier replay and off-host restore.
+5. Only after pilot acceptance, prepare an allowlisted public projection with freshness/gap, withdrawal and attribution behavior. Public research pages and the owner-only live pilot remain separate.
+
+No owner download or password step is needed for the completed local replay. No deployment, provider activation, paid service, external contact or public record publication is authorized by this work.
+
+## Prior action list — 13 December 2026 (superseded)
 
 1. Download the exact T37MBV Dec 5 `.cmr.json` sidecar from the protected LP DAAC URL in [`OPERATION_FIRST_LIGHT_20261213.md`](OPERATION_FIRST_LIGHT_20261213.md) using the already signed-in Earthdata browser. Save it to `C:\Users\Owner\Downloads` with its original name; do not share credentials or upload the file to GitHub/chat.
 2. Run `tools/nasa_dist_research/replay_opera_dist_hls.py` locally against that sidecar and the four existing TIFFs. Review source/raster alignment, per-tile pixel accounting, status/date distributions, candidate count, runtime and memory limitations. A valid zero-candidate result is a source/area result, not a failed detector; malformed or mismatched input is an input failure.

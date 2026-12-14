@@ -1,12 +1,16 @@
 # Current Status
 
-## Operation First Light — 13 December 2026
+## Operation First Light — 14 December 2026
+
+The owner supplied the public NASA CMR UMM record for the 5 Dec 2026 T37MBV scene. The four matching TIFF layers were already local. Offline replay passed for that scene, for the locally present 3 Nov T37MBV scene, and for the 5 Dec T36MZE scene. CMR's MGRS value omits the filename's leading `T`; with `HORIZONTAL_CS_CODE` set to `Null`, the adapter requires and cross-checks the GeoTIFF EPSG and grid instead of guessing. The matched T37 dates are 32 days apart. Python 3.12 verification passed: 11 focused replay tests, 72 worker tests, the API suite, 9 owner-review tests, 21 recovery/retention tests (10 platform-specific skips), compileall, and `git diff --check`. These are local Windows checks; hosted Linux CI and a Docker image build were not run. Exact local aggregate results were reviewed with the owner but are not committed pending source handling/reuse clarification. No per-cell coordinates or raw rasters were saved to Git. This is research replay, not a live feed or verified event. No receipt, LIVE record, source policy, feed activation, transfer, deployment or cost was created.
+
+### Prior checkpoint — 13 December (superseded after local replay)
 
 Candidate `codex/operation-first-light-nasa-hls` is pushed at `03a936e` (based on `fa58f24`), and the remote branch ref was confirmed. The four exact Dec 5 T37MBV OPERA DIST-HLS V1 TIFF layers are present in the owner's Downloads folder, but the matching authenticated CMR `.cmr.json` sidecar is absent. CMR UMM returns `HORIZONTAL_CS_CODE="Null"`, so real source replay remains blocked; no real candidate, source receipt, LIVE record, or launch qualification exists.
 
 The candidate adds bounded aggregate diagnostics and `tools/nasa_dist_research/replay_opera_dist_hls.py`, synthetic authorized-policy → receipt → validator coverage, multi-input metadata preservation, and shared pinned NumPy/Rasterio dependencies for adapter CI, the API image, and recovery tooling. Local Python 3.12 verification passed: focused adapter/replay suite (10 tests); full worker suite (71 tests); recovery/retention suite (21 passed, 10 platform-specific skips); API suite (passed). `compileall` and `git diff --check` passed. `pip-audit` 2.10.1 found no known vulnerabilities in `services/api/requirements-dev.txt`. A stale recovery fixture was corrected to the shared immutable-receipt validator contract before the green run. These Windows checks do not substitute for hosted Linux CI or a Docker image build. The API image now has the pinned raster runtime available for adapter imports; image size, build duration, memory use, and cold-start impact have not been measured. A hosted run has not been obtained for this candidate; branch pushes alone do not trigger the current workflow. No PR, merge, deployment, provider activation, data transfer to Contabo or paid service was performed.
 
-The immediate owner step is to download the exact protected `.cmr.json` companion listed in [the First Light checkpoint](OPERATION_FIRST_LIGHT_20261213.md), into Downloads, under the existing Earthdata browser session. Then rerun the one-granule local report. See [next actions](NEXT_ACTIONS.md) for the gated sequence.
+The earlier sidecar request was superseded by the successful replay using the public CMR record and the GeoTIFF's embedded CRS. See the [14 December replay checkpoint](OPERATION_FIRST_LIGHT_20261214.md) and [next actions](NEXT_ACTIONS.md) for the current sequence.
 
 ## OPERA DIST-HLS offline adapter candidate — 12 December 2026
 

@@ -69,8 +69,11 @@ def make_synthetic_granule(tmp_path):
             "umm": {
                 "GranuleUR": GRANULE,
                 "AdditionalAttributes": [
-                    {"Name": "MGRS_TILE_ID", "Values": ["T36MZE"]},
-                    {"Name": "HORIZONTAL_CS_CODE", "Values": ["EPSG:32636"]},
+                    # CMR's MGRS_TILE_ID omits the leading T used in the filename.
+                    {"Name": "MGRS_TILE_ID", "Values": ["36MZE"]},
+                    # Exercise the real public-record case: CRS is null in CMR
+                    # and must be taken from, then checked against, the GeoTIFF.
+                    {"Name": "HORIZONTAL_CS_CODE", "Values": ["Null"]},
                     {"Name": "ULX", "Values": [str(transform.c)]},
                     {"Name": "ULY", "Values": [str(transform.f)]},
                     # July 2026 onward can include out-of-order inputs; retain
@@ -204,6 +207,7 @@ def test_bounded_diagnostics_count_sample_assessment_and_candidates_without_coor
     assert len(candidates) == 1
     assert diagnostics["granule_id"] == GRANULE
     assert diagnostics["source_crs_epsg"] == 32636
+    assert diagnostics["source_crs_provenance"] == "GEOTIFF_CMR_NULL"
     assert diagnostics["sampled_cell_centres"] == 9
     assert diagnostics["complete_layer_cells"] == 5
     assert diagnostics["current_land_assessed_cells"] == 3
@@ -232,7 +236,17 @@ def test_offline_replay_report_separates_valid_candidate_from_source_error(tmp_p
     assert report["pixel_accounting"]["sampled_cell_centres_in_area"] == 9
     assert report["pixel_accounting"]["eligible_native_status_counts"] == {"3": 1}
     assert report["source_grid"]["grid_and_layer_alignment"] == "PASS"
+    assert report["source_grid"]["crs_provenance"] == "GEOTIFF_CMR_NULL"
     assert "coordinates" not in json.dumps(report)
+
+    explicit_epsg_metadata = deepcopy(metadata)
+    explicit_epsg_metadata["items"][0]["umm"]["AdditionalAttributes"][1]["Values"] = ["EPSG:32636"]
+    metadata_path.write_text(json.dumps(explicit_epsg_metadata), encoding="utf-8")
+    explicit_epsg = replay.build_report(
+        tmp_path, GRANULE, metadata_path=metadata_path, use_provisional_area=True,
+    )
+    assert explicit_epsg["status"] == "VALID_SOURCE_CANDIDATES_FOUND"
+    assert explicit_epsg["source_grid"]["crs_provenance"] == "CMR_AND_GEOTIFF_MATCH"
 
     capped = replay.build_report(
         tmp_path, GRANULE, metadata_path=metadata_path, use_provisional_area=True, max_candidates=1,
@@ -267,6 +281,19 @@ def test_offline_replay_distinguishes_valid_zero_candidates_from_invalid_grid(tm
         tmp_path, GRANULE, metadata_path=metadata_path, use_provisional_area=True,
     )
     assert invalid["status"] == "INVALID_OR_INCOMPLETE_PRODUCT"
+
+
+def test_null_cmr_crs_requires_a_source_geotiff_epsg(tmp_path):
+    paths, _area, metadata = make_synthetic_granule(tmp_path)
+    identity = adapter.parse_granule_paths(paths)
+
+    with pytest.raises(adapter.DistHlsError, match="CRS is Null"):
+        adapter._parse_grid_metadata(metadata, identity)
+
+    grid, _payload = adapter._parse_grid_metadata(metadata, identity, raster_epsg=32636)
+    assert grid.epsg == 32636
+    assert grid.tile_id == "T36MZE"
+    assert grid.crs_provenance == "GEOTIFF_CMR_NULL"
 
 
 def test_public_extractor_does_not_allow_test_grid_override(tmp_path):
@@ -359,7 +386,7 @@ def test_cmr_grid_metadata_must_match_the_granule_and_raster(tmp_path):
     wrong_crs = deepcopy(metadata)
     wrong_crs["items"][0]["umm"]["AdditionalAttributes"][1]["Values"] = ["EPSG:32736"]
 
-    with pytest.raises(adapter.DistHlsError, match="coordinate-system|UTM zone|expected north-up 30 m MGRS grid"):
+    with pytest.raises(adapter.DistHlsError, match="coordinate-system|UTM zone|source GeoTIFF CRS|expected north-up 30 m MGRS grid"):
         extract_candidate(paths, area, wrong_crs)
 
     wrong_origin = deepcopy(metadata)

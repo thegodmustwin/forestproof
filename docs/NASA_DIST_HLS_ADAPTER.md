@@ -1,10 +1,14 @@
 # NASA OPERA DIST-HLS adapter candidate
 
-## Bounded replay runner — 13 December 2026
+## Actual local replay and CRS provenance — 14 December 2026
+
+The owner supplied the public CMR UMM record for the Dec 5 T37MBV granule; it is not the protected `.cmr.json` sidecar. Three complete local scenes now pass replay: Nov 3 T37MBV, Dec 5 T37MBV, and Dec 5 T36MZE. Their public CMR records use tile IDs without the filename's leading `T` and publish a null horizontal CRS code. The adapter uses and reports GeoTIFF CRS provenance only after validating CRS, tile zone, CMR origin, and cross-layer grid agreement. Exact aggregate outputs are withheld from Git pending source handling/reuse review. See the [14 December replay checkpoint](../execution/OPERATION_FIRST_LIGHT_20261214.md).
 
 `tools/nasa_dist_research/replay_opera_dist_hls.py` reports one source granule's exact identity, grid alignment, source bytes, sampled/complete/current-land-assessed cells, native status and mask counts, eligible full-cell candidates, date ranges, elapsed time and Python-managed peak memory. It emits no cell coordinates, makes no network requests, and creates no source receipt. It distinguishes a validated empty result from malformed input. The Geta rectangle requires an explicit flag and remains provisional.
 
 The adapter's optional diagnostics are aggregate-only and bounded by its 4-million-pixel window and candidate cap. Counts are per granule/tile; do not sum overlapping tiles as an area total. `not_eligible_under_adapter_filter` is a remainder, not a breakdown of mutually exclusive exclusion causes. Python memory excludes native GDAL allocations.
+
+### Previous checkpoint — 12–13 December (superseded)
 
 The four Dec 5 T37MBV TIFF layers are in Downloads, but the matching sidecar is not. CMR UMM has `HORIZONTAL_CS_CODE="Null"`; no real replay or receipt has occurred. The current exact sidecar URL and source-access notes are in [the First Light checkpoint](../execution/OPERATION_FIRST_LIGHT_20261213.md).
 
@@ -14,7 +18,7 @@ V1. It does not establish official Geta coverage, a verified alert, source terms
 deployment readiness, or permission to publish records. The research rectangle
 used elsewhere in ForestProof remains provisional.
 
-## Real-file checkpoint — 12 December 2026
+#### Real-file checkpoint — 12 December 2026
 
 Six synthetic adapter tests and the 67-test worker suite pass. The downloaded
 granule layer sets have not passed a real replay because the local downloads do
@@ -65,9 +69,11 @@ caller-supplied layers from the exact same V1 granule plus its source-published
 CMR metadata document, it:
 
 1. Checks the filename identity, acquisition and processing times, exact source
-   CMR metadata, tile, EPSG code, upper-left raster origin, 30 m north-up grid,
-   dimensions, data types, fill values, and exact layer set. It does not infer
-   the EPSG hemisphere from the MGRS latitude-band letter.
+   CMR metadata, standard MGRS tile spelling, upper-left raster origin, 30 m
+   north-up grid, dimensions, data types, fill values, and exact layer set. If
+   CMR contains an EPSG code it must match the GeoTIFF. If CMR says `Null`, the
+   adapter requires the GeoTIFF's embedded EPSG and records that provenance. It
+   does not infer the EPSG hemisphere from the MGRS latitude-band letter.
 2. Reads only the bounded raster window intersecting the supplied WGS84 area.
 3. Emits up to a caller-bounded number of **derived cell candidates** only for
    active states 1–6 on land, assessed on the scene date, with a first-detection

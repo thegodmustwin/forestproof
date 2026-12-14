@@ -1,5 +1,11 @@
 # ForestProof Roadmap
 
+## Operation First Light — verified local replay — 14 December 2026
+
+The offline OPERA DIST-HLS V1 adapter now replays the owner's supplied public CMR record and three complete locally available scenes, using a fail-closed GeoTIFF CRS fallback for CMR records that publish `Null`. Matched T37 dates allow an in-memory source-state comparison, but two dates do not establish cadence, the candidate is not field truth, and overlapping tile counts must remain separate. Aggregate outputs are not versioned pending source handling/reuse review. The validator remains unregistered and the result is not a live feed, pilot acceptance or launch milestone. See the [dated checkpoint](OPERATION_FIRST_LIGHT_20261214.md).
+
+**Next gates:** catalog-history/revision and data-gap analysis; source rights, access, attribution, retention and cost review; approved exact area; then owner identity, separate LIVE storage, permitted receipt workflow and independent restore. Keep source activation and public live projection disabled until those gates pass.
+
 ## Latest retention milestone — declared-copy visibility — 12 December 2026
 
 The roadmap now includes a read-only, private manifest audit for known copy classes after the encrypted-bundle retention inventory. This reduces one visibility gap while explicitly leaving completeness, remote verification, restore proof, and erasure unresolved. It is draft PR #78, stacked on retention-inventory PR #77, not a production feature. The implementation commit `471c382` passed all seven hosted jobs in [run 48934272870](https://github.com/thegodmustwin/forestproof/actions/runs/48934272870). Next is independent review, followed by an owner-populated private register and separately tested restores. Source/area qualification and the genuine owner workflow remain launch-critical dependencies.

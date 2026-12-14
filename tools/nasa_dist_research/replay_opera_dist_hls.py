@@ -127,6 +127,7 @@ def build_report(
             "sensing_at": diagnostics["sensing_at"],
             "processing_at": diagnostics["processing_at"],
             "crs_epsg": diagnostics["source_crs_epsg"],
+            "crs_provenance": diagnostics["source_crs_provenance"],
             "upper_left_x_m": diagnostics["grid_upper_left_x_m"],
             "upper_left_y_m": diagnostics["grid_upper_left_y_m"],
             "cmr_metadata_bytes": diagnostics["cmr_metadata_bytes"],
