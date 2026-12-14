@@ -170,7 +170,7 @@ jobs:
         run: npm run smoke:browser
         env:
           FORESTPROOF_CHROME_EXECUTABLE: /usr/bin/google-chrome
-      - run: npm audit --omit=dev --audit-level=high
+      - run: npm audit --omit=dev --audit-level=moderate
       - name: Build optional web container (Node 24)
         if: matrix.node == '24'
         run: docker build --file Dockerfile --tag forestproof-web-ci ../..

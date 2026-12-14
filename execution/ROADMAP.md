@@ -152,9 +152,9 @@ See `docs/LAUNCH_STRATEGY.md`. Latest main's synthetic workflow and desktop/mobi
 - PARTIAL / UNVERIFIED: WUR dataset licensing and attribution source documented; local RADD coverage, GFW Data API account access, service cost, quotas, exact attribution mapping, retention, and response shape remain open.
 - PLANNED: owner authentication, production storage and tested backups, permitted live ingestion, and a non-disruptive Contabo deployment after the host inventory.
 
-- COMPLETED DEPENDENCY WORK: the lockfile moved from unsupported Next.js 14 to Next.js 16.4.3, and local Node 24 build plus prior hosted CI passed. This closed the unsupported-major issue but not the separate moderate advisory now reported by the audit.
+- COMPLETED DEPENDENCY WORK: the lockfile moved from unsupported Next.js 14 to 16.4.3, then the candidate advanced to 16.5.1 after the moderate advisory was found. The patched release and moderate-severity CI audit gate are pending hosted verification.
 
-- PILOT SECURITY GATE: the current web dependency audit reports one moderate Next.js advisory (the lockfile pins 16.4.3 while CI fails only at high severity). Update to a tested patched release, raise the audit gate to moderate severity, and validate the owner browser/map under supported Node 24 before public deployment.
+- PILOT SECURITY GATE: verify the 16.5.1 dependency tree with the moderate-severity audit gate, full web checks, and a supported Node 24 build before public deployment. Then validate the owner browser/map on the intended production host.
 
 - COMPLETED DEPENDENCY WORK: the initial Python dependency audit was addressed, runtime/test dependencies were separated, and candidate CI/audit passed. Recheck advisories for the production release.
 
