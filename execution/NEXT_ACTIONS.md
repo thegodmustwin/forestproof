@@ -2,10 +2,10 @@
 
 ## Operation First Light — 14 December 2026
 
-1. Add the missing `libexpat1` runtime package found by PR #79's container import check, rerun hosted checks, and record the final result. Then measure image size/startup behavior. Do not merge or deploy as part of this check.
-2. Continue source/area qualification with a catalog-level history for the same exact tiles: acquisition and processing dates, late arrivals/revisions, and observed gaps. The two local T37 scenes demonstrate two successful samples 32 days apart, not a delivery cadence or staleness guarantee. Select a small follow-up raster sample only after checking handling terms.
-3. Resolve access, cost, attribution, retention and publication/export handling for NASA/LP DAAC before transferring raw scenes to Contabo or publishing derived alert aggregates. The current code does not fetch data or activate a provider.
-4. Keep the exact-area policy and production validator registry empty until geometry authority, scientific scope and source permissions are approved. Then prove bounded repeat/revision ingestion, owner authentication, isolated LIVE storage, one human-reviewed real case, dated follow-up, dossier replay and off-host restore.
+1. The code and container fix passed all eight hosted checks on head `7c8a9a3`. Confirm PR #79 remains green on the latest documentation head; measure image size/startup behavior separately, and do not merge or deploy as part of this check.
+2. Resolve NASA/LP DAAC access, total cost, attribution, retention and export/handling terms before downloading or moving another raster batch. If those terms support the intended use, select dates across the CMR history, including a late/reprocessed item, then validate usable pixels and revisions locally. Catalog cadence is not a feed freshness guarantee.
+3. Confirm an authorized pilot area and scientific eligibility; keep the exact-area policy and production validator registry empty until geometry authority and source permissions are evidenced. The current code does not fetch data or activate a provider.
+4. Once the source and area qualify, prove bounded repeat/revision ingestion, owner authentication, isolated LIVE storage, one human-reviewed real case, dated follow-up, dossier replay and off-host restore.
 5. Only after pilot acceptance, prepare an allowlisted public projection with freshness/gap, withdrawal and attribution behavior. Public research pages and the owner-only live pilot remain separate.
 
 No owner download or password step is needed for the completed local replay. No deployment, provider activation, paid service, external contact or public record publication is authorized by this work.

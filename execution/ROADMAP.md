@@ -2,9 +2,9 @@
 
 ## Operation First Light — verified local replay — 14 December 2026
 
-The offline OPERA DIST-HLS V1 adapter now replays the owner's supplied public CMR record and three complete locally available scenes, using a fail-closed GeoTIFF CRS fallback for CMR records that publish `Null`. Matched T37 dates allow an in-memory source-state comparison, but two dates do not establish cadence, the candidate is not field truth, and overlapping tile counts must remain separate. Aggregate outputs are not versioned pending source handling/reuse review. The validator remains unregistered and the result is not a live feed, pilot acceptance or launch milestone. See the [dated checkpoint](OPERATION_FIRST_LIGHT_20261214.md).
+The offline OPERA DIST-HLS V1 adapter now replays the owner's supplied public CMR record and three complete locally available scenes, using a fail-closed GeoTIFF CRS fallback for CMR records that publish `Null`. A read-only October–December CMR census shows repeated tile-level catalog products through 12 December, with variable processing delays and a same-acquisition reprocessing example; it does not verify alert pixels, true monitoring cadence, or the proposed boundary. Raster aggregates are not versioned pending source handling/reuse review. Draft PR #79 passes hosted Linux checks including a successful API image build and Rasterio import. The validator remains unregistered and the result is not a live feed, pilot acceptance or launch milestone. See the [dated checkpoint](OPERATION_FIRST_LIGHT_20261214.md).
 
-**Next gates:** catalog-history/revision and data-gap analysis; source rights, access, attribution, retention and cost review; approved exact area; then owner identity, separate LIVE storage, permitted receipt workflow and independent restore. Keep source activation and public live projection disabled until those gates pass.
+**Next gates:** source rights, access, attribution, retention/export handling and cost review; then a small repeat local raster sample for usable pixel coverage, gaps and revisions; approved exact area; owner identity, separate LIVE storage, permitted receipt workflow and independent restore. Keep source activation and public live projection disabled until those gates pass.
 
 ## Latest retention milestone — declared-copy visibility — 12 December 2026
 
