@@ -2,7 +2,7 @@
 
 ## Operation First Light — verified local replay — 14 December 2026
 
-The offline OPERA DIST-HLS V1 adapter replays three complete local scenes, using a fail-closed GeoTIFF CRS fallback when CMR publishes `Null`. A read-only October–December catalog census shows repeated tile products and variable processing delay, not usable-pixel or freshness guarantees. The new CMR record points to `lp-prod-protected`; the AWS Open Data Registry lists a different `lp-protected` route and the Marketplace advertises unsigned access, but two anonymous probes returned 403 in this environment and did not verify an object key. Source rights/handling remain unresolved alongside the product specification export notice. Draft PR #79 contains the adapter and documentation; see its current checks and the [dated checkpoint](OPERATION_FIRST_LIGHT_20261214.md). The validator remains unregistered, and this is not a live feed, pilot acceptance or launch milestone.
+The offline OPERA DIST-HLS V1 adapter replays three complete local scenes, using a fail-closed GeoTIFF CRS fallback when CMR publishes `Null`. A read-only October–December catalog census shows repeated tile products and variable processing delay, not usable-pixel or freshness guarantees. The supplied CMR UMM includes the exact `lp-prod-protected` sidecar key and LP DAAC credential endpoint; a no-credential HTTPS HEAD returned 303. Two no-sign HEAD probes against constructed keys in the separate AWS Registry `lp-protected/...V1.001` route returned 403, which does not prove the objects are absent. Earthdata-authenticated access, permitted retention/publication, export handling, attribution and total costs remain unqualified. Draft PR #79 has all eight hosted checks green on head `11cf1ff` in run 49227107566. The validator remains unregistered, and this is not a live feed, pilot acceptance or launch milestone. See the [dated checkpoint](OPERATION_FIRST_LIGHT_20261214.md).
 
 **Next gates:** clarify the exact access route and authorization; confirm reuse, export/transfer, retention/publication/attribution, and total access/hosting cost; then expand pixel usability and revision checks across cataloged dates; approve an exact area and validator; complete owner identity, separate LIVE storage, permitted receipt workflow and independent restore. Keep source activation and public live projection disabled until those gates pass.
 
@@ -152,9 +152,9 @@ See `docs/LAUNCH_STRATEGY.md`. Latest main's synthetic workflow and desktop/mobi
 - PARTIAL / UNVERIFIED: WUR dataset licensing and attribution source documented; local RADD coverage, GFW Data API account access, service cost, quotas, exact attribution mapping, retention, and response shape remain open.
 - PLANNED: owner authentication, production storage and tested backups, permitted live ingestion, and a non-disruptive Contabo deployment after the host inventory.
 
-- COMPLETED DEPENDENCY WORK: the lockfile was upgraded from Next.js 14 to Next.js 16.4.3; a local Node 24 build passed and prior candidate CI passed. A framework upgrade does not establish production security.
+- COMPLETED DEPENDENCY WORK: the lockfile moved from unsupported Next.js 14 to Next.js 16.4.3, and local Node 24 build plus prior hosted CI passed. This closed the unsupported-major issue but not the separate moderate advisory now reported by the audit.
 
-- PILOT SECURITY GATE: recheck current dependency advisories and the intended owner's browser/map for the production release. Prior candidate CI and dependency audits passed; verify a supported Node runtime on the eventual production host.
+- PILOT SECURITY GATE: the current web dependency audit reports one moderate Next.js advisory (the lockfile pins 16.4.3 while CI fails only at high severity). Update to a tested patched release, raise the audit gate to moderate severity, and validate the owner browser/map under supported Node 24 before public deployment.
 
 - COMPLETED DEPENDENCY WORK: the initial Python dependency audit was addressed, runtime/test dependencies were separated, and candidate CI/audit passed. Recheck advisories for the production release.
 

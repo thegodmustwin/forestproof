@@ -1,8 +1,8 @@
 # ForestProof — canonical project context
 
-## Operation First Light — 13 December 2026
+## Operation First Light — local replay and source qualification — 14 December 2026
 
-The next milestone is a reproducible, bounded replay of one real OPERA DIST-ALERT-HLS V1 granule. Four Dec 5 T37MBV TIFF layers are present in the owner's Downloads folder, but the matching authenticated CMR `.cmr.json` sidecar is still missing. Public CMR UMM reports `HORIZONTAL_CS_CODE="Null"`; the adapter correctly refuses to infer a CRS. The local candidate now includes aggregate-only replay diagnostics, a one-granule command-line runner, a synthetic authorized-receipt test, and a shared pinned NumPy/Rasterio runtime. No real candidate/receipt exists and LIVE is still disabled. See [Operation First Light](../execution/OPERATION_FIRST_LIGHT_20261213.md) for the exact next action, direct sidecar URL, source-term distinctions, tests and launch limits.
+The owner supplied the public NASA CMR UMM record for the 5 Dec 2026 T37MBV granule. Three complete local OPERA DIST-ALERT-HLS V1 scenes now pass offline replay: 3 Nov T37MBV, 5 Dec T37MBV, and 5 Dec T36MZE. The adapter accepts CMR's tile spelling without the filename's leading `T` and uses a fail-closed GeoTIFF CRS fallback when CMR publishes `HORIZONTAL_CS_CODE="Null"`; it verifies the UTM zone, CMR origin and every layer's CRS/grid. The supplied UMM includes the exact `s3://lp-prod-protected/...` key for a packaged `.cmr.json` sidecar, but that file was not among the four local TIFFs. An unauthenticated HEAD request to the corresponding LP DAAC HTTPS URL returned HTTP 303; no sidecar or raster bytes were fetched in that access check. The UMM record was sufficient for the offline replay. A source receipt, LIVE record, approved source policy or validator registration does not exist. Access, retention, attribution, publication and cross-border handling remain unresolved; no feed is active or deployed. See [Operation First Light](../execution/OPERATION_FIRST_LIGHT_20261214.md) for replay evidence, exact access findings and remaining launch gates.
 
 ## OPERA adapter and real-data gate — 12 December 2026
 
