@@ -59,9 +59,11 @@ function Get-AuthenticatedHeadStatus([System.Net.Http.HttpClient]$Client, [uri]$
             $hostName = $next.Host.ToLowerInvariant()
             $isLpDaac = $hostName -eq 'data.lpdaac.earthdatacloud.nasa.gov'
             $isAws = $hostName -eq 'amazonaws.com' -or $hostName.EndsWith('.amazonaws.com', [StringComparison]::OrdinalIgnoreCase)
-            if ($next.Scheme -ne 'https' -or (-not $isLpDaac -and -not $isAws)) {
+            # LP DAAC's protected HLS distribution uses this exact CloudFront host; do not trust arbitrary CloudFront domains.
+            $isLpDaacCloudFront = $hostName -eq 'd1nklfio7vscoe.cloudfront.net'
+            if ($next.Scheme -ne 'https' -or -not $next.IsDefaultPort -or (-not $isLpDaac -and -not $isAws -and -not $isLpDaacCloudFront)) {
                 # A DNS host and response status are safe to report; never display the signed URL or its query.
-                return "REDIRECT BLOCKED (HTTP $status; HTTPS=$($next.Scheme -eq 'https'); host=$hostName)"
+                return "REDIRECT BLOCKED (HTTP $status; HTTPS=$($next.Scheme -eq 'https'); default-port=$($next.IsDefaultPort); host=$hostName)"
             }
             $current = $next
         }
