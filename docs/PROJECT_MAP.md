@@ -1,5 +1,11 @@
 # ForestProof — repository and system map
 
+## Public product and release boundary — 15 December 2026
+
+The current public product is a research preview on the existing Contabo host. Start at [`/welcome`](https://vmi3711898.contaboserver.net/welcome), explore [`/atlas/geta`](https://vmi3711898.contaboserver.net/atlas/geta) and [`/visibility`](https://vmi3711898.contaboserver.net/visibility), then try [`/tour`](https://vmi3711898.contaboserver.net/tour). The public pages disclose that the practice case is fictional and live forest-disturbance monitoring is not active. `/` is the protected demo command center, not the public homepage; private API and case routes remain protected.
+
+This public preview is ready for feedback, but it is not a live alert service. Research adapters and LIVE queue/import/policy/recovery modules are candidate code; no recurring provider job is connected, the production validator registry is empty, LIVE flags are off, and no source/area policy or public LIVE projection is deployed. A local research sample and Windows recovery rehearsal are not production LIVE records or Contabo restore evidence. See the [15 December launch readiness report](../execution/PUBLIC_LAUNCH_READINESS_20261215.md) and [next actions](../execution/NEXT_ACTIONS.md).
+
 ## Current local qualification result — 15 December 2026
 
 The bounded local diagnostic previously compared two dates across both intersecting tiles. The owner has now downloaded the complete 12 December research sample: ten TIFFs, four public CMR metadata receipts and one manifest. A fresh local audit matched every recorded size and SHA-256, checked all TIFF signatures, and found no partial or unmanifested files. The offline two-tile replay and matching HLS mask inspection completed in an isolated Python 3.12 environment. Their detailed raster-derived outputs remain local pending source-handling clarification; the reports show the sample is not evidence of a current operational alert feed. See [Operation First Light, 15 December](../execution/OPERATION_FIRST_LIGHT_20261215.md) and the [next actions](../execution/NEXT_ACTIONS.md).

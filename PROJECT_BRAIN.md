@@ -1,5 +1,11 @@
 # FORESTPROOF Project Brain
 
+## Public launch readiness — 15 December 2026
+
+The public research preview is already reachable at [`/welcome`](https://vmi3711898.contaboserver.net/welcome), with public Atlas, visibility, walkthrough, research and guide pages. It is suitable to share for feedback when described accurately: real geography and sampled satellite visibility, fictional practice case, no active live forest-disturbance monitoring. The protected `/` command center is not the public entry. A read-only route audit and Contabo inventory made no production changes.
+
+This does **not** mean the owner-only live pilot or public live-data service is launch-ready. The live source/area/terms/cost are unqualified; the production trusted-validator registry is empty; no provider scheduler is connected; LIVE defaults off; the candidate owner/store/auth code is not deployed; no genuine LIVE case or independent production restore exists; and no public live projection is active. The First Light candidate PR #79 is still draft/unmerged. No extra ChatGPT review is required; the unresolved steps require source evidence and a deliberate provider-handling decision. See [the readiness report](execution/PUBLIC_LAUNCH_READINESS_20261215.md) and [next actions](execution/NEXT_ACTIONS.md).
+
 ## Operation First Light — 14 December 2026
 
 ### Authenticated access clarification — 14 December 2026

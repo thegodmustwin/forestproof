@@ -1,12 +1,18 @@
 # ForestProof — verified readiness and launch strategy
 
-## Current source qualification order — 14 December 2026
+## Release decision — 15 December 2026
 
-NASA OPERA DIST-ALERT-HLS V1 remains first to qualify for the bounded ForestProof 1.0 workflow; three local scene sets now replay and recent catalog metadata shows repeated products. This is not feed qualification. Access remains unresolved between the Earthdata-protected CMR path and a separately advertised AWS S3 path that returned 403 in anonymous probes from this environment. The product-specific CC BY 4.0 listing does not resolve the Product Specification export-control notice or applicable processing/hosting conditions. Repeat usable coverage and delivery lag, exact operating-area authority, overlap handling, production retrieval, measured Contabo costs, owner identity, isolated LIVE storage, receipt/replay and independent recovery all remain open. Keep RADD and GLAD-L as alternatives. The [14 December source review](DIRECT_SOURCE_EVALUATION.md#opera-first-light--2026-12-14) is the current gate assessment; the 7 December matrix below is historical context.
+ForestProof has two different launch stages. The existing public research preview is online and ready to share for feedback at [`/welcome`](https://vmi3711898.contaboserver.net/welcome). The public research pages explain that the practice case is fictional and that live forest-disturbance monitoring is not active. The owner-only operational pilot and a public live-data service are **not ready**. The protected `/` command center is not the public homepage, and it does not need to become anonymous for the preview to be shareable.
+
+The remaining work is not blocked by the laptop, Contabo access or missing ChatGPT context. It is blocked by source/area qualification, processing and publication terms, a connected production ingest path, deployed owner identity and LIVE storage, a genuine reviewed case, and independent production recovery. The code foundations are in an unmerged draft stack and default off. See the [15 December readiness report](../execution/PUBLIC_LAUNCH_READINESS_20261215.md) for the route check and evidence gate matrix.
+
+## Current source qualification order — 15 December 2026
+
+NASA OPERA DIST-ALERT-HLS V1 remains a research candidate: three local scene sets replay, a 10-file sample is integrity-checked, and authenticated metadata HEAD checks once returned HTTP 200. The 12 December sample's masks did not assess the provisional area as land. This establishes neither repeat useful coverage nor a functioning feed. The product registry lists CC BY 4.0 and `RequesterPays: false`, while the Product Specification carries a notice whose scope for product files, derivatives and Kenya-hosted processing is unresolved in project records. RADD and GLAD-L are alternatives, not cleared fallbacks. No source has an approved operating-area policy, confirmed recurring access/cost, or production validator. See the [current source review](DIRECT_SOURCE_EVALUATION.md) and [15 December launch gates](../execution/PUBLIC_LAUNCH_READINESS_20261215.md).
 
 ## Public experience update — 19 November 2026
 
-The Living Atlas homepage and real aggregate Geta coverage explorer are public on Contabo. The protected demo has the redesigned review workspace and record-backed case lineage. Desktop/mobile rendering, date/grid selections, no-script reading and public/private access boundaries were verified. See [the current release record](../execution/CURRENT_STATUS.md#living-atlas-release--19-november-2026) for exact source pins and map checks. These facts supersede the older interface and rendering status below.
+The public visitor journey is available on Contabo at `/welcome`, `/atlas/geta`, `/visibility`, `/tour`, `/research` and `/guide`; these paths responded successfully in the 15 December read-only route check. The live data feed is not active. See [the current release record](../execution/PUBLIC_LAUNCH_READINESS_20261215.md) for the route and access boundaries. Older deployment and interface notes below are historical where superseded by that report.
 
 The next launch milestone remains one source-qualified genuine record through actual owner review, documented follow-up and independently tested recovery. The UI release does not qualify the detector, a live record feed, publication rights or production owner authentication. Keep those source, identity and storage requirements explicit while sharing the public research experience.
 
@@ -28,15 +34,13 @@ The first live release remains one authenticated owner, one explicitly described
 
 | Area | Verified state | Remaining launch work |
 | --- | --- | --- |
-| Source and design | Latest GitHub main fetched into a clean Cloud checkout. The command center/shared shell have the field-atlas/evidence-ledger redesign. | Extend the same craft to the monitoring and case work surfaces through actual task reviews. |
-| Case workflow | Synthetic observations, saved cases, required actions/follow-ups, closure and dossiers work. | Support genuine provider records through a separately authorized, non-demo path. |
-| Live backend | RADD normalization, snapshots, parser and bounded transport are standalone groundwork. | API rejects unsupported modes; `/ingestion/live/gfw` still returns `NOT_STARTED`. Implement ingestion, storage integration, scheduling, health and real record access. |
-| Live frontend | DEMO identity and source safeguards work. | Observation and case parsing explicitly reject non-DEMO_DATA records. Implement a real-data contract/UI without weakening demo protections or mixing databases. |
-| Identity and storage | Isolated synthetic owner-demo service-token boundary exists. SQLite/local evidence are demo adapters. | Identify/authenticate the actual owner, enforce private API access and audit attribution, productionize persistence and demonstrate backup/restore. |
-| Hosting | Contabo serves the protected synthetic DEMO preview from pinned source `38881dc`; the exact checks are in `execution/CURRENT_STATUS.md`. The older OVH preview is historical. | Inspect the deployed browser flow, establish off-host recovery, and complete person-level owner identity and an authorized live-data path before claiming a live pilot. |
-| Source access and price | On 2026-11-11, the owner showed a successful My GNW authentication and reported key creation/protected storage in the laptop helper. RADD dataset reuse is separate from API service terms. | Independently validate applicable feed access, service cost/quota, attribution, retention, release freshness, local baseline coverage and a permitted bounded response before activation. |
+| Public preview | HTTPS pages are reachable without sign-in at `/welcome`, `/atlas/geta`, `/visibility`, `/tour`, `/research` and `/guide`; the page explains it has no live disturbance monitoring. | Keep preview wording accurate; collect user feedback. A custom domain is optional. |
+| Research | NASA OPERA sample files and receipts pass local integrity/replay checks; metadata access was verified once. | Resolve handling terms; prove repeated useful coverage in one approved area; measure staleness and total costs. RADD/GLAD-L also need qualification. |
+| Live workflow code | Draft default-off queue, receipt, policy, validator boundary, owner auth/store, import and encrypted recovery components exist. | Integrate a permitted provider retrieval/scheduler, register and review a real validator, deploy/configure the owner-only path, and prove failure/stale states. |
+| Genuine case and recovery | A historical local practice case and owner review backup/restore were exercised on Windows. | Process one real permitted source record in the deployed LIVE environment; complete review/action/follow-up/dossier and restore the entire LIVE set off host. |
+| Public live service | The existing site has public research pages and protected private routes. | Build an allowlisted live projection only after the owner pilot; verify attribution, gaps, withdrawal, security, monitoring and rollback. |
 
-**Account completion alone cannot enable live monitoring.** The backend and frontend still require implementation. A key must not simply be dropped into the existing demo.
+**Do not turn on live mode by adding a key to the demo.** Source authorization, area policy, cost, validator, storage, backup and publication gates must pass first. The full current checklist is [here](../execution/PUBLIC_LAUNCH_READINESS_20261215.md).
 
 ## Accounts: the minimum useful set
 
@@ -50,29 +54,29 @@ The first live release remains one authenticated owner, one explicitly described
 
 ## Delivery sequence and acceptance
 
-### 1. Restore the feedback surface
+### 1. Share the research preview accurately
 
-Inventory Contabo through authorized trusted access. Check DNS, ingress and existing services without resetting the server or disrupting SSH/remote desktop or other projects. Verify any backup transfer and choose a non-conflicting deployment plan before deploying the latest synthetic preview to a protected preview boundary. Verify HTTPS, denied anonymous access, upload restrictions and the full synthetic browser flow. This milestone produces a feedback link; it does not satisfy the live-pilot requirement.
+Use the current public entry [`/welcome`](https://vmi3711898.contaboserver.net/welcome), then invite visitors to explore Geta and try the fictional walkthrough. The existing HTTPS route was checked and no server configuration changed during the 15 December readiness review. Tell visitors this is a research preview; it is not a live forest-alert product. A domain purchase is not required to share it.
 
-### 2. Build the private real-data path while source access is resolved
+### 2. Qualify the source and operating area
 
-Implement a separate owner-live mode, authenticated identity, source/record/version contracts, read APIs and UI validation. Keep DEMO databases and labels isolated. Build meaningful tests using explicitly synthetic provider contract fixtures, not falsely labeled genuine observations. Define fresh/stale/unavailable/empty states and prevent a failed source from becoming demo data. Choose an explicit storage design and add consistent backups, retention and a restore drill.
+Resolve actual source terms, attribution, controlled access, area eligibility, repeat usable coverage, release delay, revision semantics and total cost. Use the same explicit criteria for OPERA, RADD and GLAD-L. Keep the Geta rectangle provisional until an authorized operational scope is documented.
 
-For the smallest pilot, **propose keeping field/personal uploads disabled** and using permitted provider records plus owner review notes and source-linked dossiers. This reduces scope without dropping the core review loop. The restriction and treatment of notes must be explicit. Productionized SQLite may be evaluated for one owner if concurrency, integrity, recovery and operational limits are demonstrated; PostGIS remains the documented target where the geospatial workload justifies it. Neither a migration nor a managed database account substitutes for restore evidence.
+### 3. Connect a separate owner-only LIVE path
 
-### 3. Validate one source and connect it
+Connect only a source whose use and cost are understood. Integrate scheduled/idempotent retrieval with immutable receipts and exact approved source/product/area policy; register an independently reviewed validator. Deploy owner authentication and isolated LIVE storage without mixing DEMO data. Keep field/personal uploads off for the first pilot unless a defined use case justifies them.
 
-Finish the private account/access check and source ledger. Validate price/quota, exact product use/attribution/retention, a reviewed area description, local baseline coverage, release selection and provenance. Only then perform a small permitted request, preserve allowed raw/source version metadata and verify its meaning before wiring scheduled bounded ingestion. Do not query upstream for every page view. A missing observation or an empty result is not proof of no disturbance.
+### 4. Complete a real case and independent recovery
 
-This assessment's original RADD-first order was superseded by the 2026-12-07 decision above. Qualify NASA OPERA DIST-HLS first; if its local coverage, cadence, terms or operating cost are unsuitable, compare RADD and GLAD-L against the same explicit criteria. These are source candidates with their own verification work, not instant switches. OPERA vegetation disturbance must not be relabeled as confirmed forest loss.
+Take one real, permitted observation through owner review, recorded action and dated follow-up. Preserve its source receipt and export a reproducible dossier. Back up the entire LIVE case/auth/policy/queue/receipt/evidence set and restore it to a separately controlled host. A successful Windows practice restore is not a substitute.
 
-### 4. Complete one real owner journey and release
+### 5. Publish an allowlisted live view
 
-Accept the pilot only after the owner can authenticate, inspect a genuine attributed observation, create a case, record review/action/follow-up, export its source-linked dossier and recover the database from a tested backup. Verify TLS, private API boundaries, credentials, rate limits, logging/health and the exact deployed release. Record source freshness/limitations and the deployment result. No broader public live access or personal/field uploads are implied.
+Only after the pilot passes, publish approved fields with attribution and explicit observation/check times, freshness gaps, unavailable states and withdrawal behavior. Verify private routes remain private, observe the actual deployed release, test rollback and restore, and publish a clear source/limitations page. This step needs a real release review; it is not implied by preview access.
 
-### 5. Validate value before expanding
+### 6. Expand after evidence of value
 
-Use the synthetic preview for selected feedback while the live pilot is completed. With the owner's explicit outreach instruction, invite a few actual practitioners to complete a task, then seek one structured design-partner pilot. Measure time to review/assign, missing follow-up, report preparation and repeat use. Do not describe hypothetical pricing, demand or conservation impact as achieved.
+Use the current research preview for selected feedback while source qualification proceeds. Invite practitioners only with the owner's explicit outreach instruction. Measure task completion and repeat use before expanding regions or promising impact. Do not describe hypothetical demand, funding, or conservation outcomes as achieved.
 
 ## UI review session
 

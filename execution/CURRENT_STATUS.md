@@ -1,5 +1,13 @@
 # Current Status
 
+## Public launch readiness — 15 December 2026
+
+The public research preview is reachable and suitable to share for feedback; the owner-only live pilot and full public live-data service are **NOT READY**. On 15 December, read-only HTTPS checks returned HTTP 200 for `/welcome`, `/atlas/geta`, `/visibility`, `/tour`, `/research` and `/guide`. Anonymous requests to the protected command center/private routes checked returned HTTP 401. `/welcome` is the intended public entry and accurately explains that the practice case is fictional and live forest-disturbance monitoring is not active. See the [launch readiness report](PUBLIC_LAUNCH_READINESS_20261215.md).
+
+The live path remains closed: the production trusted-validator registry is empty, LIVE configuration defaults off, and no production scheduler/provider job, approved source/area policy, genuine LIVE record, deployed owner identity, or public LIVE projection is verified. The owner's local case-recovery exercise is not a Contabo LIVE backup/restore test. OPERA's sample, momentary metadata access, public CC BY 4.0 listing, and `RequesterPays: false` field do not establish repeat usable coverage or resolve Kenya-hosted handling and total operating cost. RADD API access, price, quota and coverage are also unverified.
+
+Contabo was inspected read-only; this readiness work made no deployment, firewall, DNS, service, data or credential changes. The public repo contains no private server inventory. Draft PR #79 remains unmerged. Local Python 3.12 and Node 20 checks now pass on the isolated candidate; Docker/Linux-only checks still require hosted CI. Its earlier hosted checks are not a fresh check for the synchronized candidate. No external provider question has been sent and no paid service has been added.
+
 ## Research qualification update — 15 December 2026
 
 Prior offline checks covered two earlier acquisitions across both tiles and showed date-to-date variation. Those few scenes are not a repeat-coverage estimate, and the ForestProof HLS screen is not NASA native eligibility or ground confirmation. Detailed raster-derived aggregates remain local pending source-handling clarification. See the [15 December checkpoint](OPERATION_FIRST_LIGHT_20261215.md).
