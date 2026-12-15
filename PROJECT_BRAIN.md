@@ -6,6 +6,8 @@ The public research preview is already reachable at [`/welcome`](https://vmi3711
 
 This does **not** mean the owner-only live pilot or public live-data service is launch-ready. The live source/area/terms/cost are unqualified; the production trusted-validator registry is empty; no provider scheduler is connected; LIVE defaults off; the candidate owner/store/auth code is not deployed; no genuine LIVE case or independent production restore exists; and no public live projection is active. The First Light candidate PR #79 is still draft/unmerged. No extra ChatGPT review is required; the unresolved steps require source evidence and a deliberate provider-handling decision. See [the readiness report](execution/PUBLIC_LAUNCH_READINESS_20261215.md) and [next actions](execution/NEXT_ACTIONS.md).
 
+Candidate head `263662c` is synchronized with its remote PR history and all fresh main/raster hosted checks passed. The PR remains draft/unmerged. Local checks passed in isolated Python 3.12/Node 20 environments. A public response-header check also found missing HSTS and an exposed backend banner; these need security review before a live-data rollout. No Contabo configuration was changed.
+
 ## Operation First Light — 14 December 2026
 
 ### Authenticated access clarification — 14 December 2026

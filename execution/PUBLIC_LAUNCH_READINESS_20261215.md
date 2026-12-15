@@ -14,7 +14,7 @@ Suggested shareable description:
 
 > ForestProof is a public research preview of an evidence-and-response workflow. Explore sampled satellite visibility, then try a fictional case to see how an observation can be reviewed and followed up. It is not currently a live forest-disturbance alert service.
 
-The repository is already public: [thegodmustwin/forestproof](https://github.com/thegodmustwin/forestproof). The open First Light research PR #79 remains draft and unmerged. Its hosted checks were green on an earlier remote head; the current local candidate and documentation repair need fresh CI before review. No code from this candidate is on `main` merely because the working branch exists.
+The repository is already public: [thegodmustwin/forestproof](https://github.com/thegodmustwin/forestproof). The open First Light research PR #79 remains draft and unmerged. Candidate commit `263662c` was pushed by fast-forward after merging the four remote documentation commits without force-pushing; the merge restored the intact local status file. Fresh hosted [Verify ForestProof](https://github.com/thegodmustwin/forestproof/actions/runs/49616751626) and [Raster research checks](https://github.com/thegodmustwin/forestproof/actions/runs/49616751614) both passed on that head. PR #79 has no submitted reviews or inline review threads. The operational code is still in stacked draft PRs and not on `main` merely because the branch exists.
 
 ## Launch gates
 
@@ -38,7 +38,7 @@ RADD remains a candidate, not a fallback already cleared for use. Its dataset li
 
 ## Host and change boundary
 
-The route audit and a read-only Contabo inventory were performed without changing services, firewall, DNS, data, or deployment. The existing HTTPS preview remains in place. Its canonical public URL works without a purchased domain; buying one is optional branding work, not a gate to share the current research preview. A full production security/operations review is still needed before enabling live records. This report intentionally omits private host inventory details because the repository is public.
+The route audit and a read-only Contabo inventory were performed without changing services, firewall, DNS, data, or deployment. The existing HTTPS preview remains in place. Its canonical public URL works without a purchased domain; buying one is optional branding work, not a gate to share the current research preview. A read-only HTTPS header check saw `no-store`, a restrictive Content Security Policy, `Referrer-Policy: no-referrer` and `X-Frame-Options: DENY`. It did not see HSTS, and the response exposes a backend server banner. Review/remediate those two header choices and verify provider firewall/ingress policy before enabling live records. No security settings were changed. This report intentionally omits private host inventory details because the repository is public.
 
 ## Candidate verification performed locally
 
@@ -53,11 +53,11 @@ Checks were run against the isolated `codex/operation-first-light-nasa-hls` cand
 - Web tests: 35 passed; typecheck passed; optimized production build passed; loopback fake-API production smoke passed.
 - Python `pip-audit` reported no known vulnerabilities in the pinned API development requirements.
 
-The first direct Node check exposed the incomplete in-checkout `node_modules`; the separate locked install allowed the web checks above to complete without replacing it. The local production build changed only the temp copy. Docker image/Compose checks and the Linux-only recovery cases are delegated to hosted CI. The existing PR's green checks were on its earlier remote head, so fresh hosted CI is still required for the synchronized candidate. These checks validate code, not a live provider, production deployment, security certification, or off-host LIVE restore.
+The first direct Node check exposed the incomplete in-checkout `node_modules`; the separate locked install allowed the web checks above to complete without replacing it. The local production build changed only the temp copy. The fresh hosted main workflow and raster workflow both passed on `263662c`; hosted Linux jobs cover the platform-specific recovery cases and container checks. These checks validate the candidate code, not a live provider, production deployment, security certification, or off-host LIVE restore.
 
 ## Next sequence
 
-1. Finish and test the local candidate branch synchronization; refresh hosted CI and keep PR #79 draft until independently reviewed.
+1. The local candidate is synchronized and tested; keep PR #79 draft until the stacked operational changes receive review. Do not merge the stack as a proxy for source or production approval.
 2. Resolve source handling and total costs; in parallel, compare OPERA, RADD and GLAD-L against the same written area/freshness/terms criteria. No new raster download is needed for the immediate handling decision.
 3. Pick one explicitly approved area and one source. If neither source fits, keep the site as a research preview while evaluating a better-supported provider/area; do not invent alerts.
 4. Connect only the permitted source through the queue, exact immutable policy, registered source validator and idempotent scheduled import. Prove freshness and failure states.
