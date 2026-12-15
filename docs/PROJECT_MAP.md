@@ -1,5 +1,9 @@
 # ForestProof — repository and system map
 
+## Copernicus range-read helper — 16 December 2026
+
+`tools/copernicus_direct_research/probe_sentinel1_range.ps1` selects the newest recent Sentinel-1 VV COG intersecting the provisional research rectangle from public STAC metadata. With an owner-run masked CDSE login, it requests a temporary S3 credential from the documented key manager, signs one `bytes=0-16383` object request, reads the response only in memory, and tries to revoke the credential in `finally`. `-MetadataOnly` performs only catalogue lookup. PowerShell parsing and metadata-only execution passed on 16 December; the authenticated request, returned pixel bytes, and credential cleanup have not been run. The helper is a research access check, not an ingestion adapter, alert detector or feed. See its [runbook](../tools/copernicus_direct_research/README.md) and the [bounded CDSE report](CDSE_BOUNDED_CATALOG_20261215.md).
+
 ## Public product and release boundary — 15 December 2026
 
 The current public product is a research preview on the existing Contabo host. Start at [`/welcome`](https://vmi3711898.contaboserver.net/welcome), explore [`/atlas/geta`](https://vmi3711898.contaboserver.net/atlas/geta) and [`/visibility`](https://vmi3711898.contaboserver.net/visibility), then try [`/tour`](https://vmi3711898.contaboserver.net/tour). The public pages disclose that the practice case is fictional and live forest-disturbance monitoring is not active. `/` is the protected demo command center, not the public homepage; private API and case routes remain protected.

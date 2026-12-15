@@ -1,6 +1,6 @@
 # ForestProof Roadmap
 
-## Release truth — 15 December 2026
+## Release truth — 16 December 2026
 
 **Stage available now:** public research preview for feedback. Canonical entry: [`/welcome`](https://vmi3711898.contaboserver.net/welcome). It explains real geography and sampled satellite visibility, a fictional practice case, and the absence of active live forest-disturbance monitoring. The public research site is already online; a new domain is optional.
 
@@ -8,7 +8,7 @@
 
 **Next milestone:** resolve source handling and select one source/area pair with repeat usable coverage; then connect that source to the disabled operational foundations, prove one genuine case and off-host recovery, and only then release a public live projection. See [the detailed launch gate report](PUBLIC_LAUNCH_READINESS_20261215.md) and [next actions](NEXT_ACTIONS.md).
 
-**Low-cost source direction — 15 December:** official Copernicus CDSE is the preferred no-subscription route to qualify first. A public metadata census found repeated Sentinel-1 tracks and Sentinel-2 tiles, but no local pixel or authenticated byte-range behavior has been tested. The research plan is one small same-orbit Sentinel-1 comparison, a bounded Sentinel-2 quality window, and a measured open-source processing run before considering automation. CDSE quotas are finite and the existing VPS, backup storage, bandwidth and maintenance still cost money. ASF HyP3 Basic is optional research capacity, not an unlimited production dependency. See the [bounded catalog report](../docs/CDSE_BOUNDED_CATALOG_20261215.md).
+**Low-cost source direction — 16 December:** official Copernicus CDSE remains the preferred no-subscription route to qualify first. The owner has a CDSE account. A fresh public STAC query selected a Sentinel-1 VV COG stored as an S3 object; the local helper passed syntax parsing and metadata-only selection but has not yet requested credentials or imagery. Its next step is one bounded 16 KiB range read and credential revocation. Pixel usability, same-orbit repeat comparison, Sentinel-2 local quality and compute cost remain unverified. CDSE quotas are finite and server, backup, bandwidth and maintenance still cost money. See the [bounded catalog report](../docs/CDSE_BOUNDED_CATALOG_20261215.md).
 
 **Candidate verification update:** the last recorded main/raster hosted checks passed on First Light commit `263662c` ([Verify ForestProof](https://github.com/thegodmustwin/forestproof/actions/runs/49616751626), [Raster research](https://github.com/thegodmustwin/forestproof/actions/runs/49616751614)); recheck PR #79 after the latest documentation change. PR #79 is still a draft, stacked on draft #78. No PR was merged and no server was changed. The header check also identified missing HSTS and a visible backend banner for review before any live rollout.
 

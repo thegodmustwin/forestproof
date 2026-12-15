@@ -1,5 +1,9 @@
 # Current Status
 
+## Copernicus account and bounded access probe — 16 December 2026
+
+The owner created and signed into a Copernicus Data Space account. A fresh read-only public STAC query returned a 13 December Sentinel-1 COG item over the provisional research rectangle on relative orbit 152. Its `vv` asset is an S3 object; the generic HTTPS `Product` asset would point toward a full product and is not used by the bounded test. The new Windows helper passed PowerShell parsing and its public metadata-only mode. It is designed to obtain one temporary S3 credential through CDSE's documented key-manager endpoint, issue one authenticated `bytes=0-16383` request for the VV object, read but never save those bytes, and revoke the credential in a `finally` block. The owner has not run the authenticated probe, so authentication, S3 range behavior, actual response bytes, and credential revocation remain unverified. If cleanup is not confirmed, the helper directs the owner to revoke the key in CDSE. No pixel data was fetched, no paid service was added, and no source was transferred to the server. See the [CDSE report](../docs/CDSE_BOUNDED_CATALOG_20261215.md) and [helper runbook](../tools/copernicus_direct_research/README.md).
+
 ## Public launch readiness — 15 December 2026
 
 The public research preview is reachable and suitable to share for feedback; the owner-only live pilot and full public live-data service are **NOT READY**. On 15 December, read-only HTTPS checks returned HTTP 200 for `/welcome`, `/atlas/geta`, `/visibility`, `/tour`, `/research` and `/guide`. Anonymous requests to the protected command center/private routes checked returned HTTP 401. `/welcome` is the intended public entry and accurately explains that the practice case is fictional and live forest-disturbance monitoring is not active. See the [launch readiness report](PUBLIC_LAUNCH_READINESS_20261215.md).

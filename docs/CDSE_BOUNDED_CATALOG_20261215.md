@@ -96,3 +96,11 @@ The owner will need to complete only the private account sign-in when that test 
 **Not yet approved:** automated polling, public alerts, full-scene ingestion, transfer of source files to Contabo, a production source/area policy, or a claim of continuous monitoring.
 
 This is a metadata qualification report. It does not establish usable local pixels, detector accuracy, user demand, legal boundary, source-handling approval, production access, uptime, or launch readiness.
+
+## Follow-up: the COG route and local range probe — 16 December 2026
+
+A fresh public STAC query covering the most recent 45 days selected the 13 December 2026 Sentinel-1 GRD COG item on relative orbit 152. Its `vv` and `vh` assets are `s3://eodata/...` object references; its generic HTTPS `Product` asset is a product download route and is not appropriate for a byte-range COG check. The official CDSE documentation describes the S3 endpoint as `eodata.dataspace.copernicus.eu`, requires account-generated S3 credentials, and provides a key-manager API for creating and deleting temporary credentials. The read path uses the documented SigV4 S3 region value `default`.
+
+`tools/copernicus_direct_research/probe_sentinel1_range.ps1` now selects the latest public VV COG and can run in two modes. `-MetadataOnly` makes no login, credential-manager, or image-data request. The normal mode prompts locally for the CDSE account, obtains an OAuth token in memory, requests one temporary S3 credential, and sends one `bytes=0-16383` GET to the fixed official S3 host. It does not write the COG or print credentials/URLs and attempts key revocation in a `finally` block. If it cannot confirm revocation, the owner must revoke the newly created key in CDSE before further work.
+
+**Verified here:** PowerShell parser accepted the script; metadata-only mode returned the expected public scene, date, orbit, VV asset, and 16 KiB cap. **Not yet verified:** owner authentication, temporary key creation/deletion, an HTTP 206 response, range-byte count, GeoTIFF header, local pixels, or detector suitability. No key was requested and no image bytes were read in this check. See the [helper runbook](../tools/copernicus_direct_research/README.md).
