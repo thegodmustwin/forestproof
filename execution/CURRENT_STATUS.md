@@ -1,5 +1,11 @@
 # Current Status
 
+## Research qualification update — 15 December 2026
+
+Prior offline checks covered two earlier acquisitions across both tiles and showed date-to-date variation. Those few scenes are not a repeat-coverage estimate, and the ForestProof HLS screen is not NASA native eligibility or ground confirmation. Detailed raster-derived aggregates remain local pending source-handling clarification. See the [15 December checkpoint](OPERATION_FIRST_LIGHT_20261215.md).
+
+The public CMR catalog identifies a shared 12 December acquisition. After the first safe stop on a generic `binary/octet-stream` response, the helper accepted that exact observed label while retaining size, length, TIFF-signature and manifest-hash checks. The owner's retry completed all ten TIFF downloads, reusing the four already verified, and saved the four public CMR receipts beside them. A fresh local inventory verified all fourteen manifest records, every byte count and SHA-256, all TIFF signatures, and found no partial or unmanifested files. The isolated Python 3.12 OPERA replay and bounded HLS quality inspection then completed for both tiles. Detailed raster-derived results are not written to Git while source handling is unresolved. The [LP DAAC handling inquiry draft](../docs/OPERA_SOURCE_HANDLING_INQUIRY_DRAFT.md) is prepared but not sent. The data remain on the owner's computer; no server transfer, live ingestion, feed activation, public live alert or launch approval has occurred.
+
 ## Access-route clarification — 14 December 2026
 
 Redirect-diagnostic commit `5035968` passed all seven hosted verification jobs in [run 49312660939](https://github.com/thegodmustwin/forestproof/actions/runs/49312660939); the separate raster-research workflow passed in [run 49312660961](https://github.com/thegodmustwin/forestproof/actions/runs/49312660961). Draft [PR #79](https://github.com/thegodmustwin/forestproof/pull/79) remains open and unmerged.

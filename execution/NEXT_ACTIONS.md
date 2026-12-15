@@ -1,5 +1,15 @@
 # Next Actions
 
+## Operation First Light — next evidence step — 15 December 2026
+
+1. The fixed 12 December sample is complete and locally integrity-verified: ten TIFFs, four public CMR receipts, matching manifest hashes and no partial/unmanifested files. The two-tile offline replay and HLS mask check also completed. Do not rerun the downloader unless the owner wants to refresh this fixed sample.
+2. Interpret the latest scene as an unavailable assessment for this area, not “no disturbance”: the OPERA `DATA-MASK` labels the sampled area as not land for that acquisition, and the matching HLS Fmask has no valid values inside the provisional rectangle. NASA defines this mask as the area where algorithms are applied and documents code 0 as “Not land” in the [DIST-HLS product specification](https://lpdaac.usgs.gov/documents/1766/OPERA_DIST_HLS_Product_Specification_V1.pdf#page=9). This does not prove the rectangle is permanently nonforest or establish why that scene has no eligible land pixels. Keep detailed numeric raster outputs local; do not add them to Git until source-handling questions are resolved.
+3. Resolve whether NASA's product specification and related terms permit the owner's intended use, Kenya-based retention/processing, transfer to Contabo, derived-result publication and grant/demo sharing. The specification carries an export-control warning; do not infer its legal application or copy source data to a server until clarified. An [LP DAAC inquiry draft](../docs/OPERA_SOURCE_HANDLING_INQUIRY_DRAFT.md) is ready for owner review; nothing has been sent.
+4. Continue source/area qualification with more acquisition dates and a same-area radar comparison. Treat each acquisition as one time sample even when two tiles overlap; distinguish no-data, not-land, assessed-with-no-candidate and candidate-found. RADD remains an alternative but still needs coverage, API access, rights, attribution and cost verification.
+5. Only after source handling and repeated area coverage are established should the team connect a permitted source to scheduled live ingestion, owner review and recovery, then design a carefully bounded public projection. This research download does not make a live pilot or public live launch ready.
+
+The prepared helper is described in the [NASA research tools README](../tools/nasa_dist_research/README.md), and the local validation boundary is in the [15 December checkpoint](OPERATION_FIRST_LIGHT_20261215.md). PowerShell parsing, no-network plan mode, public CMR preflight, offline manifest recovery and the completed ten-file sample audit passed. Detailed raster-derived outputs remain local; source handling is the current gate.
+
 ## Operation First Light — next launch gate — 14 December 2026
 
 **Completed:** the owner-local authenticated check returned HTTP 200 for both the exact CMR `.cmr.json` metadata object and the vegetation status TIFF. This proves metadata access at that moment, not a full-file download. No more Earthdata sign-in is needed for this metadata check.

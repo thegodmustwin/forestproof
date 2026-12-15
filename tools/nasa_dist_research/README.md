@@ -1,8 +1,72 @@
 # Offline NASA DIST-HLS V1 layer check
 
-This is a **research-only**, local-file diagnostic for one user-supplied NASA
-OPERA DIST-ALERT-HLS V1 granule. It makes no network requests and is not a
-live-feed adapter, evidence store, land-cover map or an official boundary.
+The layer inspector is a **research-only**, local-file diagnostic for one
+user-supplied NASA OPERA DIST-ALERT-HLS V1 granule. It makes no network
+requests and is not a live-feed adapter, evidence store, land-cover map or an
+official boundary.
+
+## Fixed December 12 sample downloader
+
+The separate Windows-only download_dec12_sample.ps1 helper retrieves one
+fixed 12 December 2026 research sample for tiles T36MZE and T37MBV. It fetches
+eight OPERA layers, two matching HLS Fmask rasters and four public CMR metadata
+receipts into %USERPROFILE%\Downloads\ForestProof-OPERA-20261212. The exact
+granules are checked against CMR before a credential prompt appears. Use its
+PlanOnly switch to inspect the scope without network access or file creation.
+The PreflightOnly switch checks the four exact public CMR records and the ten
+expected file paths; it makes no login prompt and creates no local files.
+The RecoverOnly switch performs offline recovery of an interrupted manifest
+write: it validates the staged records against the fixed sample and each local
+file's byte count and SHA-256 before adopting them. It makes no network request,
+login prompt or raster download.
+
+## Current owner-local transfer status — 15 December 2026
+
+The owner authenticated successfully and downloaded the complete sample: ten
+TIFFs, four public CMR metadata receipts and a local manifest. One HLS Fmask
+response used `Content-Type: binary/octet-stream`. The helper permits that
+exact observed generic label, then requires length and size limits and a
+recognized TIFF signature before adding it to the manifest. An independent
+local audit matched all manifest lengths and SHA-256 values and found no
+partial or unmanifested data files. The owner-local two-tile replay and quality
+screen completed; derived results remain private pending source-handling
+clarification. This is not an operational feed.
+
+From the repository root in Windows PowerShell, run:
+
+    & .\tools\nasa_dist_research\download_dec12_sample.ps1 -PlanOnly
+    & .\tools\nasa_dist_research\download_dec12_sample.ps1 -PreflightOnly
+    & .\tools\nasa_dist_research\download_dec12_sample.ps1
+
+Use `-RecoverOnly` only after an interrupted run leaves a staged manifest under
+the sample's Downloads folder. It is not part of the normal download sequence.
+
+The actual run asks for Earthdata Login in a local masked prompt. It does not
+print or persist the password, Basic authorization header, response cookie,
+signed URL or temporary AWS key.
+NASA's [LP DAAC cURL guide](https://github.com/nasa/LPDAAC-Data-Resources/blob/main/guides/bulk_download_using_curl.md)
+documents direct HTTPS downloads with Earthdata credentials, cookies and
+redirect following. This helper manually follows only checked HTTPS redirects
+and recognizes the exact `urs.earthdata.nasa.gov` login host seen in the
+owner's failed run. Its in-memory Basic credential cache is scoped only to
+`https://urs.earthdata.nasa.gov/`; credentials are not configured for the
+LP DAAC data or CDN hosts. The separate
+[`/s3credentials` guide](https://data.lpdaac.earthdatacloud.nasa.gov/s3credentialsREADME)
+describes temporary credentials for direct S3 clients; this HTTP downloader
+does not use or save those AWS credentials. If a different redirect is
+blocked, share only its sanitized host and status properties so the route can
+be checked before changing the allowlist; the URL path and query stay hidden.
+The transfer is limited to 50 MiB per TIFF and 100 MiB total, validates TIFF
+signatures and refuses to replace files without a matching local manifest.
+Windows PowerShell 5.1 manifest updates use a unique same-folder backup during
+replacement. If an interrupted staged manifest is found, the helper verifies
+its sample identity, allowed filenames, byte counts and hashes before merging
+it; failures report a fixed phase label without showing exception text.
+The pending-raster total explicitly handles an empty raster list, as expected
+before the first successful imagery download under Windows PowerShell 5.1.
+This is laptop-only sample retrieval, not feed activation or authorization to
+transfer source bytes to a server or publish derived alerts. Do not put the
+downloaded TIFFs or complete inspector output in Git, chat or shared logs.
 
 Use an isolated Python 3.12 environment and install `requirements.txt` there.
 Never put NASA credentials, downloaded rasters, precise location results or

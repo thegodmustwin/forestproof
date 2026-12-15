@@ -1,5 +1,9 @@
 # ForestProof — repository and system map
 
+## Current local qualification result — 15 December 2026
+
+The bounded local diagnostic previously compared two dates across both intersecting tiles. The owner has now downloaded the complete 12 December research sample: ten TIFFs, four public CMR metadata receipts and one manifest. A fresh local audit matched every recorded size and SHA-256, checked all TIFF signatures, and found no partial or unmanifested files. The offline two-tile replay and matching HLS mask inspection completed in an isolated Python 3.12 environment. Their detailed raster-derived outputs remain local pending source-handling clarification; the reports show the sample is not evidence of a current operational alert feed. See [Operation First Light, 15 December](../execution/OPERATION_FIRST_LIGHT_20261215.md) and the [next actions](../execution/NEXT_ACTIONS.md).
+
 ## Initial replay runner — 13 December 2026 (superseded by next section)
 
 ## Current replay result — 14 December 2026
@@ -176,6 +180,10 @@ The [local owner review](../tools/owner_review/README.md) admits the verified ar
 upload guard at both API and storage boundaries; it is not owner identity.
 
 ## Reproducible NASA research tool — 2026-11-13
+
+The Windows-only download_dec12_sample.ps1 helper retrieves one fixed local research sample after a masked Earthdata prompt. It preserves four CMR metadata receipts and a local hash manifest, and is not used by the application or scheduled ingestion.
+
+The unresolved NASA source-use/export/retention questions are prepared as an owner-review-only [LP DAAC inquiry draft](OPERA_SOURCE_HANDLING_INQUIRY_DRAFT.md). It has not been sent.
 
 `tools/nasa_dist_research/` contains an offline, explicitly bounded single-granule multi-layer diagnostic with synthetic tests and separate optional dependencies. Its optional `--private-point` mode prompts without echo for one previously reviewed sample coordinate and reports that cell's source values without returning its coordinate or pixel indices. Keep the full report private because it includes input-file hashes. The tool does not download data, enable LIVE, establish an official boundary, or make forest-loss claims.
 
