@@ -1,5 +1,9 @@
 # ForestProof — canonical project context
 
+## Free-data route — official Copernicus catalog census — 15 December 2026
+
+An anonymous official CDSE STAC search found Sentinel-1 repeating relative-orbit scenes and Sentinel-2 L2A tile footprints over the provisional research rectangle. This supports a no-subscription research route, not a live feed: no pixel bytes or alert records were fetched, authenticated COG range reads and local usable pixels remain untested, and full VV+VH scene assets are large. Prefer a two-date same-orbit bounded range experiment and measure transfer/compute before automating. Copernicus Sentinel data are open with attribution, but CDSE quotas are finite and VPS, storage, backups, bandwidth and operator time still cost money. Read [the bounded catalog report](CDSE_BOUNDED_CATALOG_20261215.md); its next access step needs a CDSE account distinct from Earthdata Login.
+
 ## Operation First Light — sample retrieval status — 15 December 2026
 
 The owner completed the fixed 12 December local sample download after Earthdata authentication. It contains ten TIFFs (four OPERA layers per tile plus two matching HLS Fmask files), four public CMR metadata receipts and a local manifest. A fresh integrity audit verified every manifest byte count and SHA-256, all TIFF signatures, no unmanifested data files and no partials. The two-tile OPERA replay and optical quality inspection completed offline in the isolated Python 3.12 environment. The latest scene supplies no eligible land assessment for the provisional research rectangle; detailed raster-derived outputs remain local and are not versioned pending source-handling clarification. This is research only: no data moved to Contabo or GitHub, no live feed or public alerts. See [Operation First Light](../execution/OPERATION_FIRST_LIGHT_20261215.md) and [next actions](../execution/NEXT_ACTIONS.md).

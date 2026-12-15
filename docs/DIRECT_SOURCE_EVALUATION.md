@@ -1,6 +1,12 @@
 # Direct-source evaluation: NASA DIST-HLS and GLAD-L
 
-**Initial access check:** 2026-11-12 UTC. **Evidence and terms reviewed:** 2026-11-13. **Latest qualification update:** 2026-12-14. This is a source assessment, not evidence of an operating live feed, official Geta boundary, legal finding, or production readiness. The provisional research box (36.60, -0.49, 36.63, -0.46) is not an authorized operational filter.
+**Initial access check:** 2026-11-12 UTC. **Evidence and terms reviewed:** 2026-11-13. **Latest qualification update:** 2026-12-15. This is a source assessment, not evidence of an operating live feed, official Geta boundary, legal finding, or production readiness. The provisional research box (36.60, -0.49, 36.63, -0.46) is not an authorized operational filter.
+
+## Free-source route — official Copernicus catalog check — 2026-12-15
+
+An unauthenticated metadata-only search of official CDSE STAC found 15 Sentinel-1 footprints on 15 dates and 22 Sentinel-2 L2A tiles on 11 dates over the provisional research rectangle from 1 November through 15 December. Four Sentinel-1 relative orbits repeat about every 12 days each; comparing one same-orbit series avoids mixing look angles. Full VV+VH asset metadata implies roughly 1.1–1.2 GB per scene, but no image bytes or alert records were fetched and no COG range-read savings were measured. Sentinel-2's approximately 35 MiB of tile-wide SCL assets do not establish local clear pixels. This is catalogue evidence, not usable-area, detector, freshness or service proof.
+
+The recommended low-cost path is to qualify official CDSE access with a two-acquisition same-orbit radar sample, first measuring one bounded authenticated COG range read and local Sentinel-2 quality window. Use open-source processing on the existing host only after measured CPU, memory, storage and transfer fit. CDSE Sentinel data are open with attribution, but account access and finite quotas apply; VPS, backup, egress and compute remain costs. ASF HyP3 Basic is an optional limited-credit RTC comparison, not an inexhaustible production dependency. The official terms, quotas, query links, caveats and next experiment are documented in [the bounded catalog report](CDSE_BOUNDED_CATALOG_20261215.md). No account was used, no file was downloaded, and no source was activated.
 
 ## OPERA First Light — 2026-12-14
 

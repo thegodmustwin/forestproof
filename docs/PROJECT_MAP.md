@@ -6,6 +6,8 @@ The current public product is a research preview on the existing Contabo host. S
 
 This public preview is ready for feedback, but it is not a live alert service. Research adapters and LIVE queue/import/policy/recovery modules are candidate code; no recurring provider job is connected, the production validator registry is empty, LIVE flags are off, and no source/area policy or public LIVE projection is deployed. A local research sample and Windows recovery rehearsal are not production LIVE records or Contabo restore evidence. See the [15 December launch readiness report](../execution/PUBLIC_LAUNCH_READINESS_20261215.md) and [next actions](../execution/NEXT_ACTIONS.md).
 
+The preferred low-cost source route to qualify is official Copernicus CDSE, accessed through public STAC metadata and then a bounded, authenticated COG range read. A 15 December catalog census found repeating same-orbit Sentinel-1 tracks and overlapping Sentinel-2 L2A tiles over the provisional research rectangle; no raster pixels or alert rows were fetched. This is not proof of local usable coverage, range-read efficiency, detector accuracy or a live feed. The next step measures one small radar range read, one local optical mask window, and processing cost before automation. See [the bounded CDSE report](CDSE_BOUNDED_CATALOG_20261215.md).
+
 ## Current local qualification result — 15 December 2026
 
 The bounded local diagnostic previously compared two dates across both intersecting tiles. The owner has now downloaded the complete 12 December research sample: ten TIFFs, four public CMR metadata receipts and one manifest. A fresh local audit matched every recorded size and SHA-256, checked all TIFF signatures, and found no partial or unmanifested files. The offline two-tile replay and matching HLS mask inspection completed in an isolated Python 3.12 environment. Their detailed raster-derived outputs remain local pending source-handling clarification; the reports show the sample is not evidence of a current operational alert feed. See [Operation First Light, 15 December](../execution/OPERATION_FIRST_LIGHT_20261215.md) and the [next actions](../execution/NEXT_ACTIONS.md).
@@ -346,6 +348,7 @@ On 2026-10-26, draft revision 9 was saved to add only `vps-8071f70a.vps.ovh.net`
 - PROJECT_BRAIN.md — short operating model and non-negotiables.
 - docs/ARCHITECTURE.md — logical services and trust boundaries.
 - docs/DATA_SOURCES.md, docs/SATELLITE_INGESTION.md — candidate data products and activation gates.
+- docs/CDSE_BOUNDED_CATALOG_20261215.md — official Copernicus catalogue evidence, free-route limits, and the next bounded access-cost experiment.
 - docs/COSTS_AND_OPERATING_BUDGET.md — verified spend, unknown source fees, and approval gates.
 - docs/KFS_BOUNDARY_REQUEST_DRAFT.md — unsent request for the official Geta boundary and reuse conditions.
 - docs/GEO_DATA_MODEL.md — current/target geospatial records.
