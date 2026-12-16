@@ -35,12 +35,30 @@ To verify catalogue selection without logging in or requesting any keys or image
 & "$env:USERPROFILE\.codex\worktrees\operation-first-light\forestproof\tools\copernicus_direct_research\probe_sentinel1_range.ps1" -MetadataOnly
 ```
 
-## Current verification boundary
+## Earlier Boto3 diagnosis — superseded by the successful owner run below
 
-On 16 December 2026, two owner-run attempts authenticated successfully, created a temporary credential, and confirmed revocation. Both object requests returned HTTP 403; the second returned `SignatureDoesNotMatch` after the five-second propagation wait. No image bytes were read or saved. This points to S3 signing or provider-side signature validation, rather than the account password. The candidate replaces its custom signer with CDSE's documented Boto3 SDK route to distinguish those causes. The SDK-based candidate passed both hosted workflows, but has not yet been run by the owner. TIFF header, usable local pixels, repeated same-orbit suitability, and operating cost remain unverified.
-
-The first displayed owner run of the Boto3 candidate reached the public catalogue result, then emitted the previous generic error. The screenshot shows no Windows sign-in prompt, authentication request, temporary-key request, or cleanup result; it therefore does not indicate a bad password and does not establish whether any credential was issued. The wrapper now reports a fixed failing stage and sanitized exception class so one diagnostic rerun can locate the local failure safely.
-
-The next owner run reported `RemoteException` during the isolated Boto3 import check, still before login. A direct local import from the same `%LOCALAPPDATA%` environment returned Boto3 `1.45.0` successfully. The preflight now uses .NET process stream capture instead of invoking Python as a native PowerShell command; no reinstall or credentials are needed for this local check.
+Earlier custom-signature and Boto3 attempts failed before image bytes were obtained. Those failures are historical: the successful owner run documented below used the isolated Boto3 helper and verified a bounded TIFF header read with credential revocation. Keep them as debugging history only; they do not describe the current access status.
 
 Primary documentation: [CDSE S3 access and credentials](https://documentation.dataspace.copernicus.eu/APIs/S3.html), [CDSE STAC](https://documentation.dataspace.copernicus.eu/APIs/STAC.html), and [Sentinel-1 COG products](https://documentation.dataspace.copernicus.eu/Data/Others/Sentinel1_COG.html).
+
+## Current state — bounded access verified, science comparison pending
+
+The owner-run Boto3 probe authenticated, retrieved exactly 16,384 bytes from the 13 December Sentinel-1C VV COG, received HTTP 206, verified the TIFF header signature, and confirmed that its temporary S3 credential was revoked. The helper kept the returned bytes and credentials in memory and saved no raster data. This confirms access to one small object range only. The exact result and next research gate are documented in [the 16 December CDSE checkpoint](../../execution/CDSE_SENTINEL1_RANGE_20261216.md).
+
+**Do not interpret raw COG pixel values as calibrated backscatter.** CDSE documents COG_SAFE as a format conversion of original GRD measurement TIFFs. ESA's Sentinel-1 specification requires calibration LUTs to convert measurement DN values to beta0/sigma0/gamma0 and describes thermal-noise subtraction. A raw VV range is therefore not a valid dB-change measurement by itself.
+
+### Next one-time research step: calibrated same-orbit pair
+
+The candidate `run_s1_pair_openeo.py` selects the 1 and 13 December 2026 descending relative-orbit-152 passes from the provisional research rectangle; applies CDSE openEO `sar_backscatter` sigma0-ellipsoid processing; converts results to dB; and writes a small 10 m crop locally. It does not start until the owner reviews the current CDSE estimate and types `RUN` in the local console. It uses browser OIDC device authorization with `store_refresh_token=False`, caps derived output downloads at 16 MiB, and stores no credentials. It can summarize either date-specific multi-band GeoTIFFs or per-band outputs, and refuses to calculate paired differences when date/band identity or grid alignment is ambiguous. The client polls status without printing provider error logs and requests a stop if the job remains active beyond 45 minutes. The CDSE account's job/results may persist in its workspace until owner deletion or expiry.
+
+Create the isolated environment and run the experiment from PowerShell:
+
+```powershell
+py -3.12 -m venv "$env:LOCALAPPDATA\ForestProof\cdse-openeo"
+& "$env:LOCALAPPDATA\ForestProof\cdse-openeo\Scripts\python.exe" -m pip install --disable-pip-version-check -r "$env:USERPROFILE\.codex\worktrees\operation-first-light\forestproof\tools\copernicus_direct_research\requirements-s1-openeo.txt"
+& "$env:LOCALAPPDATA\ForestProof\cdse-openeo\Scripts\python.exe" "$env:USERPROFILE\.codex\worktrees\operation-first-light\forestproof\tools\copernicus_direct_research\run_s1_pair_openeo.py"
+```
+
+The browser device flow displays a URL and code; sign into CDSE in the browser and approve the device. Keep the password in the browser. Review the estimate before typing `RUN`; pressing Enter cancels the unstarted job. Outputs stay under `%LOCALAPPDATA%\ForestProof\Research\cdse-s1-pair-20261201-20261213`. After completion, share only the final status; no device code, token, or image data is needed in chat.
+
+The report contains per-date valid-pixel summaries and same-grid descriptive VV/VH differences only. It is not a detector, a benchmark against independently documented change/control data, ground confirmation, a public alert, or a feed. The project still needs source terms/retention/publication review, a qualified area, repeatability, a documented change/control benchmark, a real owner workflow, and independent recovery before a live launch.
