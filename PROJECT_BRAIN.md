@@ -10,6 +10,8 @@ First Light code commit `c725e8b` in draft PR #79 passed both hosted workflows: 
 
 **Affordable data direction — 16 December:** qualify official Copernicus CDSE first. The owner has an account. A public STAC query found a 13 December Sentinel-1 VV COG on relative orbit 152, stored as an S3 object. Two owner-run logins succeeded and both temporary keys were revoked. The latest request returned HTTP 403 `SignatureDoesNotMatch`; no image bytes were saved. The five-second wait did not fix the error. The current candidate replaces manual SigV4 with Boto3, which CDSE documents for S3 access, to distinguish a signer defect from provider-side validation. The SDK change passed both hosted checks; the owner-side SDK read, usable-pixel inspection, detector performance and processing cost remain unverified. Data access is open under stated terms, not inexhaustible: quotas can change, and server, backup, egress and operations still cost money. See [the bounded catalog report](docs/CDSE_BOUNDED_CATALOG_20261215.md) and [the helper runbook](tools/copernicus_direct_research/README.md).
 
+The first displayed owner run after the Boto3 setup reached the catalogue match then failed with the old generic catch. Its screenshot shows no credential prompt, authentication, temporary-key request, range result or cleanup line; it is not evidence of a bad password, and the key state cannot be proven from that capture. The current wrapper now reports a fixed failure stage and sanitized exception type. One diagnostic rerun is the immediate next action; sign in only if the masked Windows prompt appears.
+
 ## Operation First Light — 14 December 2026
 
 ### Authenticated access clarification — 14 December 2026

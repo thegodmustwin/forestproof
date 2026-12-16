@@ -29,6 +29,7 @@ $credential = $null
 $plainPassword = $null
 $passwordBstr = [IntPtr]::Zero
 $temporaryKeyCleanupConfirmed = $false
+$failureStage = 'HTTP client setup'
 
 function Send-JsonRequest([string]$Method, [string]$Uri, [string]$BearerToken, [string]$Body, [string]$ContentType = 'application/x-www-form-urlencoded') {
     $message = [System.Net.Http.HttpRequestMessage]::new([System.Net.Http.HttpMethod]::$Method, $Uri)
@@ -53,6 +54,7 @@ try {
     $client = [System.Net.Http.HttpClient]::new($handler)
     $client.Timeout = [TimeSpan]::FromSeconds(60)
 
+    $failureStage = 'public catalogue search'
     Write-Host 'Searching the public Copernicus catalogue (metadata only)...'
     $searchBody = [ordered]@{
         collections = @('sentinel-1-grd')
@@ -72,6 +74,7 @@ try {
     }
     finally { $catalogResponse.Dispose() }
 
+    $failureStage = 'catalogue response validation'
     $features = @($catalog.features | Where-Object { $_ -and $_.assets.vv.href })
     if ($features.Count -eq 0) {
         Write-Host 'NO MATCH: no Sentinel-1 catalogue item intersected the provisional research rectangle in the last 45 days.'
@@ -108,6 +111,7 @@ try {
         return
     }
 
+    $failureStage = 'local SDK validation'
     $venvRoot = Join-Path $env:LOCALAPPDATA 'ForestProof\cdse-s3-probe'
     $probePython = Join-Path $venvRoot 'Scripts\python.exe'
     $pythonHelper = Join-Path $PSScriptRoot 'probe_sentinel1_range_boto3.py'
@@ -118,6 +122,8 @@ try {
         Write-Host $setupCommand
         return
     }
+    Write-Host 'Checking the isolated Boto3 helper without using account credentials...'
+    $failureStage = 'isolated Boto3 import check'
     & $probePython -B -c 'import boto3, sys; sys.exit(0 if boto3.__version__ == "1.45.0" else 1)' 2>$null
     if ($LASTEXITCODE -ne 0) {
         Write-Host 'SETUP REQUIRED: the isolated S3 signing helper is incomplete; no credentials were requested.'
@@ -125,6 +131,7 @@ try {
         return
     }
 
+    $failureStage = 'Windows credential prompt'
     Write-Host ''
     Write-Host 'A Windows credential prompt will ask for your Copernicus Data Space username and password.'
     Write-Host 'The helper uses them only to request a short-lived S3 credential, then deletes that credential after the range check.'
@@ -138,6 +145,7 @@ try {
     $passwordBstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($credential.Password)
     $plainPassword = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($passwordBstr)
     $formBody = 'grant_type=password&client_id=cdse-public&username=' + [Uri]::EscapeDataString($credential.UserName) + '&password=' + [Uri]::EscapeDataString($plainPassword)
+    $failureStage = 'Copernicus account authentication'
     Write-Host 'Authenticating and requesting a temporary S3 credential...'
     try {
         $tokenResponse = Send-JsonRequest -Method Post -Uri $tokenEndpoint -BearerToken $null -Body $formBody
@@ -169,6 +177,7 @@ try {
         return
     }
 
+    $failureStage = 'temporary S3 credential creation'
     Write-Host 'Requesting one temporary S3 credential from the documented Copernicus key manager...'
     $temporaryKeyMayExist = $true
     $keyResponse = Send-JsonRequest -Method Post -Uri $keyManagerEndpoint -BearerToken $token -Body $null
@@ -206,6 +215,7 @@ try {
     [Array]::Clear($probeInputBytes, 0, $probeInputBytes.Length)
     $probeInput = $null
 
+    $failureStage = 'bounded Sentinel-1 range request'
     $processInfo = [Diagnostics.ProcessStartInfo]::new()
     $processInfo.FileName = $probePython
     $processInfo.Arguments = "-B `"$pythonHelper`""
@@ -253,7 +263,9 @@ try {
     }
 }
 catch {
-    Write-Host 'CHECK DID NOT COMPLETE: a catalogue, authentication, object-access, or network error occurred. Sensitive request details were withheld.'
+    $failureType = 'UnknownError'
+    if ($_.Exception) { $failureType = $_.Exception.GetType().Name }
+    Write-Host "CHECK DID NOT COMPLETE during $failureStage ($failureType). Sensitive request details were withheld."
 }
 finally {
     if ($s3AccessId -and $token -and $client) {
