@@ -66,6 +66,31 @@ function Send-JsonRequest([string]$Method, [string]$Uri, [string]$BearerToken, [
     finally { $message.Dispose() }
 }
 
+function Get-SafeS3ErrorCode([System.Net.Http.HttpResponseMessage]$Response) {
+    $stream = $null
+    $buffer = New-Object byte[] 4096
+    try {
+        $stream = $Response.Content.ReadAsStreamAsync().GetAwaiter().GetResult()
+        $received = 0
+        while ($received -lt $buffer.Length) {
+            $count = $stream.Read($buffer, $received, $buffer.Length - $received)
+            if ($count -le 0) { break }
+            $received += $count
+        }
+        $text = [Text.Encoding]::UTF8.GetString($buffer, 0, $received)
+        $match = [Regex]::Match($text, '<Code>\s*([A-Za-z0-9_.-]{1,80})\s*</Code>', [Text.RegularExpressions.RegexOptions]::IgnoreCase)
+        $allowedCodes = @('AccessDenied', 'ExpiredToken', 'InvalidAccessKeyId', 'InvalidArgument', 'InvalidRequest', 'NoSuchKey', 'AuthorizationHeaderMalformed', 'RequestTimeTooSkewed', 'SignatureDoesNotMatch')
+        if ($match.Success -and $match.Groups[1].Value -in $allowedCodes) { return $match.Groups[1].Value }
+        return 'unclassified'
+    }
+    catch { return 'unavailable' }
+    finally {
+        if ($stream) { $stream.Dispose() }
+        [Array]::Clear($buffer, 0, $buffer.Length)
+        $text = $null
+    }
+}
+
 try {
     Add-Type -AssemblyName System.Net.Http
     $handler = [System.Net.Http.HttpClientHandler]::new()
@@ -195,6 +220,10 @@ try {
         return
     }
 
+    # CDSE's own S3 example allows time for newly issued credentials to propagate.
+    Write-Host 'Waiting five seconds for the temporary S3 credential to become active...'
+    Start-Sleep -Seconds 5
+
     $rangeHeader = "bytes=0-$($MaxBytes - 1)"
     $encodedKey = (($objectKey -split '/') | ForEach-Object { [Uri]::EscapeDataString($_) }) -join '/'
     $requestUri = [Uri]($s3Endpoint.TrimEnd('/') + '/eodata/' + $encodedKey)
@@ -243,6 +272,10 @@ try {
     if ($status -ne 206) {
         if ($status -eq 200) {
             Write-Host 'RANGE CHECK INCOMPLETE: the object store ignored the requested byte range (HTTP 200). No response body was read or saved; do not retry with a larger limit.'
+        }
+        elseif ($status -eq 403) {
+            $providerCode = Get-SafeS3ErrorCode -Response $dataResponse
+            Write-Host "CHECK DID NOT COMPLETE: the object store returned HTTP 403 (provider error code: $providerCode). No image bytes were saved."
         }
         else {
             Write-Host "CHECK DID NOT COMPLETE: the object store returned HTTP $status. No response body was read or saved."
