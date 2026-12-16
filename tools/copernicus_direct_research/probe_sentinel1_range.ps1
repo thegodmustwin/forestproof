@@ -15,7 +15,6 @@ $ProgressPreference = 'SilentlyContinue'
 $stacEndpoint = 'https://stac.dataspace.copernicus.eu/v1/search'
 $tokenEndpoint = 'https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token'
 $keyManagerEndpoint = 'https://s3-keys-manager.cloudferro.com/api/user/credentials'
-$s3Endpoint = 'https://eodata.dataspace.copernicus.eu'
 $MaxBytes = 16384
 $bbox = @(36.60, -0.49, 36.63, -0.46)
 $start = [DateTime]::UtcNow.AddDays(-45).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")
@@ -30,26 +29,6 @@ $credential = $null
 $plainPassword = $null
 $passwordBstr = [IntPtr]::Zero
 $temporaryKeyCleanupConfirmed = $false
-$dataResponse = $null
-$dataRequest = $null
-
-function Get-Sha256Hex([byte[]]$Bytes) {
-    $algorithm = [Security.Cryptography.SHA256]::Create()
-    try {
-        return ([BitConverter]::ToString($algorithm.ComputeHash($Bytes))).Replace('-', '').ToLowerInvariant()
-    }
-    finally { $algorithm.Dispose() }
-}
-
-function Get-HmacSha256([byte[]]$Key, [string]$Message) {
-    $algorithm = [Security.Cryptography.HMACSHA256]::new($Key)
-    try { return ,$algorithm.ComputeHash([Text.Encoding]::UTF8.GetBytes($Message)) }
-    finally { $algorithm.Dispose() }
-}
-
-function ConvertTo-Hex([byte[]]$Bytes) {
-    return ([BitConverter]::ToString($Bytes)).Replace('-', '').ToLowerInvariant()
-}
 
 function Send-JsonRequest([string]$Method, [string]$Uri, [string]$BearerToken, [string]$Body, [string]$ContentType = 'application/x-www-form-urlencoded') {
     $message = [System.Net.Http.HttpRequestMessage]::new([System.Net.Http.HttpMethod]::$Method, $Uri)
@@ -64,31 +43,6 @@ function Send-JsonRequest([string]$Method, [string]$Uri, [string]$BearerToken, [
         return $script:client.SendAsync($message, [System.Net.Http.HttpCompletionOption]::ResponseHeadersRead).GetAwaiter().GetResult()
     }
     finally { $message.Dispose() }
-}
-
-function Get-SafeS3ErrorCode([System.Net.Http.HttpResponseMessage]$Response) {
-    $stream = $null
-    $buffer = New-Object byte[] 4096
-    try {
-        $stream = $Response.Content.ReadAsStreamAsync().GetAwaiter().GetResult()
-        $received = 0
-        while ($received -lt $buffer.Length) {
-            $count = $stream.Read($buffer, $received, $buffer.Length - $received)
-            if ($count -le 0) { break }
-            $received += $count
-        }
-        $text = [Text.Encoding]::UTF8.GetString($buffer, 0, $received)
-        $match = [Regex]::Match($text, '<Code>\s*([A-Za-z0-9_.-]{1,80})\s*</Code>', [Text.RegularExpressions.RegexOptions]::IgnoreCase)
-        $allowedCodes = @('AccessDenied', 'ExpiredToken', 'InvalidAccessKeyId', 'InvalidArgument', 'InvalidRequest', 'NoSuchKey', 'AuthorizationHeaderMalformed', 'RequestTimeTooSkewed', 'SignatureDoesNotMatch')
-        if ($match.Success -and $match.Groups[1].Value -in $allowedCodes) { return $match.Groups[1].Value }
-        return 'unclassified'
-    }
-    catch { return 'unavailable' }
-    finally {
-        if ($stream) { $stream.Dispose() }
-        [Array]::Clear($buffer, 0, $buffer.Length)
-        $text = $null
-    }
 }
 
 try {
@@ -151,6 +105,23 @@ try {
     Write-Host "Maximum transfer: $MaxBytes bytes"
     if ($MetadataOnly) {
         Write-Host 'METADATA ONLY: no account sign-in, access-key request, or image-data request was made.'
+        return
+    }
+
+    $venvRoot = Join-Path $env:LOCALAPPDATA 'ForestProof\cdse-s3-probe'
+    $probePython = Join-Path $venvRoot 'Scripts\python.exe'
+    $pythonHelper = Join-Path $PSScriptRoot 'probe_sentinel1_range_boto3.py'
+    $requirementsFile = Join-Path $PSScriptRoot 'requirements-s3-probe.txt'
+    $setupCommand = "py -3.12 -m venv `"$venvRoot`"; & `"$probePython`" -m pip install --disable-pip-version-check --requirement `"$requirementsFile`""
+    if (-not (Test-Path -LiteralPath $probePython -PathType Leaf)) {
+        Write-Host 'SETUP REQUIRED: install the isolated S3 signing helper once; no credentials were requested.'
+        Write-Host $setupCommand
+        return
+    }
+    & $probePython -B -c 'import boto3, sys; sys.exit(0 if boto3.__version__ == "1.45.0" else 1)' 2>$null
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host 'SETUP REQUIRED: the isolated S3 signing helper is incomplete; no credentials were requested.'
+        Write-Host $setupCommand
         return
     }
 
@@ -224,107 +195,67 @@ try {
     Write-Host 'Waiting five seconds for the temporary S3 credential to become active...'
     Start-Sleep -Seconds 5
 
-    $rangeHeader = "bytes=0-$($MaxBytes - 1)"
-    $encodedKey = (($objectKey -split '/') | ForEach-Object { [Uri]::EscapeDataString($_) }) -join '/'
-    $requestUri = [Uri]($s3Endpoint.TrimEnd('/') + '/eodata/' + $encodedKey)
-    $hostName = $requestUri.DnsSafeHost.ToLowerInvariant()
-    if ($requestUri.Scheme -ne 'https' -or $hostName -ne 'eodata.dataspace.copernicus.eu' -or $requestUri.Port -ne 443) {
-        Write-Host 'CHECK DID NOT COMPLETE: the constructed object URL failed the HTTPS host check. No object request was made.'
-        return
+    $probeInput = [ordered]@{
+        access_id = $s3AccessId
+        secret = $s3Secret
+        object_key = $objectKey
+        max_bytes = $MaxBytes
+    } | ConvertTo-Json -Compress
+    $probeInputBytes = [Text.Encoding]::UTF8.GetBytes($probeInput)
+    $probeInputBase64 = [Convert]::ToBase64String($probeInputBytes)
+    [Array]::Clear($probeInputBytes, 0, $probeInputBytes.Length)
+    $probeInput = $null
+
+    $processInfo = [Diagnostics.ProcessStartInfo]::new()
+    $processInfo.FileName = $probePython
+    $processInfo.Arguments = "-B `"$pythonHelper`""
+    $processInfo.UseShellExecute = $false
+    $processInfo.CreateNoWindow = $true
+    $processInfo.RedirectStandardInput = $true
+    $processInfo.RedirectStandardOutput = $true
+    $processInfo.RedirectStandardError = $true
+    $pythonProcess = [Diagnostics.Process]::new()
+    $pythonProcess.StartInfo = $processInfo
+    $pythonExitCode = -1
+    try {
+        if (-not $pythonProcess.Start()) { throw 'Python helper did not start.' }
+        $pythonProcess.StandardInput.WriteLine($probeInputBase64)
+        $pythonProcess.StandardInput.Close()
+        $probeOutput = $pythonProcess.StandardOutput.ReadToEnd()
+        $null = $pythonProcess.StandardError.ReadToEnd()
+        $pythonProcess.WaitForExit()
+        $pythonExitCode = $pythonProcess.ExitCode
     }
-
-    # AWS Signature Version 4, using CDSE's documented S3 region value "default".
-    $now = [DateTime]::UtcNow
-    $amzDate = $now.ToString("yyyyMMdd'T'HHmmss'Z'")
-    $dateStamp = $now.ToString('yyyyMMdd')
-    $scope = "$dateStamp/default/s3/aws4_request"
-    $canonicalUri = $requestUri.AbsolutePath
-    $signedHeaders = 'host;range;x-amz-content-sha256;x-amz-date'
-    $emptyPayloadHash = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
-    $canonicalHeaders = "host:$hostName`nrange:$rangeHeader`nx-amz-content-sha256:$emptyPayloadHash`nx-amz-date:$amzDate`n"
-    $canonicalRequest = "GET`n$canonicalUri`n`n$canonicalHeaders$signedHeaders`n$emptyPayloadHash"
-    $stringToSign = "AWS4-HMAC-SHA256`n$amzDate`n$scope`n$(Get-Sha256Hex ([Text.Encoding]::UTF8.GetBytes($canonicalRequest)))"
-    $kDate = Get-HmacSha256 -Key ([Text.Encoding]::UTF8.GetBytes('AWS4' + $s3Secret)) -Message $dateStamp
-    $kRegion = Get-HmacSha256 -Key $kDate -Message 'default'
-    $kService = Get-HmacSha256 -Key $kRegion -Message 's3'
-    $kSigning = Get-HmacSha256 -Key $kService -Message 'aws4_request'
-    $signature = ConvertTo-Hex (Get-HmacSha256 -Key $kSigning -Message $stringToSign)
-    [Array]::Clear($kDate, 0, $kDate.Length)
-    [Array]::Clear($kRegion, 0, $kRegion.Length)
-    [Array]::Clear($kService, 0, $kService.Length)
-    [Array]::Clear($kSigning, 0, $kSigning.Length)
-
-    $dataRequest = [System.Net.Http.HttpRequestMessage]::new([System.Net.Http.HttpMethod]::Get, $requestUri)
-    $dataRequest.Headers.Range = [System.Net.Http.Headers.RangeHeaderValue]::new(0, $MaxBytes - 1)
-    [void]$dataRequest.Headers.TryAddWithoutValidation('x-amz-content-sha256', $emptyPayloadHash)
-    [void]$dataRequest.Headers.TryAddWithoutValidation('x-amz-date', $amzDate)
-    $authorization = "AWS4-HMAC-SHA256 Credential=$s3AccessId/$scope, SignedHeaders=$signedHeaders, Signature=$signature"
-    [void]$dataRequest.Headers.TryAddWithoutValidation('Authorization', $authorization)
-    $authorization = $null
-    $signature = $null
-    $stringToSign = $null
-    $canonicalRequest = $null
+    finally {
+        $probeInputBase64 = $null
+        if ($pythonProcess) { $pythonProcess.Dispose() }
+    }
     $s3Secret = $null
 
-    Write-Host "Requesting bytes 0-$($MaxBytes - 1) from one Sentinel-1 COG..."
-    $dataResponse = $client.SendAsync($dataRequest, [System.Net.Http.HttpCompletionOption]::ResponseHeadersRead).GetAwaiter().GetResult()
-    $status = [int]$dataResponse.StatusCode
-    if ($status -ne 206) {
-        if ($status -eq 200) {
-            Write-Host 'RANGE CHECK INCOMPLETE: the object store ignored the requested byte range (HTTP 200). No response body was read or saved; do not retry with a larger limit.'
-        }
-        elseif ($status -eq 403) {
-            $providerCode = Get-SafeS3ErrorCode -Response $dataResponse
-            Write-Host "CHECK DID NOT COMPLETE: the object store returned HTTP 403 (provider error code: $providerCode). No image bytes were saved."
-        }
-        else {
-            Write-Host "CHECK DID NOT COMPLETE: the object store returned HTTP $status. No response body was read or saved."
-        }
+    if ($pythonExitCode -ne 0 -or $probeOutput -notmatch '^PROBE_RESULT:(\{.*\})\s*$') {
+        Write-Host 'CHECK DID NOT COMPLETE: the AWS SDK range helper failed without returning a safe status. No image bytes were saved.'
         return
     }
-
-    $contentRange = $dataResponse.Content.Headers.ContentRange
-    $contentLength = $dataResponse.Content.Headers.ContentLength
-    if (-not $contentRange -or $contentRange.Unit -ne 'bytes' -or $contentRange.From -ne 0 -or
-        $contentRange.To -ge $MaxBytes -or ($null -ne $contentLength -and $contentLength -gt $MaxBytes)) {
-        Write-Host 'CHECK DID NOT COMPLETE: the object store returned a malformed or over-limit byte range. No response body was read or saved.'
-        return
+    $probeResult = $Matches[1] | ConvertFrom-Json
+    if ($probeResult.outcome -eq 'range_ok') {
+        Write-Host "RANGE ACCESS VERIFIED: HTTP 206; received $($probeResult.bytes) byte(s); requested range stayed within the $MaxBytes-byte cap."
+        Write-Host "GeoTIFF header signature: $($probeResult.is_tiff)"
+        Write-Host 'This proves authenticated access to a small object range only. It does not establish usable pixels, detector performance, rights for public alerts, or a live feed.'
     }
-    $rangeStream = $dataResponse.Content.ReadAsStreamAsync().GetAwaiter().GetResult()
-    $buffer = New-Object byte[] $MaxBytes
-    $received = 0
-    try {
-        while ($received -lt $buffer.Length) {
-            $count = $rangeStream.Read($buffer, $received, $buffer.Length - $received)
-            if ($count -le 0) { break }
-            $received += $count
-        }
+    elseif ([int]$probeResult.http_status -eq 403) {
+        Write-Host "CHECK DID NOT COMPLETE: the object store returned HTTP 403 (provider error code: $($probeResult.error_code)). No image bytes were saved."
     }
-    finally { $rangeStream.Dispose() }
-
-    $validRange = $received -eq ([int]$contentRange.To + 1) -and $received -le $MaxBytes -and
-        ($null -eq $contentLength -or $contentLength -eq $received)
-    $isTiff = $received -ge 4 -and (
-        ($buffer[0] -eq 0x49 -and $buffer[1] -eq 0x49 -and $buffer[2] -eq 0x2A -and $buffer[3] -eq 0x00) -or
-        ($buffer[0] -eq 0x4D -and $buffer[1] -eq 0x4D -and $buffer[2] -eq 0x00 -and $buffer[3] -eq 0x2A)
-    )
-    [Array]::Clear($buffer, 0, $buffer.Length)
-    if (-not $validRange) {
-        Write-Host 'CHECK DID NOT COMPLETE: the returned byte count did not match the declared range. No response body was saved.'
-        return
+    elseif ([int]$probeResult.http_status -eq 200) {
+        Write-Host 'RANGE CHECK INCOMPLETE: the object store ignored the requested byte range (HTTP 200). No response body was read or saved.'
     }
-
-    Write-Host "RANGE ACCESS VERIFIED: HTTP 206; received $received byte(s); requested range stayed within the $MaxBytes-byte cap."
-    Write-Host "GeoTIFF header signature: $isTiff"
-    Write-Host 'This proves authenticated access to a small object range only. It does not establish usable pixels, detector performance, rights for public alerts, or a live feed.'
+    else {
+        Write-Host "CHECK DID NOT COMPLETE: the AWS SDK could not validate a $MaxBytes-byte range (outcome: $($probeResult.outcome)). No image bytes were saved."
+    }
 }
 catch {
     Write-Host 'CHECK DID NOT COMPLETE: a catalogue, authentication, object-access, or network error occurred. Sensitive request details were withheld.'
 }
 finally {
-    if ($dataResponse) { $dataResponse.Dispose() }
-    if ($dataRequest) { $dataRequest.Dispose() }
-
     if ($s3AccessId -and $token -and $client) {
         try {
             $encodedAccessId = [Uri]::EscapeDataString($s3AccessId)
