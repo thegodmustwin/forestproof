@@ -6,6 +6,8 @@
 
 The first owner screenshot after installing Boto3 showed a catalogue match followed by a generic wrapper error, with no visible credential prompt, authentication, key request, range result or cleanup line. It does not show a password failure, and the credential state cannot be inferred from the screenshot alone. The candidate now reports a fixed failure stage and sanitized exception type to guide one safe diagnostic rerun. No image bytes or live records were obtained.
 
+That rerun identified `RemoteException` during the isolated local Boto3 import check, before sign-in. Direct local import returned the pinned Boto3 `1.45.0`; the wrapper now uses .NET process stream capture for the preflight. No Copernicus credential or temporary key was requested in that run; authenticated object access remains unverified.
+
 ## Public product and release boundary — 15 December 2026
 
 The current public product is a research preview on the existing Contabo host. Start at [`/welcome`](https://vmi3711898.contaboserver.net/welcome), explore [`/atlas/geta`](https://vmi3711898.contaboserver.net/atlas/geta) and [`/visibility`](https://vmi3711898.contaboserver.net/visibility), then try [`/tour`](https://vmi3711898.contaboserver.net/tour). The public pages disclose that the practice case is fictional and live forest-disturbance monitoring is not active. `/` is the protected demo command center, not the public homepage; private API and case routes remain protected.

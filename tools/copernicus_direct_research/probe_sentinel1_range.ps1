@@ -124,12 +124,32 @@ try {
     }
     Write-Host 'Checking the isolated Boto3 helper without using account credentials...'
     $failureStage = 'isolated Boto3 import check'
-    & $probePython -B -c 'import boto3, sys; sys.exit(0 if boto3.__version__ == "1.45.0" else 1)' 2>$null
-    if ($LASTEXITCODE -ne 0) {
+    $sdkCheckInfo = [Diagnostics.ProcessStartInfo]::new()
+    $sdkCheckInfo.FileName = $probePython
+    $sdkCheckInfo.Arguments = '-B -c "import boto3,sys; sys.stdout.write(boto3.__version__)"'
+    $sdkCheckInfo.UseShellExecute = $false
+    $sdkCheckInfo.CreateNoWindow = $true
+    $sdkCheckInfo.RedirectStandardOutput = $true
+    $sdkCheckInfo.RedirectStandardError = $true
+    $sdkCheckProcess = [Diagnostics.Process]::new()
+    $sdkCheckProcess.StartInfo = $sdkCheckInfo
+    try {
+        if (-not $sdkCheckProcess.Start()) { throw 'The isolated SDK check did not start.' }
+        $sdkCheckStdoutTask = $sdkCheckProcess.StandardOutput.ReadToEndAsync()
+        $sdkCheckStderrTask = $sdkCheckProcess.StandardError.ReadToEndAsync()
+        $sdkCheckProcess.WaitForExit()
+        $sdkCheckExitCode = $sdkCheckProcess.ExitCode
+        $sdkCheckVersion = $sdkCheckStdoutTask.GetAwaiter().GetResult().Trim()
+        $null = $sdkCheckStderrTask.GetAwaiter().GetResult()
+    }
+    finally { $sdkCheckProcess.Dispose() }
+    if ($sdkCheckExitCode -ne 0 -or $sdkCheckVersion -ne '1.45.0') {
+        $sdkCheckVersion = $null
         Write-Host 'SETUP REQUIRED: the isolated S3 signing helper is incomplete; no credentials were requested.'
         Write-Host $setupCommand
         return
     }
+    $sdkCheckVersion = $null
 
     $failureStage = 'Windows credential prompt'
     Write-Host ''

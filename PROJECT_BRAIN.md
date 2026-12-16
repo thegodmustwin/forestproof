@@ -12,6 +12,8 @@ First Light code commit `c725e8b` in draft PR #79 passed both hosted workflows: 
 
 The first displayed owner run after the Boto3 setup reached the catalogue match then failed with the old generic catch. Its screenshot shows no credential prompt, authentication, temporary-key request, range result or cleanup line; it is not evidence of a bad password, and the key state cannot be proven from that capture. The current wrapper now reports a fixed failure stage and sanitized exception type. One diagnostic rerun is the immediate next action; sign in only if the masked Windows prompt appears.
 
+The next rerun identified `RemoteException` in the local isolated Boto3 import check, still before sign-in. Direct import from the same `%LOCALAPPDATA%` environment confirmed Boto3 `1.45.0` is installed and working. The PowerShell wrapper now uses .NET process stream capture for this preflight; no reinstallation or account login is needed until the script reaches its masked credential prompt.
+
 ## Operation First Light — 14 December 2026
 
 ### Authenticated access clarification — 14 December 2026
