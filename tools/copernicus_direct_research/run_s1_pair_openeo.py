@@ -21,6 +21,7 @@ import numpy as np
 import openeo
 import rasterio
 from openeo import collection_property
+from openeo.rest import OpenEoApiError
 
 
 ENDPOINT = "https://openeo.dataspace.copernicus.eu"
@@ -335,7 +336,14 @@ def main() -> int:
                     job.delete()
             except Exception:
                 pass
-        print(f"STUDY DID NOT COMPLETE at stage '{stage}': {type(exc).__name__}; sensitive request details were withheld.")
+        if isinstance(exc, OpenEoApiError):
+            print(
+                f"STUDY DID NOT COMPLETE at stage '{stage}': {type(exc).__name__}; "
+                f"HTTP {exc.http_status_code}; API code={exc.code}; "
+                f"reference={exc.id or 'not provided'}; response details were withheld."
+            )
+        else:
+            print(f"STUDY DID NOT COMPLETE at stage '{stage}': {type(exc).__name__}; sensitive request details were withheld.")
         return 1
 
 
