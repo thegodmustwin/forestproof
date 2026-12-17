@@ -1,5 +1,94 @@
 # Next Actions
 
+## Public launch — immediate sequence — 16 December 2026
+
+The public research preview can be shared now at [`/welcome`](https://vmi3711898.contaboserver.net/welcome). It is not a live forest-alert service. No separate ChatGPT review is needed to continue. The blocker is proving a legal, useful, repeatable source-to-review workflow and running it safely on the existing host.
+
+1. **Candidate update complete.** Draft PR #79 is on `codex/operation-first-light-nasa-hls` at `2443cfa`; all eight hosted checks passed in [run 49788700036](https://github.com/thegodmustwin/forestproof/actions/runs/49788700036). Keep PR #79 draft and unmerged while source handling, scientific qualification and the owner workflow remain open. The readiness report is [here](PUBLIC_LAUNCH_READINESS_20261215.md).
+2. **Completed: confirm bounded CDSE access.** The owner ran the Boto3 probe; CDSE returned HTTP 206 for exactly 16,384 bytes, the TIFF header signature passed, and the temporary key was revoked. No image pixels were saved by that helper. See the [16 December checkpoint](CDSE_SENTINEL1_RANGE_20261216.md). Do not repeat the same prefix read.
+3. **Next: compare two calibrated passes under an estimate gate.** The 1 and 13 December Sentinel-1C acquisitions share descending relative orbit 152. Raw COG measurement values are not calibrated dB. Use the new fixed-extent CDSE openEO script for a 10 m sigma0-ellipsoid crop. It shows the current processing estimate before it can start; the owner types `RUN` locally only after reviewing the quota estimate. Record actual dates, same-grid validity, VV/VH distributions, paired differences, credits and duration. Results remain local and descriptive; no alert or feed is created.
+4. **Check optical context and detection evidence.** Separately inspect a small Sentinel-2 SCL window for the same area, then compare the fixed radar method against an independently documented change and matched stable controls. Keep no-data, unassessed, candidate and stable states distinct. No threshold should be promoted from this two-date research comparison.
+5. **Select one operational area and source.** The provisional rectangle is research-only. Require repeat useful observations in the same area, explicit no-data/not-assessed semantics, measured cadence and staleness, source attribution, retention and publication rights, and known access/hosting cost.
+6. **Build and deploy the real owner path.** Connect one permitted source to a scheduled, idempotent worker and exact immutable source policy; register an independently reviewed source validator; configure the single owner identity and separate LIVE store. Keep DEMO and LIVE separate and fail closed.
+7. **Prove one real case and recovery.** Record owner review, action and dated follow-up for one genuine attributed source record; reproduce its dossier; restore the complete LIVE backup to an independently controlled destination and verify it.
+8. **Release a bounded public live view.** Publish an allowlisted projection with attribution, observation/check times, gaps/staleness, unavailable and withdrawal states. Verify private route denial, monitoring, incident/rollback procedures and recovery. Only then decide on a live-launch announcement and custom domain.
+
+**No extra NASA download is needed for the CDSE test.** The December NASA sample remains a local research artifact; its next NASA dependency is the documented handling decision. The CDSE account exists, and the local access helper is ready in the candidate worktree. Before live data is enabled, review the missing HSTS header, exposed backend banner, host ingress policy and operational security controls; no server security settings were changed during this check.
+
+## Free public-data route — bounded next experiment — 16 December 2026
+
+The first sustainable route to qualify is official Copernicus data through CDSE plus open-source processing, with a narrowly bounded research area and same-orbit Sentinel-1 comparisons. Satellite imagery has no provider subscription under the Copernicus Sentinel legal notice, but “free imagery” is not “free service”: CDSE has finite quotas, account and availability conditions; VPS compute, disk, backup, network egress and maintenance remain real costs. Do not promise an inexhaustible feed or continuous alert cadence.
+
+1. **Done:** the Boto3 helper authenticated and made one 16 KiB range read; CDSE returned HTTP 206, the TIFF signature passed, and the temporary key was revoked.
+2. **Current:** run the one-time calibrated 1/13 December same-orbit pair through CDSE openEO. Review the live cost estimate in the local console before typing `RUN`; otherwise cancel. The 16 MiB output cap and local-only output path are fixed in the script.
+3. Inspect valid-pixel share, same-grid alignment, VV/VH dB distributions and descriptive pair differences. Stop and report if dates or grids do not match, output-size metadata is absent, output exceeds the cap, or the estimate is unacceptable.
+4. Inspect a small Sentinel-2 SCL window as independent optical context; then use independently documented change and stable controls to evaluate detector performance. Do not publish thresholds or alert claims from the two-date pair alone.
+5. Keep CDSE's account quotas and availability limits in view; they are finite and may change. The one-time sample does not authorize polling or a scheduled feed. Treat ASF HyP3 Basic only as an optional limited-credit comparison, and keep private case facts out of job metadata.
+
+This step qualifies a research input. It does not authorize ingestion, a public alert, transfer to a server, an operating-area claim or a launch.
+
+## Operation First Light — next evidence step — 15 December 2026
+
+1. The fixed 12 December sample is complete and locally integrity-verified: ten TIFFs, four public CMR receipts, matching manifest hashes and no partial/unmanifested files. The two-tile offline replay and HLS mask check also completed. Do not rerun the downloader unless the owner wants to refresh this fixed sample.
+2. Interpret the latest scene as an unavailable assessment for this area, not “no disturbance”: the OPERA `DATA-MASK` labels the sampled area as not land for that acquisition, and the matching HLS Fmask has no valid values inside the provisional rectangle. NASA defines this mask as the area where algorithms are applied and documents code 0 as “Not land” in the [DIST-HLS product specification](https://lpdaac.usgs.gov/documents/1766/OPERA_DIST_HLS_Product_Specification_V1.pdf#page=9). This does not prove the rectangle is permanently nonforest or establish why that scene has no eligible land pixels. Keep detailed numeric raster outputs local; do not add them to Git until source-handling questions are resolved.
+3. Resolve whether NASA's product specification and related terms permit the owner's intended use, Kenya-based retention/processing, transfer to Contabo, derived-result publication and grant/demo sharing. The specification carries an export-control warning; do not infer its legal application or copy source data to a server until clarified. An [LP DAAC inquiry draft](../docs/OPERA_SOURCE_HANDLING_INQUIRY_DRAFT.md) is ready for owner review; nothing has been sent.
+4. Continue source/area qualification with more acquisition dates and a same-area radar comparison. Treat each acquisition as one time sample even when two tiles overlap; distinguish no-data, not-land, assessed-with-no-candidate and candidate-found. RADD remains an alternative but still needs coverage, API access, rights, attribution and cost verification.
+5. Only after source handling and repeated area coverage are established should the team connect a permitted source to scheduled live ingestion, owner review and recovery, then design a carefully bounded public projection. This research download does not make a live pilot or public live launch ready.
+
+The prepared helper is described in the [NASA research tools README](../tools/nasa_dist_research/README.md), and the local validation boundary is in the [15 December checkpoint](OPERATION_FIRST_LIGHT_20261215.md). PowerShell parsing, no-network plan mode, public CMR preflight, offline manifest recovery and the completed ten-file sample audit passed. Detailed raster-derived outputs remain local; source handling is the current gate.
+
+## Operation First Light — next launch gate — 14 December 2026
+
+**Completed:** the owner-local authenticated check returned HTTP 200 for both the exact CMR `.cmr.json` metadata object and the vegetation status TIFF. This proves metadata access at that moment, not a full-file download. No more Earthdata sign-in is needed for this metadata check.
+
+**Next: resolve whether this source can be handled for a Kenya-hosted ForestProof service.** Review the product-specific specification, the registry's CC BY 4.0 and `RequesterPays: false` fields, LP DAAC's usage guidance, and the export-control notice together. Do not treat public login, free access, or a CC BY field as a determination that storing the source, making derivatives, or serving results from Kenya is permitted. Do not transfer new source bytes to Contabo or enable live ingestion until the applicable handling scope is clear.
+
+1. Record the known terms and attribution requirements, while separating the source license, technical access control, and export/transfer conditions.
+2. Check whether the product documentation explicitly resolves use by this owner, project, storage location, retention period, and public display of derived results. If it does not, keep OPERA research-only and prepare a narrowly scoped question for LP DAAC rather than guessing.
+3. Estimate total operating cost separately: `RequesterPays: false` does not price data transfer, server storage, backups, or bandwidth from Contabo.
+4. In parallel, compare a source whose access, coverage, and reuse terms better fit public service; do not activate it until the exact area, attribution, refresh cadence, and costs are qualified.
+
+### LP DAAC clarification to request
+
+The [product registry](https://registry.opendata.aws/nasa-operal3dist-alert-hlsv1/) lists CC BY 4.0 and `RequesterPays: false`. LP DAAC's [FAQ](https://forum.earthdata.nasa.gov/viewtopic.php?t=6891) says current products may be reused, sold, and redistributed with proper citation. The specification's warning is worded as applying to technical data “in this document,” although it is repeated throughout the file. These sources suggest the data product is reusable with attribution; they do not conclusively resolve that notice for product files, derived outputs, or a Kenya-hosted service. This is a clarification gate, not a basis to assume the product is prohibited.
+
+Draft for LP DAAC User Services (not sent):
+
+> ForestProof is evaluating the public OPERA_L3_DIST-ALERT-HLS V1 product for a service hosted in Kenya. We plan to retrieve selected 30 m COG layers, retain source provenance and bounded copies for reproducibility, and display attributed derived change summaries to users. The AWS product entry lists CC BY 4.0 and `RequesterPays: false`; the LP DAAC FAQ says current products have no restrictions on reuse, sale, or redistribution with citation. The Product Specification describes the product as provided for open distribution but repeats a notice that technical data in the document is controlled under U.S. export regulations. Does that notice apply only to the specification document, or also to the raster product, source copies, or derived outputs? Are there additional conditions for retrieval, caching, processing, or public display from Kenya, and what citation/attribution should we use?
+
+Send this through [LP DAAC User Services](https://www.earthdata.nasa.gov/centers/lp-daac/contact) when ready. No passwords or API keys are needed. While awaiting a reply, continue offline pixel usability and date/revision checks using already downloaded samples. Do not transfer data to Contabo, activate recurring ingestion, or publish a live layer yet. The source notes are in [the NASA adapter boundary](../docs/NASA_DIST_HLS_ADAPTER.md), the [source evaluation](../docs/DIRECT_SOURCE_EVALUATION.md), and the [dated replay checkpoint](OPERATION_FIRST_LIGHT_20261214.md). This remains research—not a live feed, verified event, or launch milestone.
+
+## Operation First Light — 14 December 2026
+
+1. **Resolve the source and handling decision.** NASA OPERA's product-specific registry says CC BY 4.0 and `RequesterPays: false`; authenticated metadata access now succeeds for the exact CMR sidecar and vegetation status TIFF. The Product Specification still carries a separate export-control notice. Determine whether this source can be retrieved, processed, stored in Kenya, retained and published under terms that apply to ForestProof. If published documentation cannot settle that, keep OPERA in research and compare RADD/GLAD-L or another source whose terms fit the launch. No new raster transfer is needed to make this decision.
+2. **Measure the source/area pair.** If the handling route is acceptable, replay a small number of cataloged dates over an explicitly authorized operating area. Measure usable pixels, delay, staleness, revisions and tile overlap. Keep the current Geta research rectangle provisional; catalog counts do not prove freshness or operational coverage.
+3. **Prove the closed loop.** After source and area qualify, use an approved policy and validator to prove bounded repeat/revision ingestion, owner authentication, isolated LIVE storage, one human-reviewed real case, dated follow-up, dossier replay and independent off-host restore.
+4. **Prepare a separate public projection.** After pilot acceptance, implement an allowlisted projection with freshness/gap, withdrawal and attribution behavior. Public research pages and an owner-only live pilot remain separate.
+5. **Keep PR #79 reviewable.** Redirect-diagnostic commit `5035968` passed the main workflow [49312660939](https://github.com/thegodmustwin/forestproof/actions/runs/49312660939) and separate raster-research suite [49312660961](https://github.com/thegodmustwin/forestproof/actions/runs/49312660961). The PR remains draft and unmerged. Do not deploy as part of this verification.
+
+No user action is needed for the completed local replay, dependency update or hosted checks. If a later access test needs the owner's Earthdata session, give one precise local step and explain what the request retrieves before asking. No deployment, provider activation, paid service, external contact or public record publication is authorized by this work.
+
+## Prior action list — 13 December 2026 (superseded)
+
+1. Download the exact T37MBV Dec 5 `.cmr.json` sidecar from the protected LP DAAC URL in [`OPERATION_FIRST_LIGHT_20261213.md`](OPERATION_FIRST_LIGHT_20261213.md) using the already signed-in Earthdata browser. Save it to `C:\Users\Owner\Downloads` with its original name; do not share credentials or upload the file to GitHub/chat.
+2. Run `tools/nasa_dist_research/replay_opera_dist_hls.py` locally against that sidecar and the four existing TIFFs. Review source/raster alignment, per-tile pixel accounting, status/date distributions, candidate count, runtime and memory limitations. A valid zero-candidate result is a source/area result, not a failed detector; malformed or mismatched input is an input failure.
+3. If the sample passes, repeat only for a few dated granules chosen to test usable coverage, late arrivals and staleness. Keep overlapping tiles separate until a spatially deduplicated area calculation is implemented. No automated recurring fetch yet.
+4. Before retaining recurring full rasters, implement content-addressed shared assets. Before recurring alerts can create or update cases, model human-controlled observation-to-episode links, revisions and late arrivals. Keep source receipt lineage immutable.
+5. Resolve exact source access/reuse/retention/export-control questions and measure owner/Contabo compute, transfer, storage and serving cost. Keep the NASA validator unregistered until an exact reviewed source/product/area policy exists.
+6. Then complete owner identity, isolated LIVE storage, one genuine review→action→follow-up→dossier, and an independently hosted restore. Public live projection remains a later approved step.
+
+No deployment, account activation, data transfer, provider activation, paid service, PR, merge or external contact is included in this candidate task.
+
+## Next source-qualification actions — 12 December 2026
+
+1. Using the existing Earthdata sign-in in the browser, obtain the official packaged `cmr.json` metadata sidecar for one of the already-downloaded OPERA granules. Save it privately in Downloads; do not paste credentials, upload the file to GitHub, or send secrets in chat. The current public CMR search response lacks a usable coordinate-system code, so the TIFFs alone cannot pass the grid-identity check.
+2. Resolve the source handling gate before moving any OPERA files to Contabo or publishing results: review the V1 specification's export-control notice and confirm the applicable access, processing, retention, attribution, and publication terms for the owner and intended host. No legal conclusion has been made.
+3. Replay the local granule with its metadata sidecar. Require the catalog tile, CRS code, and ULX/ULY to match the raster; then measure eligible pixels, source dates, repeated coverage, and the separate Fmask research screen. A failed match or an empty usable area means this source/area pair is not qualified.
+4. Only after source and area are qualified and an exact retention policy is approved, exercise the source receipt and idempotent import with one real observation. Carry it through owner review, response, dated follow-up, dossier export, and a restore in an independent destination.
+5. Keep public projection and production activation behind the existing gates: verified freshness/gaps, approved attribution and public fields, protected private routes, no-store owner views, and a tested emergency stop. Do not add a paid access path until cost and quota are evidenced.
+
+The adapter is an offline engineering candidate, not a deployed or live feed. See [`docs/NASA_DIST_HLS_ADAPTER.md`](../docs/NASA_DIST_HLS_ADAPTER.md) and [`docs/DIRECT_SOURCE_EVALUATION.md`](../docs/DIRECT_SOURCE_EVALUATION.md).
+
 ## Next actions — copy register and launch gates — 12 December 2026
 
 1. Review the private copy-register candidate and its hosted checks. Keep the operator's working manifest outside Git; populate only copies the owner can actually identify, attach evidence for declared checks, and mark unknowns as unknown. Do not turn undeclared classes into claims that no copy exists.
