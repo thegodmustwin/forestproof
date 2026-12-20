@@ -1,4 +1,8 @@
-# Direct-source evaluation: NASA DIST-HLS and GLAD-L
+# Direct-source evaluation: satellite imagery and disturbance alerts
+
+## GNW integrated disturbance alerts — bounded Geta source check — 20 December 2026
+
+The owner's local Global Nature Watch API sample returned 25 integrated DIST-ALERT raster rows. Grouped date-confidence summaries for releases `v20261219` and `v20261220` both returned 123 groups totaling 10,838 raster pixels, spanning alert dates 2024-05-27 to 2026-11-27. Their grouped counts matched. WRI identifies the combined product as daily, global, 10 m, and CC BY 4.0; its high/highest confidence and date fields are source-defined, not evidence of field verification or current feed freshness. A separate RADD coverage-layer sample returned zero rows; this is only the result of that sample query. The integrated feed is the lead alert-source candidate for further qualification, not an activated or approved provider. API keys without domains are assigned to the lowest rate-limiting tier, and no numeric quota or API price is stated in the reviewed public material. Details: [20 December evidence note](GNW_DIST_ALERTS_GETA_20261220.md).
 
 **Initial access check:** 2026-11-12 UTC. **Evidence and terms reviewed:** 2026-11-13. **Latest qualification update:** 2026-12-15. This is a source assessment, not evidence of an operating live feed, official Geta boundary, legal finding, or production readiness. The provisional research box (36.60, -0.49, 36.63, -0.46) is not an authorized operational filter.
 

@@ -1,5 +1,9 @@
 # ForestProof — repository and system map
 
+## GNW integrated alert-source qualification — 20 December 2026
+
+Owner-run local GFW/GNW API checks returned a 25-row integrated DIST-ALERT raster sample and date-confidence summaries for two releases. The summaries match at 123 groups and 10,838 pixel counts; the newest alert date is 27 November 2026. WRI lists the product as daily, global, 10 m, CC BY 4.0, with 30 m GLAD-L/DIST-ALERT layers resampled to 10 m. Public fields include date, date-confidence, confidence, and intensity, but not the upstream component identity for each integrated pixel. Its confidence and alert dates carry source-specific meanings; do not infer field verification or feed freshness from them. The API spec says domainless keys get the lowest rate tier; no numeric quota or price was found. A separate RADD sample returned no rows. This is source research only. See the [dated evidence note](GNW_DIST_ALERTS_GETA_20261220.md) and [next actions](../execution/NEXT_ACTIONS.md).
+
 ## Copernicus range-read helper and calibrated-pair study — 16 December 2026
 
 `tools/copernicus_direct_research/probe_sentinel1_range.ps1` selects a recent Sentinel-1 VV COG over the provisional research rectangle, authenticates with an owner-run masked CDSE login, requests a temporary S3 credential, and asks the isolated Boto3 helper for one `bytes=0-16383` range. The owner’s latest run returned HTTP 206 for exactly 16,384 bytes, passed the TIFF signature check, and confirmed key revocation. The helper saved no pixels or credentials. This is successful access to one object header, not usable-area pixel evidence or a live-feed adapter.

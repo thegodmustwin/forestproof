@@ -1,5 +1,9 @@
 # FORESTPROOF Project Brain
 
+## GNW integrated-alert research result — 20 December 2026
+
+The owner's local API checks returned a 25-row integrated DIST-ALERT raster sample and matching grouped date-confidence summaries for releases `v20261219` and `v20261220`. Each summary totaled 10,838 pixels across 123 date-confidence groups; newest alert date was 27 November. WRI's dataset metadata identifies the product as global, 10 m, daily, and CC BY 4.0; high confidence is repeated detection from one alert system, highest is overlap across multiple systems. The public integrated fields do not expose per-pixel component identity. The pixel date persists under a 180-day rule, so it is not a refresh timestamp. The documented API key service puts domainless keys in its lowest rate tier; no numeric quota or price was found. A separate RADD sample returned no rows. Integrated alerts lead the next source qualification, while Copernicus remains an independent imagery/context route. This is not an activated live feed: pixel totals are not incidents, grouped equality is not a pixel-by-pixel comparison, and ground conditions remain unknown. The detailed evidence is in [the 20 December note](docs/GNW_DIST_ALERTS_GETA_20261220.md).
+
 ## Public launch readiness — 15 December 2026
 
 The public research preview is already reachable at [`/welcome`](https://vmi3711898.contaboserver.net/welcome), with public Atlas, visibility, walkthrough, research and guide pages. It is suitable to share for feedback when described accurately: real geography and sampled satellite visibility, fictional practice case, no active live forest-disturbance monitoring. The protected `/` command center is not the public entry. A read-only route audit and Contabo inventory made no production changes.
