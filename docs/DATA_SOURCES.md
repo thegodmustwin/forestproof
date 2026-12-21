@@ -6,9 +6,9 @@ Live integrations are DOCUMENTED_NOT_TESTED unless this file is updated with a v
 
 No source below is currently represented as a validated production forest-alert feed. An opt-in, owner-demo-only Copernicus scene-metadata lookup is separate from alert ingestion.
 
-## Current engineering choice (not an activation decision)
+## Current engineering choice — 21 December 2026 (not an activation decision)
 
-Keep **GFW RADD** as a radar candidate for explicitly covered locations and **GLAD-L** as an optical comparison. The provisional Geta rectangle has recent Sentinel-1 acquisition footprints. A bounded map check showed sparse RADD coverage colour, and the native eligibility raster still requires verified data access and a bounded native value check. Local processing, terrain effects, source terms, API fees, quotas and the response shape remain unverified. The mixed **GFW Integrated Alerts** product remains a separate candidate. [Local source checks](DIRECT_SOURCE_EVALUATION.md#radd-baseline-and-radar-acquisitions--2026-11-14)
+Keep **GFW/GNW Integrated Disturbance Alerts** as the lead candidate for a bounded, read-only research snapshot, but raw point-row access is unresolved. Earlier date/confidence-only samples and grouped summaries succeeded; three later requests that included latitude/longitude returned HTTP 403, including a 25-row query. The local key-creation helper specified an empty domain allowlist. Exact findings and interpretation limits are in [the 20 December qualification note](GNW_DIST_ALERTS_GETA_20261220.md). WRI metadata lists a daily, global, CC BY 4.0 product on a 10 m integration grid, combining DIST-ALERT, GLAD-L, GLAD-S2 and RADD; the grid resamples some 30 m sources. Alerts include nonforest vegetation and do not establish disturbance cause. The integrated fields returned by the API do not expose upstream component identity. The API key without domains is in the lowest rate-limiting tier, and numeric quota/price remain unknown. Do not schedule polling or enable LIVE. Keep **RADD** as a separate candidate for places with verified native baseline coverage, and **Copernicus** as an independent context/validation route.
 
 ## Candidate source manifest
 
@@ -54,7 +54,7 @@ The same catalog lists UMD/GLAD/NASA DIST-ALERT as a comparison candidate: globa
 ## Cost and billing guardrail
 
 - A dataset's open license is not proof that its API, hosting, quotas, or redistribution path have no charges. Record the data license separately from API/service fees and rate limits.
-- GFW API pricing remains unverified; do not query or activate that alert feed until this is resolved and the owner approves any non-zero or recurring cost. Copernicus describes free worldwide access and a free tier with quotas; bounded anonymous scene-catalog requests have been tested without an account or billing. This does not establish zero cost for every Copernicus service, commercial use, or OVH traffic.
+- GFW/GNW API pricing and numeric quota remain unverified. A bounded owner-local read-only query was completed on 2026-12-20 as source qualification; that did not activate the feed or authorize polling. Do not schedule or enable LIVE until the effective key tier, costs, attribution and production key handling are established. Copernicus describes free worldwide access and a free tier with quotas; bounded anonymous scene-catalog requests have been tested without an account or billing. This does not establish zero cost for every Copernicus service, commercial use, or Contabo traffic.
 - Prefer existing owner-paid OVH capacity and no-new-service designs while the owner-only pilot is being proven. Do not create paid accounts, subscriptions, overage use, or recurring services without explicit approval.
 - Track any verified monthly/annual host cost, source API fee/quota, storage/backup/egress cost, and attribution obligations in `docs/COSTS_AND_OPERATING_BUDGET.md` before production use.
 

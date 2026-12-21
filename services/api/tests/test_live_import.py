@@ -112,6 +112,7 @@ def provider_artifacts(now: datetime, *, geometry=None, payload=b'{"source":"off
         "published_at": iso(now - timedelta(minutes=5)),
         "forest_classification": None,
         "quality_flags": ["NORMALIZED_SHAPE_VALID", "SOURCE_QUALITY_PASS"],
+        "provider_attributes": {"example_status_code": 3},
         "geometry": geometry or {"type": "Point", "coordinates": [0, 0]},
         "record_key_kind": "PROVIDER_NATIVE",
     }
@@ -206,8 +207,8 @@ def login(client: TestClient):
     return {**headers, "X-CSRF-Token": response.json()["csrf_token"]}
 
 
-def _validate_offline_test_payload(payload: bytes, normalized: dict) -> tuple[str, ...]:
-    if json.loads(payload) != {"source": "offline-test-fixture"}:
+def _validate_offline_test_payload(source_receipt, normalized: dict) -> tuple[str, ...]:
+    if json.loads(source_receipt.payload) != {"source": "offline-test-fixture"}:
         raise ValueError("unexpected fixture payload")
     if normalized.get("observation_type") != "VEGETATION_SIGNAL":
         raise ValueError("unexpected normalized observation")

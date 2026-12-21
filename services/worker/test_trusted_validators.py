@@ -16,6 +16,12 @@ def receipt(**overrides):
     values = {
         "source_id": "provider-a",
         "product_id": "product-v1",
+        "source_record_id": "record-one",
+        "source_version": "release-1",
+        "policy_id": "policy-one",
+        "policy_revision": 1,
+        "area_id": "area-one",
+        "area_sha256": "a" * 64,
         "validator_id": "provider-a-validator",
         "validator_version": "1.0.0",
         "payload": b"trusted-by-fixture",
@@ -38,15 +44,20 @@ def registration(validate):
 def test_exact_registered_source_product_validator_and_checks_are_required():
     calls = []
 
-    def validate(payload, normalized):
-        calls.append((payload, normalized))
-        if payload != b"trusted-by-fixture" or normalized != {"record": "one"}:
+    def validate(source_receipt, normalized):
+        calls.append((source_receipt, normalized))
+        if source_receipt.payload != b"trusted-by-fixture" or normalized != {"record": "one"}:
             raise ValueError("fixture mismatch")
+        if (source_receipt.source_record_id, source_receipt.source_version,
+                source_receipt.policy_id, source_receipt.area_id) != (
+                "record-one", "release-1", "policy-one", "area-one"):
+            raise ValueError("receipt identity was not preserved")
         return ("PAYLOAD_VALID", "NORMALIZED_VALID")
 
     registry = TrustedSourceValidatorRegistry((registration(validate),))
-    registry.validate(receipt(), {"record": "one"})
-    assert calls == [(b"trusted-by-fixture", {"record": "one"})]
+    source_receipt = receipt()
+    registry.validate(source_receipt, {"record": "one"})
+    assert calls == [(source_receipt, {"record": "one"})]
 
     with pytest.raises(TrustedValidatorError, match="No trusted source validator"):
         registry.validate(receipt(product_id="product-v2"), {"record": "one"})

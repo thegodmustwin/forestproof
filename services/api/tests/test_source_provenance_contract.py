@@ -75,11 +75,13 @@ def test_provider_neutral_contract_preserves_date_precision_and_rejects_demo_mix
         record_key="cell-123", record_key_kind="DERIVED_CELL",
         observed_on=date(2026, 11, 10), received_at=datetime(2026, 11, 12, tzinfo=timezone.utc),
         quality_flags=[], completeness="UNKNOWN",
+        provider_attributes={"opera_status_code": 3, "opera_first_detection_date": "2026-11-03"},
     )
     record = SourceProvenance(**fields)
     assert record.observed_at is None
     assert record.observed_on == date(2026, 11, 10)
     assert record.completeness == "UNKNOWN"
+    assert record.provider_attributes["opera_status_code"] == 3
     for invalid in (
         {"quality_flags": ["DEMO_DATA"]},
         {"quality_flags": [" demo_data "]},
@@ -90,6 +92,9 @@ def test_provider_neutral_contract_preserves_date_precision_and_rejects_demo_mix
         {"source_release": " LATEST "},
         {"observed_at": datetime(2026, 11, 10, tzinfo=timezone.utc)},
         {"received_at": datetime(2026, 11, 12)},
+        {"provider_attributes": {"UpperCase": "invalid"}},
+        {"provider_attributes": {"private_key": "never"}},
+        {"provider_attributes": {"value": float("nan")}},
     ):
         with pytest.raises(ValidationError):
             SourceProvenance(**{**fields, **invalid})

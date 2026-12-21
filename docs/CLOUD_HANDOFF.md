@@ -1,5 +1,11 @@
 # ForestProof — Cloud continuation handoff
 
+## Operation First Light — 14 December 2026
+
+Candidate branch `codex/operation-first-light-nasa-hls` is in draft [PR #79](https://github.com/thegodmustwin/forestproof/pull/79), stacked on PR #78. The offline adapter now replays three locally complete OPERA DIST-HLS V1 scenes. It handles CMR tile IDs without a leading `T` and `HORIZONTAL_CS_CODE="Null"` by requiring the TIFF-embedded CRS and matching grids. The latest owner attachment was the public UMM catalog record for the 5 Dec T37MBV granule, not its package `.cmr.json`; four required TIFF layers were already local. Local Python 3.12 suites passed (11 focused adapter, 72 worker, API, 9 owner-review, 21 recovery/retention with 10 platform skips). All eight hosted jobs had passed on head `657a089`; check PR #79 for status on the current documentation head.
+
+The source is still not qualified for LIVE. The CMR record points to Earthdata-protected `lp-prod-protected`; AWS documentation lists a separate `lp-protected` route and an unsigned command, but anonymous list and constructed-key HEAD probes returned 403 from this environment, so operational access is unverified. The product-specific registry says CC BY 4.0, while the product specification has an export-control notice; applicability, retention/publication, attribution and total cost remain unresolved. No raster bytes were fetched in the access probe or moved to Contabo. No receipt, LIVE observation, source-policy approval, feed activation or deployment occurred. Read the [14 December checkpoint](../execution/OPERATION_FIRST_LIGHT_20261214.md) and [current actions](../execution/NEXT_ACTIONS.md) before continuing; preserve the original `D:\FORESTPROOF` checkout.
+
 ## Latest verified state — 8 December 2026
 
 Begin with the [8 December launch checkpoint](../execution/LAUNCH_CHECKPOINT_20261208.md). The public research visibility route is reachable; the interactive Contabo preview is protected and synthetic. The owner saved a local review entry and its encrypted owner-review archive was restored successfully on the same laptop. That ledger is not the server's shared synthetic API database and has not been transferred to Contabo. Do not merge or restore it into the preview volume.

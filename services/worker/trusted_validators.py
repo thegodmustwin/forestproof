@@ -11,7 +11,7 @@ from services.worker.source_receipts import SourceReceipt
 
 _IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}\Z")
 _CHECK_CODE = re.compile(r"[A-Z][A-Z0-9_]{0,63}\Z")
-Validator = Callable[[bytes, Mapping[str, Any]], Iterable[str]]
+Validator = Callable[[SourceReceipt, Mapping[str, Any]], Iterable[str]]
 
 
 class TrustedValidatorError(ValueError):
@@ -61,7 +61,10 @@ class TrustedSourceValidatorRegistry:
         if validator is None:
             raise TrustedValidatorError("No trusted source validator is registered for this source version.")
         try:
-            returned = validator(receipt.payload, normalized)
+            # The trusted implementation receives the immutable receipt envelope,
+            # not just its payload, so it can bind the bytes to the exact source
+            # record, version, policy and area asserted by the worker.
+            returned = validator(receipt, normalized)
             if isinstance(returned, (str, bytes)):
                 raise ValueError("The validator returned an invalid check collection.")
             checks = tuple(returned)
