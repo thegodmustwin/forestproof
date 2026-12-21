@@ -31,14 +31,18 @@ only returned cell centres that fall inside the research rectangle and counts
 any returned centres outside it. This local point filter does not establish
 that the provider response is spatially complete.
 
-Two earlier owner attempts against the same pinned release returned HTTP 403
-and wrote no output. HTTP 403 means the provider refused those requests; it is
-not a zero-alert result and does not by itself prove that the API key is wrong.
-The diagnostic was reduced from a 10,000-row ceiling to 25 rows and from six
-selected fields to four (`latitude`, `longitude`, alert date, confidence). If
-this smaller request also returns 403, stop and inspect the API key's domain
-allowlist/scope and provider access settings before making another request.
-Do not paste the key or provider response body into chat.
+Three owner attempts against the same pinned release returned HTTP 403 and
+wrote no output. The third request was reduced from the earlier 10,000-row
+ceiling and six selected fields to 25 rows and four fields (`latitude`,
+`longitude`, alert date, confidence). HTTP 403 means the provider refused the
+request; it is not a zero-alert result and does not by itself prove that the
+API key is wrong. The local key-creation helper requested an empty `domains`
+list, so a domain allowlist is unlikely if the same key was pasted. Earlier
+successful PowerShell queries used `latest` with date/confidence fields only
+or grouped summaries; they did not ask for coordinates. The difference between
+coordinate-field access and the Python HTTP client remains unresolved. Stop
+provider requests until this difference is understood. Do not paste the key or
+provider response body into chat.
 
 Successful output is written outside the repository to
 `%LOCALAPPDATA%\ForestProof\GNWResearch\geta-v20261220-*` with:

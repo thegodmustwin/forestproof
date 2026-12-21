@@ -176,8 +176,8 @@ def _fetch_once(api_key: str, geometry: dict[str, Any]) -> tuple[bytes, dict[str
         if status == 403:
             raise SafeCaptureError(
                 "The provider refused this row-level sample (HTTP 403). This is not a no-data result, "
-                "and the status alone cannot identify a bad key. Stop and review the key's domain/scope "
-                "and provider access settings before any further request."
+                "and the status alone cannot identify a bad key. Stop and compare this coordinate-field "
+                "request with the previously successful date/confidence-only query before retrying."
             ) from None
         raise SafeCaptureError(f"The provider returned HTTP {status}; response details were withheld.") from None
     except (URLError, TimeoutError, OSError):
@@ -277,7 +277,7 @@ def main() -> int:
     try:
         geometry, private_helper = _private_area_of_interest()
         geometry_bytes = json.dumps(geometry, separators=(",", ":"), allow_nan=False).encode()
-        print("ForestProof Geta research snapshot")
+        print("ForestProof Geta row-level research sample")
         print(f"Pinned dataset release: {DATASET}/{RELEASE}")
         print("One read-only API request; no retry; no scheduled polling.")
         print(f"Diagnostic sample only: at most {MAX_ROWS:,} returned rows and {MAX_RESPONSE_BYTES:,} response bytes.")
@@ -341,7 +341,7 @@ def main() -> int:
             ],
         }
         out = _write_private_capture(raw, collection, manifest)
-        print(f"Capture written locally: {out}")
+        print(f"Sample written locally: {out}")
         print(f"Sample rows returned: {counts['returned_rows']:,}")
         print(f"Sample cell centres inside the research rectangle: {counts['included_cell_centres']:,}")
         print(f"Boundary-intersecting centres outside the rectangle excluded: {counts['outside_rectangle_excluded']:,}")
