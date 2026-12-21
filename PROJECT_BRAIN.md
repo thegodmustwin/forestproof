@@ -1,8 +1,8 @@
 # FORESTPROOF Project Brain
 
-## GNW bounded snapshot collector — 21 December 2026
+## GNW row-level request diagnosis — 21 December 2026
 
-A one-call, local-only collector is prepared for the previously observed integrated-alert release `v20261220`. It reads the rectangle from the owner's private local helper, pauses for a visible `RUN` because credit cost is unknown, then requests a hidden API key and uses a 10,000-row/8 MiB guardrail without redirects or retries. Snapshot files stay in `%LOCALAPPDATA%` and are not connected to LIVE. The collector is not yet run; no exact local result or public projection exists. The next owner action and runbook are in [execution/NEXT_ACTIONS.md](execution/NEXT_ACTIONS.md) and [the tool guide](tools/gnw_integrated_alerts/README.md).
+The first owner attempt to capture exact rows from integrated-alert release `v20261220` returned HTTP 403; a second identical attempt also returned 403. Neither wrote a snapshot. A 403 means the provider refused the request, not that Geta has no alerts, and it does not by itself prove the key/password is wrong. Earlier sample and aggregate requests succeeded, but those did not prove this larger row-level request is permitted. The collector now has a 25-row limit, selects only latitude/longitude/date/confidence, and states that another 403 is a stop condition for checking key domain/scope and provider access settings. No local point snapshot or public projection exists. See [execution/NEXT_ACTIONS.md](execution/NEXT_ACTIONS.md), [the runbook](tools/gnw_integrated_alerts/README.md), and [the evidence note](docs/GNW_DIST_ALERTS_GETA_20261220.md).
 
 ## GNW integrated-alert research result — 20 December 2026
 

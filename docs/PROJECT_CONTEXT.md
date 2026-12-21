@@ -1,8 +1,8 @@
 # ForestProof — canonical project context
 
-## GNW exact-release snapshot preparation — 21 December 2026
+## GNW exact-release row-level access — 21 December 2026
 
-The local-only collector at `tools/gnw_integrated_alerts/capture_geta_snapshot.py` is prepared to make one bounded request against integrated release `v20261220`. It uses the owner's existing private local area configuration without copying coordinates into Git, requires an explicit local `RUN`, reads the key through a hidden prompt, disables redirect/retry, and saves the source response, derived GeoJSON, and manifest only under `%LOCALAPPDATA%\ForestProof\GNWResearch`. It has not yet queried the provider. This is still research tooling: it is not an app integration, public page, scheduler, LIVE adapter, or provider approval. Exact output, useful local coverage, API credits consumed, retention approval, and actual cost/quota remain unknown. See the [runbook](../tools/gnw_integrated_alerts/README.md) and [next actions](../execution/NEXT_ACTIONS.md).
+The owner ran the local collector twice against integrated release `v20261220`; both attempts were refused with HTTP 403 and wrote no output bundle. This does not mean there are zero alerts and does not, by itself, diagnose an incorrect key/password. Earlier bounded sample and aggregate requests succeeded, while this row-level request shape did not. The collector has been reduced to a 25-row diagnostic sample with only latitude, longitude, alert date, and confidence. It still reads the private research rectangle locally, requires exact `RUN`, prompts for the key hidden, and has no redirect, retry, scheduler, app, LIVE, or Contabo connection. If the reduced request is refused too, stop and check the key's domain/scope and provider access settings; do not keep repeating the query. No provider rows were captured, and local useful coverage, permissions, cost/quota, and publication rights remain unverified. See the [runbook](../tools/gnw_integrated_alerts/README.md) and [next actions](../execution/NEXT_ACTIONS.md).
 
 ## GNW integrated disturbance alert source check — 20 December 2026
 

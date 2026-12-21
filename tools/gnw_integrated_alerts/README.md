@@ -1,9 +1,10 @@
 # GNW integrated-alert research snapshot
 
-`capture_geta_snapshot.py` makes one owner-run, read-only request against the
-fixed `gfw_integrated_dist_alerts/v20261220` release. It is a local research
-capture utility only. It is not wired into the ForestProof API, worker, LIVE
-store, scheduler, map, or Contabo deployment.
+`capture_geta_snapshot.py` makes one owner-run, read-only **25-row diagnostic
+sample** request against the fixed `gfw_integrated_dist_alerts/v20261220`
+release. It is a local research utility only. It does not capture a complete
+release and is not wired into the ForestProof API, worker, LIVE store,
+scheduler, map, or Contabo deployment.
 
 ## Run on the owner's Windows laptop
 
@@ -23,19 +24,28 @@ environment variable and is not written to a file. Python cannot guarantee
 immediate erasure of immutable secret strings from process memory; close the
 terminal after completion.
 
-The single request has a 10,000-row guardrail, an 8 MiB response limit, a
+The single request has a 25-row guardrail, an 8 MiB response limit, a
 45-second timeout, no automatic retry, and no redirect following. Hitting a
 guardrail stops the capture without writing an output bundle. The helper keeps
 only returned cell centres that fall inside the research rectangle and counts
 any returned centres outside it. This local point filter does not establish
 that the provider response is spatially complete.
 
+Two earlier owner attempts against the same pinned release returned HTTP 403
+and wrote no output. HTTP 403 means the provider refused those requests; it is
+not a zero-alert result and does not by itself prove that the API key is wrong.
+The diagnostic was reduced from a 10,000-row ceiling to 25 rows and from six
+selected fields to four (`latitude`, `longitude`, alert date, confidence). If
+this smaller request also returns 403, stop and inspect the API key's domain
+allowlist/scope and provider access settings before making another request.
+Do not paste the key or provider response body into chat.
+
 Successful output is written outside the repository to
 `%LOCALAPPDATA%\ForestProof\GNWResearch\geta-v20261220-*` with:
 
 - `source-response.json`: exact response body for this one selected query;
-- `snapshot.geojson`: a local point view with provider alert date, confidence,
-  date-confidence and uninterpreted intensity values;
+- `snapshot.geojson`: a local sample point view with provider alert date and
+  confidence;
 - `manifest.json`: fixed release, check time, counts, guardrails and hashes.
 
 The output is **private research material**. Do not commit, upload, email, or

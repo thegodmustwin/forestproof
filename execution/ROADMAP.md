@@ -2,7 +2,7 @@
 
 ## GNW next micro-milestone — 21 December 2026
 
-**Collector prepared, provider capture pending.** The owner can make one explicit, bounded query against pinned integrated DIST-ALERT release `v20261220`; the collector asks for `RUN` before any call and saves a private local snapshot only. This is a research evidence step. It does not activate a live feed or public map. Continue to require known quota/cost, source handling, and a truthful completeness/no-data state before an application projection. See [`tools/gnw_integrated_alerts/README.md`](../tools/gnw_integrated_alerts/README.md) and [`execution/NEXT_ACTIONS.md`](NEXT_ACTIONS.md).
+**Row-level access is unresolved.** Two owner-run attempts to request records from pinned integrated release `v20261220` returned HTTP 403 and saved nothing. A smaller 25-row request is prepared as one diagnostic sample with only latitude, longitude, date, and confidence. If it also returns 403, stop provider requests and inspect key domain/scope and account access settings. A successful 25-row sample would only prove access to that small sample; it would not establish full-area coverage or support a public alert map. Keep the app projection and live feed disabled. Quota/cost, retention/publication handling, completeness, and repeatable useful coverage remain unverified. See [`tools/gnw_integrated_alerts/README.md`](../tools/gnw_integrated_alerts/README.md) and [`execution/NEXT_ACTIONS.md`](NEXT_ACTIONS.md).
 
 ## Release truth — 16 December 2026
 

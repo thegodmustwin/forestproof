@@ -1,8 +1,8 @@
 # ForestProof — repository and system map
 
-## GNW one-call snapshot collector — 21 December 2026
+## GNW row-level request diagnosis — 21 December 2026
 
-`tools/gnw_integrated_alerts/capture_geta_snapshot.py` prepares one owner-run, local-only request to pinned release `v20261220`, using the existing private Geta rectangle, explicit `RUN`, hidden API-key input, no redirects/retries, and bounded response/row limits. It writes raw response, map-ready GeoJSON and a manifest outside Git under `%LOCALAPPDATA%`. It has not yet run against the provider and is disconnected from app/API/worker/LIVE/Contabo. See the [runbook](../tools/gnw_integrated_alerts/README.md) and [owner action](../execution/NEXT_ACTIONS.md).
+`tools/gnw_integrated_alerts/capture_geta_snapshot.py` was attempted twice against pinned release `v20261220`; both provider responses were HTTP 403 and neither attempt wrote a local bundle. This is an access-refused outcome, not a zero-alert result or proof that the key/password is wrong. Earlier samples and aggregate summaries succeeded, but do not establish permission for raw row-level retrieval. The collector now limits a diagnostic sample to 25 rows and selects latitude, longitude, alert date, and confidence. It requires explicit `RUN`, takes the key through a hidden prompt, refuses redirects/retries, and writes only under `%LOCALAPPDATA%` if the provider returns a valid sample. It remains disconnected from app/API/worker/LIVE/Contabo. If the 25-row sample is also refused, inspect the key's domain/scope and provider access settings before another request. See the [runbook](../tools/gnw_integrated_alerts/README.md), [owner action](../execution/NEXT_ACTIONS.md), and [evidence note](GNW_DIST_ALERTS_GETA_20261220.md).
 
 ## GNW integrated alert-source qualification — 20 December 2026
 

@@ -28,14 +28,12 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 DATASET = "gfw_integrated_dist_alerts"
 RELEASE = "v20261220"
 API_ORIGIN = "https://data-api.globalforestwatch.org"
-MAX_ROWS = 10_000
+MAX_ROWS = 25
 MAX_RESPONSE_BYTES = 8 * 1024 * 1024
 TIMEOUT_SECONDS = 45
 PRIVATE_HELPER_NAME = "query_gfw_dist_alerts_geta.ps1"
 CONFIDENCE_FIELD = "gfw_integrated_dist_alerts__confidence"
 DATE_FIELD = "gfw_integrated_dist_alerts__date"
-DATE_CONF_FIELD = "gfw_integrated_dist_alerts__date_conf"
-INTENSITY_FIELD = "gfw_integrated_dist_alerts__intensity"
 
 
 class SafeCaptureError(RuntimeError):
@@ -150,8 +148,8 @@ def _read_response_limited(response: Any) -> bytes:
 def _fetch_once(api_key: str, geometry: dict[str, Any]) -> tuple[bytes, dict[str, Any], str]:
     sql = (
         "SELECT latitude, longitude, "
-        f"{DATE_FIELD}, {DATE_CONF_FIELD}, {CONFIDENCE_FIELD}, {INTENSITY_FIELD} "
-        f"FROM results LIMIT {MAX_ROWS + 1}"
+        f"{DATE_FIELD}, {CONFIDENCE_FIELD} "
+        f"FROM results LIMIT {MAX_ROWS}"
     )
     request_body = json.dumps({"sql": sql, "geometry": geometry}, separators=(",", ":"), allow_nan=False).encode()
     request = Request(
@@ -175,6 +173,12 @@ def _fetch_once(api_key: str, geometry: dict[str, Any]) -> tuple[bytes, dict[str
     except HTTPError as error:
         status = error.code
         error.close()
+        if status == 403:
+            raise SafeCaptureError(
+                "The provider refused this row-level sample (HTTP 403). This is not a no-data result, "
+                "and the status alone cannot identify a bad key. Stop and review the key's domain/scope "
+                "and provider access settings before any further request."
+            ) from None
         raise SafeCaptureError(f"The provider returned HTTP {status}; response details were withheld.") from None
     except (URLError, TimeoutError, OSError):
         raise SafeCaptureError("The provider request failed or timed out; sensitive details were withheld.") from None
@@ -208,7 +212,7 @@ def _build_snapshot(payload: dict[str, Any], geometry: dict[str, Any]) -> tuple[
     for row in rows:
         if not isinstance(row, dict):
             raise SafeCaptureError("The provider returned an unsupported row; nothing was saved.")
-        required_fields = {"latitude", "longitude", DATE_FIELD, DATE_CONF_FIELD, CONFIDENCE_FIELD, INTENSITY_FIELD}
+        required_fields = {"latitude", "longitude", DATE_FIELD, CONFIDENCE_FIELD}
         if not required_fields.issubset(row):
             raise SafeCaptureError("The provider row fields changed; nothing was saved.")
         longitude = _finite_number(row.get("longitude"))
@@ -221,16 +225,10 @@ def _build_snapshot(payload: dict[str, Any], geometry: dict[str, Any]) -> tuple[
 
         alert_date = row.get(DATE_FIELD)
         confidence = row.get(CONFIDENCE_FIELD)
-        date_confidence = row.get(DATE_CONF_FIELD)
-        intensity = row.get(INTENSITY_FIELD)
         if alert_date is not None and not isinstance(alert_date, (str, int, float)):
             raise SafeCaptureError("A returned alert date had an unsupported value; nothing was saved.")
         if confidence is not None and not isinstance(confidence, (str, int, float)):
             raise SafeCaptureError("A returned confidence value had an unsupported type; nothing was saved.")
-        if date_confidence is not None and not isinstance(date_confidence, (str, int, float)):
-            raise SafeCaptureError("A returned date-confidence value had an unsupported type; nothing was saved.")
-        if intensity is not None and not isinstance(intensity, (str, int, float)):
-            raise SafeCaptureError("A returned intensity value had an unsupported type; nothing was saved.")
         if alert_date is not None:
             dates.append(str(alert_date))
         if confidence is not None:
@@ -242,9 +240,6 @@ def _build_snapshot(payload: dict[str, Any], geometry: dict[str, Any]) -> tuple[
                 "properties": {
                     "provider_alert_date": alert_date,
                     "provider_confidence": confidence,
-                    "provider_date_confidence": date_confidence,
-                    # The public field catalogue does not define a unit for intensity.
-                    "provider_intensity_uninterpreted": intensity,
                 },
             }
         )
@@ -285,7 +280,8 @@ def main() -> int:
         print("ForestProof Geta research snapshot")
         print(f"Pinned dataset release: {DATASET}/{RELEASE}")
         print("One read-only API request; no retry; no scheduled polling.")
-        print(f"Maximum response: {MAX_ROWS:,} returned rows and {MAX_RESPONSE_BYTES:,} response bytes.")
+        print(f"Diagnostic sample only: at most {MAX_ROWS:,} returned rows and {MAX_RESPONSE_BYTES:,} response bytes.")
+        print("Selected fields: cell-centre latitude/longitude, provider alert date, provider confidence.")
         print("The request may consume GNW API credits or quota; published numeric cost is unknown.")
         print("Output stays under your Windows LOCALAPPDATA, outside the repository.")
         print("The rectangle is read from your existing private local helper and is never printed.")
@@ -316,7 +312,7 @@ def main() -> int:
         collection, counts, confidence = _build_snapshot(payload, geometry)
         alert_dates = [str(item) for item in (feature["properties"]["provider_alert_date"] for feature in collection["features"]) if item is not None]
         manifest = {
-            "capture_kind": "private local research snapshot; not a live feed",
+            "capture_kind": "private bounded row-level research sample; not a full release snapshot or live feed",
             "dataset": DATASET,
             "source_release": RELEASE,
             "source_url": f"{API_ORIGIN}/dataset/{DATASET}/{RELEASE}/query/json",
@@ -330,12 +326,11 @@ def main() -> int:
             **counts,
             "row_guardrail": MAX_ROWS,
             "response_byte_guardrail": MAX_RESPONSE_BYTES,
-            "completeness": "unknown; the client row guardrail was not exceeded, but provider completeness semantics are not verified",
-            "result_state": "rows_returned" if counts["included_cell_centres"] else "no_cell_centres_in_rectangle",
+            "completeness": "unknown; provider completeness semantics are not verified",
+            "result_state": "sample_rows_returned" if counts["included_cell_centres"] else "sample_returned_no_cell_centres",
             "alert_date_min": min(alert_dates) if alert_dates else None,
             "alert_date_max": max(alert_dates) if alert_dates else None,
             "provider_confidence_values": confidence,
-            "intensity_interpretation": "uninterpreted; catalogue unit/description was not found",
             "citation": "Global Integrated Disturbance Alerts. UMD/GLAD and WUR, accessed through Global Nature Watch.",
             "limitations": [
                 "Point coordinates are source-reported raster cell centres, not incident boundaries.",
@@ -347,8 +342,8 @@ def main() -> int:
         }
         out = _write_private_capture(raw, collection, manifest)
         print(f"Capture written locally: {out}")
-        print(f"Rows returned: {counts['returned_rows']:,}")
-        print(f"Cell centres inside the research rectangle: {counts['included_cell_centres']:,}")
+        print(f"Sample rows returned: {counts['returned_rows']:,}")
+        print(f"Sample cell centres inside the research rectangle: {counts['included_cell_centres']:,}")
         print(f"Boundary-intersecting centres outside the rectangle excluded: {counts['outside_rectangle_excluded']:,}")
         if alert_dates:
             print(f"Provider alert-date range: {manifest['alert_date_min']} through {manifest['alert_date_max']}")

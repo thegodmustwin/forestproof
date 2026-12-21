@@ -2,6 +2,10 @@
 
 This is an owner-run, bounded source qualification check for the provisional Geta research rectangle. It is not a ForestProof feed integration, a ground-confirmed event, an official Geta boundary, or permission to publish alerts. The research rectangle is intentionally not reproduced here.
 
+## Later row-level request result — 21 December 2026
+
+After the source checks below, the owner attempted the local capture utility twice against pinned release `v20261220`; both requests returned HTTP 403 and wrote no local snapshot. This means those row-level requests were refused. It is not evidence of zero alerts, and HTTP status alone does not diagnose whether the refusal concerns the API key, request scope, or provider access policy. The earlier successful 25-row sample and grouped aggregate queries used different request shapes and do not establish that raw coordinate rows can be retrieved under the same access settings. The collector was reduced to a 25-row diagnostic selecting only latitude, longitude, provider date, and confidence. If that attempt is refused too, stop and inspect the key's domain/scope and account access settings before further requests. No failed response body or secret was retained.
+
 ## What the owner observed
 
 The owner used their Global Nature Watch API key locally. The key remains in Bitwarden; it was not printed by the helper or added to this repository. No coordinates or individual response rows were saved here.
