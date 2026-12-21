@@ -1,5 +1,9 @@
 # ForestProof Roadmap
 
+## GNW next micro-milestone — 21 December 2026
+
+**Collector prepared, provider capture pending.** The owner can make one explicit, bounded query against pinned integrated DIST-ALERT release `v20261220`; the collector asks for `RUN` before any call and saves a private local snapshot only. This is a research evidence step. It does not activate a live feed or public map. Continue to require known quota/cost, source handling, and a truthful completeness/no-data state before an application projection. See [`tools/gnw_integrated_alerts/README.md`](../tools/gnw_integrated_alerts/README.md) and [`execution/NEXT_ACTIONS.md`](NEXT_ACTIONS.md).
+
 ## Release truth — 16 December 2026
 
 **Stage available now:** public research preview for feedback. Canonical entry: [`/welcome`](https://vmi3711898.contaboserver.net/welcome). It explains real geography and sampled satellite visibility, a fictional practice case, and the absence of active live forest-disturbance monitoring. The public research site is already online; a new domain is optional.

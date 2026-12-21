@@ -1,5 +1,9 @@
 # ForestProof — repository and system map
 
+## GNW one-call snapshot collector — 21 December 2026
+
+`tools/gnw_integrated_alerts/capture_geta_snapshot.py` prepares one owner-run, local-only request to pinned release `v20261220`, using the existing private Geta rectangle, explicit `RUN`, hidden API-key input, no redirects/retries, and bounded response/row limits. It writes raw response, map-ready GeoJSON and a manifest outside Git under `%LOCALAPPDATA%`. It has not yet run against the provider and is disconnected from app/API/worker/LIVE/Contabo. See the [runbook](../tools/gnw_integrated_alerts/README.md) and [owner action](../execution/NEXT_ACTIONS.md).
+
 ## GNW integrated alert-source qualification — 20 December 2026
 
 Owner-run local GFW/GNW API checks returned a 25-row integrated DIST-ALERT raster sample and date-confidence summaries for two releases. The summaries match at 123 groups and 10,838 pixel counts; the newest alert date is 27 November 2026. WRI lists the product as daily, global, 10 m, CC BY 4.0, with 30 m GLAD-L/DIST-ALERT layers resampled to 10 m. Public fields include date, date-confidence, confidence, and intensity, but not the upstream component identity for each integrated pixel. Its confidence and alert dates carry source-specific meanings; do not infer field verification or feed freshness from them. The API spec says domainless keys get the lowest rate tier; no numeric quota or price was found. A separate RADD sample returned no rows. This is source research only. See the [dated evidence note](GNW_DIST_ALERTS_GETA_20261220.md) and [next actions](../execution/NEXT_ACTIONS.md).

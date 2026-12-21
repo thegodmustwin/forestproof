@@ -1,5 +1,9 @@
 # FORESTPROOF Project Brain
 
+## GNW bounded snapshot collector — 21 December 2026
+
+A one-call, local-only collector is prepared for the previously observed integrated-alert release `v20261220`. It reads the rectangle from the owner's private local helper, pauses for a visible `RUN` because credit cost is unknown, then requests a hidden API key and uses a 10,000-row/8 MiB guardrail without redirects or retries. Snapshot files stay in `%LOCALAPPDATA%` and are not connected to LIVE. The collector is not yet run; no exact local result or public projection exists. The next owner action and runbook are in [execution/NEXT_ACTIONS.md](execution/NEXT_ACTIONS.md) and [the tool guide](tools/gnw_integrated_alerts/README.md).
+
 ## GNW integrated-alert research result — 20 December 2026
 
 The owner's local API checks returned a 25-row integrated DIST-ALERT raster sample and matching grouped date-confidence summaries for releases `v20261219` and `v20261220`. Each summary totaled 10,838 pixels across 123 date-confidence groups; newest alert date was 27 November. WRI's dataset metadata identifies the product as global, 10 m, daily, and CC BY 4.0; high confidence is repeated detection from one alert system, highest is overlap across multiple systems. The public integrated fields do not expose per-pixel component identity. The pixel date persists under a 180-day rule, so it is not a refresh timestamp. The documented API key service puts domainless keys in its lowest rate tier; no numeric quota or price was found. A separate RADD sample returned no rows. Integrated alerts lead the next source qualification, while Copernicus remains an independent imagery/context route. This is not an activated live feed: pixel totals are not incidents, grouped equality is not a pixel-by-pixel comparison, and ground conditions remain unknown. The detailed evidence is in [the 20 December note](docs/GNW_DIST_ALERTS_GETA_20261220.md).
