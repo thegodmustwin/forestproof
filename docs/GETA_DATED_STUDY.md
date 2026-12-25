@@ -12,6 +12,14 @@ The deployed service passed 36 GET and HEAD checks over HTTPS. The private root 
 
 External browser checks covered the study at widths 1,440, 390 and 320 and terrain at 1,440 and 390. A recount from the published masks found 7,932 shared centres for 13–20 December, 1,100 for 18–20 and 2,932 for 13–18. The [Southwest example](https://vmi3711898.contaboserver.net/study/geta?v=7bd9280724d1376055f0843c27f3d07b759be747023c7e1e7ee19d456fe83cf0#block=7&pair=01&pick=older&view=joint) had 1,076 of 3,080 on 13–18 and only 15 on either later pair. Those counts describe visibility.
 
+## Local review after launch
+
+The 25 December review starts from local commit `c1fcd45` on `codex/geta-release-20261224`. Reapplying the preserved release patch to its base reproduced all 81 deployment files. Pinning the original archive timestamp reproduced the ZIP itself. The 24 December study page was 805,809 bytes with SHA-256 `5a0ae005fc0c9be79685d4224f3fd9bb86fe1ceb59d90211d064c11ae0d572cc`. The version above identifies the canonical observation data. Rendering the same observations with a different interface produces a different HTML checksum.
+
+The local `codex/geta-comprehension` candidate starts in **Both dates**. The selected block, layer and dates determine the headline, key, accessible status and dated summary. A single photo uses the classification count for its own date. Last seen assigns each point to its most recent usable date within the selected window. The comparison controls mark ties for 20 December and explain the earlier end date. The current URL encodes the selection when a visitor interacts with the public study. Exact links remain subject to authorization.
+
+The fixed study appears beside the Atlas on Home and in the guide only while authorized. The rolling report and Atlas provide a separately dated study link when a selected photo is missing. Checks use the fixed projection and a synthetic rolling report. See [current status](../execution/CURRENT_STATUS.md) for the local results. The hosted release remains the 24 December version.
+
 ## Release lineage
 
 The candidate branches from the reviewed public preview in [draft #67](https://github.com/thegodmustwin/forestproof/pull/67), commit `6887bfe415edcc20c1ba62efc15b65632ae3b5ec`. A comparison against the [review reference](https://github.com/thegodmustwin/forestproof/tree/09954ed4c8fc48e2b35f62f138623ddffc9005c9) found the same visibility implementation there. This branch has no dependency on the NASA and operations changes in draft #79. The origin main reference at review was `a8f293048603e0d6e8f73973d245966023043e99`.
@@ -32,7 +40,7 @@ python -m tools.sentinel_visibility.study_fixtures PRIVATE/fixtures
 node tools/sentinel_visibility/check_study.cjs PRIVATE/Geta.html PRIVATE/fixtures PRIVATE/screens CHROMIUM_EXECUTABLE
 ```
 
-The browser script expects the private December regression case. Resolve Playwright Core via the web project's node_modules directory in NODE_PATH. The automated synthetic tests need no real study. For a separate arithmetic cross-check run the supplied independent audit against the original ZIP in isolation. Compare its counts, all combinations in chronological order, seven earlier-only selections and the southwest sector. A matching digest establishes byte consistency only. The original handoff, independent audit program and research material stay outside Git.
+The browser script expects the verified December projection rendered as an offline preview. It checks the headline, map key, accessible status and summary against the selection, recounts all 30 pairs from the masks, and exercises the synthetic failure states. Resolve Playwright Core via the web project's node_modules directory in NODE_PATH. The automated synthetic tests need no real study. For a separate arithmetic cross-check run the supplied independent audit against the original ZIP in isolation. Compare its counts, all combinations in chronological order, seven earlier-only selections and the southwest sector. A matching digest establishes byte consistency only. The original handoff, independent audit program and research material stay outside Git.
 
 ## What is fixed
 
@@ -82,7 +90,7 @@ For any later authorized switch, recheck the release link, process and gateway b
 
 Opening evidence used to stretch the map. The map now has an independent desktop height, a scrollable inspector and a status message that follows the controls when they wrap. The map loads its local assets together, bounds the drawing buffer and reports terrain readiness after the elevation source has loaded and the map is idle. A timeout keeps the 2D evidence available.
 
-With Node 20, Playwright Core, Chromium and the project's Python environment installed, leave `FORESTPROOF_PUBLIC_ORIGIN` and `FORESTPROOF_GETA_STUDY_DIR` unset. Run `node apps/web/scripts/smoke-public-atlas.mjs` and `node apps/web/scripts/smoke-public-archive.mjs` from the checkout. The launcher requests Direct3D 11 on Windows and SwiftShader elsewhere. Set `FORESTPROOF_ATLAS_RENDERER=swiftshader` for the slow software path. Local Windows checks used Direct3D 11. The earlier forced software renderer timed out on this laptop. Mobile widths are Chromium simulations. A physical phone check remains useful.
+With Node 20, Playwright Core, Chromium and the project's Python environment installed, leave `FORESTPROOF_PUBLIC_ORIGIN` and `FORESTPROOF_GETA_STUDY_DIR` unset. Run `node apps/web/scripts/smoke-public-atlas.mjs` and `node apps/web/scripts/smoke-public-archive.mjs` from the checkout. The launcher requests Direct3D 11 on Windows and SwiftShader elsewhere. Set `FORESTPROOF_ATLAS_RENDERER=swiftshader` for the slow software path. Local Windows checks used Direct3D 11. The earlier forced software renderer timed out on this laptop. Mobile widths are Chromium simulations. The phone study uses six uncoached first-time visitors on physical devices. Start with the deployed home page before showing any local revision. Use the [test plan](../execution/NEXT_ACTIONS.md) and keep the facilitator key out of view.
 
 ## Checklist for each release
 

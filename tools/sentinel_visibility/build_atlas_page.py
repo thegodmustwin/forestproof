@@ -112,7 +112,7 @@ def _evidence_xray(snapshot, requested):
     )
 
 
-def render_atlas(snapshot, *, now, failed_at=None, requested=None, catalog=None):
+def render_atlas(snapshot, *, now, failed_at=None, requested=None, catalog=None, study_url=""):
     if snapshot is None:
         status = '<p class="status overdue"><strong>Observation report unavailable.</strong> Geography remains contextual; open the report to check its status.</p>'
         archive = '<p>No verified observation report is available. <a href="/visibility">View report status</a>.</p>'
@@ -132,6 +132,8 @@ def render_atlas(snapshot, *, now, failed_at=None, requested=None, catalog=None)
     return Template(TEMPLATE.read_text(encoding="utf-8")).substitute(
         atlas_styles='<link rel="stylesheet" href="/assets/atlas.css"><link rel="stylesheet" href="/assets/maplibre-gl.css">',
         atlas_script='<script type="module" src="/assets/atlas.js"></script>',
+        study_link=(f'<a class="atlas-secondary" data-study-entry href="{escape(study_url, quote=True)}">'
+                    'Open the fixed study · 13, 18 and 20 Dec 2026</a>') if study_url else "",
         observation_archive=archive,
         observation_timeline=time_rail(snapshot),
         environmental_memory=render_catalog_section(

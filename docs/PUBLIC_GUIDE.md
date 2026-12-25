@@ -1,6 +1,18 @@
 # ForestProof public product guide
 
-Updated 11 December 2026, Africa/Nairobi.
+Updated 25 December 2026, Africa/Nairobi.
+
+## Compare Geta satellite views
+
+The fixed Geta study covers three Sentinel-2 passes on 13, 18 and 20 December 2026. Choose the whole research area or one of nine blocks. A usable point is a 20 m cell centre where the satellite classified the surface as vegetation, bare ground or water. The study keeps every sampled centre in its denominator.
+
+- **Both dates** counts points that were usable on both selected dates. Start with 18 and 20 December across the whole area. These dates share 1,100 of 27,722 points (4.0%). Blue marks the shared view and stripes mark gaps.
+- **A single date** shows its colour photo with a count from the classification grid. On 20 December alone, 7,932 points (28.6%) were usable. On 18 December alone, 2,932 points were usable.
+- **Last seen** counts every point once, on its most recent usable date through the end of the chosen pair. Through 20 December, 1,832 points were last usable on 18 December. The other 1,100 points usable on the 18th also had a usable view on the 20th.
+
+Choose **Southwest** to see why the end date matters. Both pairs ending 20 December share 15 of 3,080 points. The 13 and 18 December pair shares 1,076 points and leaves out the 20th. In **South**, 13 and 20 December share 1,782 points. In **North**, the three pairs have zero overlap even though 13 December alone covered all 3,025 points. These are visibility measurements. Establishing change requires further evidence.
+
+Use the study link on the homepage when available. A versioned address can reopen the same selection while that version is approved. Summary copying is disabled for the December release. The rolling report refreshes independently and the practice case is fictional. Contains modified Copernicus Sentinel data [2026].
 
 ## Geographic product evolution
 
@@ -8,9 +20,9 @@ The geographic experience connects a planetary entrance to `/atlas/geta`. The at
 
 ## Living Atlas product experience
 
-The homepage starts with “Every landscape has a story. Follow the evidence.” A dated historical Earth composite and a generalized Kenya locator introduce the geographic context. Choose **Explore Geta** to enter the atlas, select a pass and grid, then open the matching observation laboratory. The research rectangle and source-image footprint remain distinct. The lower homepage compares 8 and 13 November 2026 using actual Sentinel-2 crops, sampled visible shares and plain-language explanations. These examples preserve their dates and remain independent of report refresh. Native date choices and the full dated observation archive remain readable with JavaScript disabled.
+The homepage introduces Geta with a historical Earth composite and a generalized Kenya locator. Open the fixed study to compare blocks, or choose **Explore Geta Atlas** for geographic context. The Atlas connects a selected pass and grid to the observation laboratory. The research rectangle and source-image footprint remain distinct. The lower homepage compares 8 and 13 November 2026 using actual Sentinel-2 crops, sampled visible shares and plain-language explanations. These examples preserve their dates and remain independent of report refresh. Native date choices and the full dated observation archive remain readable with JavaScript disabled.
 
-The public explorer presents an observation timeline, exact grid/date image context and a coverage interpretation together in a dark workbench. It starts with the clearest sampled pass unless a date is linked. The published images cover only T36MZE on 8 and 13 November; other choices state that image context is unavailable without replacing their counts. A failed image does not remove the coverage evidence.
+The public explorer presents an observation timeline, exact grid/date image context and a coverage interpretation together in a dark workbench. It starts with the clearest sampled pass unless a date is linked. The published images cover only T36MZE on 8 and 13 November; other choices state that image context is unavailable without replacing their counts. The counts remain available if an image fails. A separately labelled study link opens the fixed December comparison when approved.
 
 The public Discovery page searches a small curated index built from the validated public report, places, research notes, product guides and the fictional practice case. Place, date, source, type and coverage filters link back to matching atlas selections. It is deterministic search over this limited public collection, not general web search, geocoding or a search of private cases. The Observation Time Machine compares only exact, compatible historical image crops that are available; unavailable images are stated explicitly and never filled with unrelated scenes.
 
@@ -40,7 +52,7 @@ The public visibility report covers the Provisional Geta research area in Kenya.
 
 Visitors can compare recent sampled Sentinel-2 passes, see how much of the sampled area was usable on each pass, and read the source-check timestamp. The report has an explicit unavailable state. It retains the last verified report if a refresh fails and labels failed or overdue checks.
 
-The homepage links directly to the report and describes an illustrative review and follow-up workflow. Public access uses HTTPS. The report service is read-only and separate from the protected case application.
+The homepage links to the fixed study while it is approved, the Atlas and the rolling report. It also introduces a fictional review and follow-up workflow. Public access uses HTTPS. The report service is read-only and separate from the protected case application.
 
 The public preview does **not** publish current forest-disturbance alerts. Its Sentinel-2 measurements describe sampled optical visibility: they show where a scene could support a surface observation, not whether a forest changed. The interactive case walkthrough is fictional, and the protected case application remains a synthetic DEMO.
 
@@ -48,7 +60,7 @@ The public preview does **not** publish current forest-disturbance alerts. Its S
 
 Atlas, Discovery and the observation laboratory can carry a stable observation key across pages. Open **Evidence X-Ray** to inspect the source and product, acquisition and grid, ForestProof's report-check time, measured counts and their limits. An observation key identifies a record in ForestProof; it does not prove that a disturbance occurred or establish its cause or legality.
 
-ForestProof also has an optional, version-pinned Environmental Memory archive reader. It is not connected to the hosted preview: no public archive path, approved publication policy or cumulative real record is configured. If a reviewed archive is enabled later, each link will name both the observation and its exact content version. A missing or unverifiable version is shown as unavailable rather than silently replaced. Opening an archived record does not change the current rolling map or its measurements; the archive and rolling report are separate views.
+The fixed December study and the optional historical catalogue use separate versioned records. The study holds three selected dates. The catalogue reader is available for testing with separately authorized records. Exact links preserve their version and an unavailable record stays unavailable. The rolling map has its own measurements.
 
 A version's SHA-256 digest checks that its published measurement payload matches the named version. It is not a digital signature, proof of source authenticity, proof of legal permission, or proof that the measurement is true. Source, policy and acquisition claims still need their own evidence and review.
 

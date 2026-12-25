@@ -1,5 +1,13 @@
 # ForestProof — repository and system map
 
+## Geta reader · local review · 25 December 2026
+
+The [dated study](GETA_DATED_STUDY.md#local-review-after-launch) keeps the December projection fixed. In `tools/sentinel_visibility`, `visibility_service.study_entry` resolves the approved version on each request. Home, the guide, Atlas and the rolling report use that URL in their own templates. An unavailable study removes these links. The independent report and fictional case supply their own pages.
+
+`study_page.py` renders the whole-area text view and the copy policy. `assets/geta-study.js` derives shared counts, single-date visibility and last-seen dates from the selected block and layer. It drives the map, heading, status message and summary. `assets/geta-study.css` puts the choices above the map on phones. `check_study.cjs` compares all 30 combinations with a separate mask recount. `test_study.py` covers pinned links, expiry and withdrawal.
+
+The reviewed release source is preserved locally at `c1fcd45`. The [release record](GETA_DATED_STUDY.md#public-release) describes what visitors see on Contabo.
+
 ## Public Geta study · 24 December 2026
 
 The [Geta study](https://vmi3711898.contaboserver.net/study/geta) serves a fixed December version. Start with the [public release record](GETA_DATED_STUDY.md#public-release) for its scope, deployment checks and review deadline. The [visibility service runbook](../infrastructure/deployment/sentinel-visibility/README.md) covers the 36 gateway paths and rollback.

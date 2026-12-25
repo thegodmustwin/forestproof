@@ -1,5 +1,11 @@
 # ForestProof Roadmap
 
+## Geta after launch · 25 December 2026
+
+**Public release preserved.** The 24 December application archive was reproduced byte for byte and its source is on a local branch. The [dated study](../docs/GETA_DATED_STUDY.md#public-release) covers three Sentinel-2 observations and nine comparison blocks. A local usability revision puts the selected answer beside its dates and alternatives.
+
+**Next evidence.** Test comprehension on physical phones using the [participant tasks](NEXT_ACTIONS.md#geta-comprehension-review--25-december-2026). The numerical checks establish agreement with the study. User understanding, repeated acquisition reliability and operating costs require their own measurements. A future observation trial would need a defined area, source, permitted use and resource limits. The investigation pilot remains separate.
+
 ## Release stabilization — 11 December 2026
 
 **Explore 1.0 remains PARTIAL.** Draft [PR #67](https://github.com/thegodmustwin/forestproof/pull/67) publishes the integrated candidate combining PR #65 then #66 and preserving both historical checkpoints. It includes the 11 December review fixes: clearer public scope, recomputation of each exact archive record's canonical content digest, and an isolated synthetic-only desktop/mobile browser flow. The browser check also caught a missing Discovery search hook on archived rows, now fixed. Forty focused Environmental Memory, catalog, route and publication tests and JavaScript syntax checks passed locally. Final candidate `d9c132f` passed both [Verify ForestProof](https://github.com/thegodmustwin/forestproof/actions/runs/48693618958) and [Raster research checks](https://github.com/thegodmustwin/forestproof/actions/runs/48693619174), including the new hosted Chromium check at desktop and mobile widths. PR #67 is the review target; no merge or Contabo deployment has occurred.

@@ -1,5 +1,12 @@
 # Next Actions
 
+## Geta comprehension review · 25 December 2026
+
+1. Use the [published welcome page](https://vmi3711898.contaboserver.net/welcome) for six individual phone sessions before exposing anyone to the local revision. Ask for consent to record anonymous results. Use the same prompts and time the first unaided route to the study. Record the first tap, detours, hints and exact misunderstandings.
+2. Check whether each visitor can explain the Southwest trade-off, distinguish 4.0% shared coverage from 28.6% on 20 December alone, and explain North's zero shared points. Ask what blue and stripes mean. Record guesses about tree loss or alerts.
+3. Repeat with fresh visitors on the reviewed interface if feasible. Aim for at least five of six unaided successes per task, including reaching the study within 45 seconds, and zero claims of confirmed forest loss or live alerts. These are usability targets. Report the actual results separately for each version.
+4. Keep the approval review due before **24 March 2027 at 06:12:33 EAT**. Any new deployment requires a separate decision. Keep the exact source, private recovery materials and user notes in their respective storage locations.
+
 ## After publication · 24 December 2026
 
 1. Open the public [Geta study](https://vmi3711898.contaboserver.net/study/geta) on a physical phone. Check whether a first-time visitor can explain why Southwest has more shared coverage on 13–18 December yet that comparison ends earlier. Keep reports of a display problem separate from claims about the ground.

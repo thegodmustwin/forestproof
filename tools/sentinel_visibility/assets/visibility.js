@@ -145,13 +145,14 @@
   let sceneFailed = false;
   function sceneStatus() {
     const available = Boolean(matchingScene) && !sceneFailed;
+    const label = observations.find(pass => pass.date === selectedDate)?.label || selectedDate;
     explorer.querySelector("[data-scene-available]").hidden = !available;
     explorer.querySelector("[data-scene-empty]").hidden = available;
-    text("[data-scene-heading]", available ? matchingScene.heading : "The counts and the source image are separate.");
-    text("[data-scene-caption]", available ? matchingScene.caption : "A missing image crop does not mean zero visibility. Use the verified counts and their observation date on the right.");
+    text("[data-scene-heading]", available ? matchingScene.heading : "Read this pass by its counts.");
+    text("[data-scene-caption]", available ? matchingScene.caption : "The visible and unassessed counts belong to the selected grid and date.");
     text("[data-scene-missing]", sceneFailed
       ? "The matching source image could not load. Coverage counts are still available; reload to try the image again."
-      : "No published image crop matches " + selectedGrid + " on " + selectedDate + ". The coverage counts remain available.");
+      : "No published image crop matches " + selectedGrid + " on " + label + ". The rolling report still has counts for this pass.");
   }
   sceneImage.addEventListener("error", () => { sceneFailed = true; sceneStatus(); });
   sceneImage.addEventListener("load", () => { sceneFailed = false; sceneStatus(); });

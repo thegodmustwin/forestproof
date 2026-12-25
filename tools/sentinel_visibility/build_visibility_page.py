@@ -104,7 +104,12 @@ def scene(day: dict, *, latest: bool = False, exact_links: bool = False) -> str:
 </article>"""
 
 
-def explorer(acquisitions: list, evidence_xray: str) -> str:
+def study_link(study_url):
+    return (f'<a data-study-entry href="{escape(study_url, quote=True)}">'
+            'Open the fixed study · 13, 18 and 20 Dec 2026</a>') if study_url else ""
+
+
+def explorer(acquisitions: list, evidence_xray: str, *, study_url="") -> str:
     latest = acquisitions[0]
     grid_buttons = "\n".join(
         f'<button class="grid-choice" type="button" data-select-grid="{tile["grid"]}" '
@@ -149,6 +154,7 @@ def explorer(acquisitions: list, evidence_xray: str) -> str:
       <div class="scene-empty" data-scene-empty>
         <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 15V6h9m18 0h9v9M6 33v9h9m18 0h9v-9M9 34l9-10 7 7 7-13 7 16"/><circle cx="16" cy="15" r="3"/></svg>
         <h3>Image context unavailable</h3><p data-scene-missing>No published image crop matches this selected grid and date. The coverage counts remain available.</p>
+        {study_link(study_url)}
       </div>
     </div>
     <div class="scene-note"><strong data-scene-heading>Read the source and its limits</strong><p data-scene-caption>The coverage summary is separate from the image context.</p><a href="/atlas/geta" data-return-atlas>Locate this observation in the atlas →</a><br><a href="/guide#satellite-imagery">Understand the imagery and sources →</a></div>
@@ -209,7 +215,7 @@ def _request_notice(snapshot, requested):
 
 
 def render(snapshot: dict | None, *, now: datetime, public: bool = False,
-           failed_at: datetime | None = None, requested=None, catalog=None) -> str:
+           failed_at: datetime | None = None, requested=None, catalog=None, study_url="") -> str:
     template = Template(TEMPLATE.read_text(encoding="utf-8"))
     masthead = (
         '<nav class="public-nav" aria-label="Page navigation">'
@@ -245,7 +251,7 @@ def render(snapshot: dict | None, *, now: datetime, public: bool = False,
             content=_request_notice(None, requested) + """<section class="unavailable">
 <h2>Visibility report unavailable</h2>
 <p>Check back after ForestProof has verified a Sentinel-2 report for this area.</p>
-</section>""" + (render_catalog_section(
+""" + (study_link(study_url) if public else "") + "</section>" + (render_catalog_section(
                 catalog, requested=requested, destination="atlas", include_entries=False,
                 heading="Historical archive",
             ) if public else ""),
@@ -314,7 +320,7 @@ def render(snapshot: dict | None, *, now: datetime, public: bool = False,
                 catalog, requested=requested, destination="atlas", include_entries=False,
                 heading="Historical archive",
             ) if public else "")
-            + (explorer(acquisitions, evidence_xray) if public else "")
+            + (explorer(acquisitions, evidence_xray, study_url=study_url) if public else "")
             + READING_GUIDE + history + method
         ),
         attribution=attribution,

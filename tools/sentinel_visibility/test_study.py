@@ -145,10 +145,10 @@ class StudyTests(TestCase):
             self.assertEqual(s.digest((page.ASSETS/Path(name).name).read_bytes()), checksum)
         self.approve()
         s.activate(self.root,self.v,NOW)
-        for route in ("/welcome", "/atlas/geta", "/visibility"):
+        for route in ("/welcome", "/guide", "/atlas/geta", "/visibility"):
             body = self.view(route=route)[1]
             self.assertIn(("/study/geta?v="+self.v).encode(), body)
-            if route != "/welcome":
+            if route in ("/atlas/geta", "/visibility"):
                 self.assertIn(b'id="context-images"',body)
         self.assertNotIn(b"/study/geta",self.view(route="/tour")[1])
         for q in ({"v":[self.v,self.v]}, {"next":["x"]}, {"v":["../private"]}, {"v":[""]}):
@@ -159,6 +159,68 @@ class StudyTests(TestCase):
         self.assertNotIn(b"https:",body)
         self.assertIn(b"image unavailable",body)
         self.assertNotIn(b'id="copy"',page.render(self.data,local=True,share=True).encode())
+
+    def test_study_links_follow_approval_even_when_the_rolling_report_is_available(self):
+        from tools.sentinel_visibility.preview_fixture import fixture
+
+        report = fixture()
+        report["attempted_at"] = report["report"]["checked_at"] = NOW.isoformat()
+        rolling = self.root / "state.json"
+        s.atomic(rolling, s.canonical(report))
+        self.grant["versions"][self.v]["summary"] = False
+        self.approve()
+        s.activate(self.root, self.v, NOW)
+        routes = ("/welcome", "/guide", "/atlas/geta", "/visibility")
+
+        def fetch(route, now=NOW):
+            status, body = response_for(rolling, now=now, route=route, study_root=self.root)
+            self.assertEqual(status, 200)
+            return body.decode()
+
+        for route in routes:
+            with self.subTest(route=route):
+                html = fetch(route)
+                self.assertIn(f'href="/study/geta?v={self.v}"', html)
+                self.assertNotIn("rights.json", html)
+        home = fetch("/welcome")
+        self.assertIn("Compare Geta satellite views", home)
+        self.assertIn('href="/atlas/geta"', home)
+        report_view = fetch("/visibility")
+        self.assertIn("Open the fixed study · 13, 18 and 20 Dec 2026", report_view)
+        self.assertIn("6,424", report_view)
+        approved = self.view(self.v)[1].decode()
+        self.assertNotIn('id="copy"', approved)
+        self.assertIn("Summary copying is disabled.", approved)
+        self.assertIn("while the study is available", approved)
+        self.assertIn(s.CREDIT, approved)
+
+        for moment in (NOW + timedelta(days=2), NOW):
+            if moment == NOW:
+                self.grant["versions"].clear()
+                self.approve()
+            for version in (None, self.v):
+                status, body = self.view(version, now=moment)
+                self.assertEqual(status, 410)
+                self.assertNotIn(self.v.encode(), body)
+                self.assertNotIn(b'id="study"', body)
+            for route in routes:
+                with self.subTest(route=route, moment=moment):
+                    html = fetch(route, moment)
+                    self.assertNotIn("/study/geta", html)
+                    self.assertNotIn(self.v, html)
+                    self.assertNotIn("data-study-entry", html)
+            self.assertIn("6,424", fetch("/visibility", moment))
+            self.assertIn('href="/atlas/geta"', fetch("/welcome", moment))
+            self.assertIn("fictional", fetch("/tour", moment).lower())
+
+    def test_whole_area_text_fallback_keeps_single_dates_separate(self):
+        data = sample((12, 6, 2))
+        html = page.render(data)
+        self.assertIn("2 of 27,722 (&lt;0.1%) shared", html)
+        self.assertIn("6 points were usable on 18 Dec", html)
+        self.assertIn("last usable date for 4 points was 18 Dec", html)
+        self.assertIn("27,710 points had no usable date", html)
+        self.assertIn(s.CREDIT, html)
 
     def test_distinct_attempt_states_and_timer_dies(self):
         for state, word in (("cloudy","Cloudy"),("failed","failed"),("unchanged","No new")):

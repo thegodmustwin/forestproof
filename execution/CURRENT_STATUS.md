@@ -1,5 +1,15 @@
 # Current Status
 
+## Local Geta comprehension review · 25 December 2026
+
+The 24 December public release above remains unchanged. A local review branch, `codex/geta-comprehension`, starts from the file-for-file verified release source. It reorganizes the dated Geta comparison around a plain-language first visit, visible date and coverage trade-offs, and a separated last-seen view. The captured before-and-after pages are in the owner-only review folder, not in the public site or repository.
+
+Local checks passed: Python 3.12 suite (77 tests), focused dated-study checks (15), and Node 20 web suite (26); the study browser check exercised all 30 date and region comparisons and seven synthetic unavailable/failed-data states. Browser checks covered keyboard use, 200% text, forced colours, 320/390/430/1440-pixel layouts, no-JavaScript text fallback, and a WebGL-disabled 2D view. Review captures and the offline comparison opened in Chromium. These checks validate the reviewed local interface and fixtures; they do not measure visitor comprehension, remote provider reliability, or a live alert feed.
+
+An additional legacy Atlas/archive smoke run remains unresolved: Playwright found the Atlas-to-visibility link, clicked it, then timed out waiting for navigation to finish. The synthetic archive runner also timed out starting its fixture. Those checks are not recorded as passes, and the local comparison did not modify the deployed Atlas or archive. Recheck those flows before treating this branch as a complete site-wide browser qualification.
+
+This branch is local and has not been pushed, merged or deployed. The next product evidence is six uncoached phone sessions using the score sheet in the second page of the Geta review PDF. Keep feedback separate from the dated source observations. The deployed study and its 24 March 2027, 06:12:33 EAT review deadline remain as recorded below.
+
 ## Public Geta release · 24 December 2026
 
 The owner approved publication of the fixed [Geta study](https://vmi3711898.contaboserver.net/study/geta). The Contabo visibility service switched to `geta-20261224-185791fe2445` at 03:18 UTC. Its only approved study uses 13, 18 and 20 December 2026. Summary copying is disabled. Review publication and retained copies before 24 March 2027 at 03:12:33 UTC. The rolling report and refresh schedule were preserved.

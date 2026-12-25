@@ -156,6 +156,17 @@ def refresh(path, *, clock=lambda: datetime.now(UTC), inspect=fetch):
     return failed
 
 
+def study_entry(root, now):
+    """Link only to the current, authorized version. Other pages remain independent."""
+    if not root:
+        return ""
+    try:
+        data, _ = study_snapshot.resolve(Path(root), None, now)
+        return f"{study_page.PATH}?v={study_snapshot.identity(data)}"
+    except ERRORS:
+        return ""
+
+
 def response_for(path, *, now, route="/visibility", query=None, catalog_path=None, study_root=None):
     if route == study_page.PATH:
         try:
@@ -169,27 +180,19 @@ def response_for(path, *, now, route="/visibility", query=None, catalog_path=Non
             return 200, study_page.render(data, share=share, notice=study_page.health(root, now)).encode()
         except ERRORS:
             return 410, study_page.unavailable().encode()
-    status, body = rolling_response(path, now=now, route=route, query=query, catalog_path=catalog_path)
+    study_url = study_entry(study_root, now) if route in ("/welcome", "/guide", "/atlas/geta", "/visibility") else ""
+    status, body = rolling_response(path, now=now, route=route, query=query, catalog_path=catalog_path,
+                                    study_url=study_url)
     if route in ("/visibility", "/atlas/geta"):
         table = json.dumps(CONTEXT, ensure_ascii=True).replace("<", "\\u003c")
         element = f'<script id="context-images" type="application/json">{table}</script>'
         body = body.replace(b"</head>", element.encode() + b"</head>", 1)
-    if study_root and route in ("/welcome", "/atlas/geta", "/visibility"):
-        try:
-            data, _ = study_snapshot.resolve(Path(study_root), None, now)
-            version = study_snapshot.identity(data)
-            link = (f'<a href="/study/geta?v={version}" style="display:block;padding:1rem;'
-                    'background:#103429;color:#bef5dc;text-align:center;text-decoration:underline">'
-                    'Geta · 13–20 Dec 2026 · Choose a block and compare visibility →</a>')
-            body = re.sub(b"<main[^>]*>", lambda m: m[0] + link.encode(), body, count=1)
-        except ERRORS:
-            pass  # An unavailable study never disables the rolling report.
     return status, body
 
 
-def rolling_response(path, *, now, route, query, catalog_path):
+def rolling_response(path, *, now, route, query, catalog_path, study_url=""):
     if route in PRODUCT_PAGES:
-        return 200, render_product_page(PRODUCT_PAGES[route]).encode("utf-8")
+        return 200, render_product_page(PRODUCT_PAGES[route], study_url=study_url).encode("utf-8")
     if route == "/tour":
         return 200, Path(__file__).with_name("tour.html").read_bytes()
     try:
@@ -199,17 +202,17 @@ def rolling_response(path, *, now, route, query, catalog_path):
     failed_at = datetime.fromisoformat(state["attempted_at"]) if state and state["failed"] else None
     catalog = load_public_catalog(catalog_path, now=now) if route in {"/atlas/geta", "/discovery", "/visibility"} else None
     if route == "/welcome":
-        return 200, render_home(snapshot, now=now, failed_at=failed_at).encode("utf-8")
+        return 200, render_home(snapshot, now=now, failed_at=failed_at, study_url=study_url).encode("utf-8")
     if route == "/atlas/geta":
         return 200, render_atlas(
-            snapshot, now=now, failed_at=failed_at, requested=query, catalog=catalog,
+            snapshot, now=now, failed_at=failed_at, requested=query, catalog=catalog, study_url=study_url,
         ).encode("utf-8")
     if route == "/discovery":
         return 200, render_discovery(
             snapshot, now=now, failed_at=failed_at, catalog=catalog,
         ).encode("utf-8")
     body = render(snapshot, now=now, public=True, failed_at=failed_at,
-                  requested=query if route == "/visibility" else None, catalog=catalog)
+                  requested=query if route == "/visibility" else None, catalog=catalog, study_url=study_url)
     return (200 if snapshot or (catalog and catalog["state"] == "available") else 503), body.encode("utf-8")
 
 
