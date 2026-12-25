@@ -168,8 +168,9 @@ missing data and all other classes stay unassessed. Some classifications may be 
 The 10 m colour views share the same acquisitions. Only the footprint of the counted cells is shown.
 A usable point gives no verdict on forest condition.</p>
 <p>Each percentage uses every sample point in the chosen area. The shared count includes a point
-only when both dates were usable at that same place. Last seen uses the seven days ending on the
-selected later date, inclusive of both endpoints. Each point is counted once on its latest usable date.
+only when both dates were usable at that same place. Last seen uses observations from up to seven
+elapsed days before the selected later date, plus that date. Both endpoints are included, so a
+seven-day difference can cover eight calendar dates. Each point is counted once on its latest usable date.
 For a fixed end date, the suggested pair has the most shared points within that window. A tie favours the more recent pass.
 The earlier pair moves the end date back. The study is fixed and may omit other observations.</p>
 <ul>{details}</ul><p>Study version <code>{version}</code><br>Area <code>{s.AREA_VERSION}</code> · Method <code>{s.METHOD}</code></p></details>

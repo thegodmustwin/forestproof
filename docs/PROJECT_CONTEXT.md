@@ -4,6 +4,8 @@
 
 The owner approved this fixed three-date comparison for public use on Contabo. The separate rolling report keeps its existing schedule. The fictional tour, private owner review and satellite research retain their distinct scopes. See the [release record](GETA_DATED_STUDY.md#public-release) for expiry and withdrawal.
 
+The 25 December local review follow-up improves pair selection, day-of-interest explanations and exact Atlas-to-laboratory links. Its Python and browser checks now pass locally; the candidate has not been pushed, merged or deployed. The next evidence is uncoached visitor comprehension on phones. Read the [review follow-up](GETA_DATED_STUDY.md#independent-review-follow-up--25-december-2026), [current status](../execution/CURRENT_STATUS.md) and [next actions](../execution/NEXT_ACTIONS.md).
+
 ## Earlier local Geta study · 21 December 2026
 
 The new work is a fixed Geta visibility comparison for local review. The rolling report, the optional catalogue and the fictional tour retain separate meanings. Native replay was checked privately. Publication, regular updates, operational detection and outreach remain separate owner decisions.

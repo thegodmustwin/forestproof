@@ -93,6 +93,8 @@ class TestGeographicPublication(TestCase):
         })
         self.assertIn("Exact observation unavailable",page)
         self.assertIn("No exact observation is selected", page)
+        self.assertEqual(page.count('data-atlas-laboratory hidden'),2)
+        self.assertNotIn('href="/visibility" data-atlas-laboratory',page)
         self.assertIn("cumulative archive is not connected",page)
         self.assertIn("Search the observations currently published",page)
         timeline = page.split('<section class="atlas-time"', 1)[1].split('</section>', 1)[0]
@@ -106,9 +108,15 @@ class TestGeographicPublication(TestCase):
         self.assertIn('data-xray-id>fp-s2-scl-geta-20261108-t36mze</code>', exact)
         self.assertIn('data-xray-visible>6,424</span>', exact)
         self.assertIn('href="/visibility?observation=fp-s2-scl-geta-20261108-t36mze&amp;grid=T36MZE&amp;date=2026-11-08"', exact)
+        self.assertEqual(exact.count('href="/visibility?observation=fp-s2-scl-geta-20261108-t36mze&amp;grid=T36MZE&amp;date=2026-11-08" data-atlas-laboratory'),2)
 
         duplicate=render_atlas(snapshot,now=now,requested={
             "observation":["fp-s2-scl-geta-20261108-t36mze", "fp-s2-scl-geta-20261108-t36mze"],
             "date":["2026-11-08"],"grid":["T36MZE"],
         })
         self.assertIn("Exact observation unavailable",duplicate)
+
+    def test_atlas_unavailable_state_clears_selected_record_actions(self):
+        script=(ASSETS/"atlas.js").read_text(encoding="utf-8")
+        self.assertIn('link.hidden=true;link.removeAttribute("href")',script)
+        self.assertIn('link.hidden=false',script)

@@ -27,7 +27,7 @@
     boxes[0].push(i);
     boxes[1 + Number(x >= 56) + Number(x >= 111) + 3 * (Number(y >= 55) + Number(y >= 111))].push(i);
   }
-  let zone = 0, mode = "best", view = "joint", target = "";
+  let zone = 0, mode = "best", selectedPairKey = "", view = "joint", target = "";
   const sum = test => boxes[zone].reduce((total, i) => total + Number(test(i)), 0);
 
   function compare(a, b) {
@@ -36,6 +36,8 @@
       label: dates[a] + "–" + day(b), gap: dates[b] - dates[a]
     };
   }
+
+  const pairKey = pair => String(pair.a) + String(pair.b);
 
   function latestAt(i, anchor) {
     for (let j = anchor; j >= 0 && dates[anchor] - dates[j] <= 7; j--) {
@@ -49,8 +51,12 @@
     const prev = compare(1, 2), long = compare(0, 2), older = compare(0, 1);
     const best = long.count > prev.count ? long : prev;
     const options = {best, prev, long, older};
-    const pair = options[mode];
-    if (pair === best) mode = "best";
+    const pair = [prev, long, older].find(item => pairKey(item) === selectedPairKey) ||
+      options[mode] || best;
+    selectedPairKey = pairKey(pair);
+    mode = pairKey(pair) === pairKey(best) ? "best" :
+      pairKey(pair) === pairKey(prev) ? "prev" :
+      pairKey(pair) === pairKey(long) ? "long" : "older";
     const total = boxes[zone].length;
     const single = masks.map(mask => sum(i => mask[i]));
     const source = view === "end" ? pair.b : pair.a;
@@ -177,8 +183,8 @@
     $("explain").textContent = "Shared points out of " + format(total);
     for (const id of choices) {
       const pair = options[id], button = $(id);
-      button.hidden = id !== "best" && pair === best;
-      button.setAttribute("aria-pressed", mode === id);
+      button.hidden = id !== "best" && pairKey(pair) === pairKey(best);
+      button.setAttribute("aria-pressed", !button.hidden && pairKey(pair) === selectedPairKey);
       if (button.hidden) continue;
       const caption = id === "older"
         ? (older.count > best.count ? "Most shared · ends " + change : "Ends " + earlier)
@@ -215,14 +221,20 @@
     const any = (group,i) => group.some(j=>masks[j][i]);
     const both = sum(i => any(before,i) && any(after,i));
     const on = dates.indexOf(when);
-    const exact = on<0 ? "No pass included that day." : format(sum(i=>masks[on][i])) + " points usable that day.";
-    const gaps = [];
-    if (!sum(i=>any(before,i))) gaps.push("before");
-    if (!sum(i=>any(after,i))) gaps.push("after");
-    return when + " Dec 2026 · " + exact + " " + (gaps.length
-      ? "No usable view " + gaps.join(" or ") + " this day."
-      : format(both) + " points usable both before and after this day.") +
-      " These dates cannot tell us whether or when a change happened.";
+    const exact = on<0 ? "No observation was acquired on " + when + " Dec 2026." :
+      format(sum(i=>masks[on][i])) + " points were usable on " + day(on) + ".";
+    const beforeDates = before.map(day).join(" and ");
+    const afterDates = after.map(day).join(" and ");
+    const coverage = before.length && after.length
+      ? format(both) + " of " + format(boxes[zone].length) + " points were usable on at least one earlier pass (" +
+        beforeDates + ") and at least one later pass (" + afterDates + ")."
+      : !before.length
+        ? "The fixed study has no observation before " + when + " Dec."
+        : "The fixed study has no observation after " + when + " Dec.";
+    const selected = "Your selected " + pair.label + " pair " +
+      (pair.count ? "shares " + format(pair.count) + " points." : "has 0 shared points.");
+    return when + " Dec 2026 · " + exact + " " + coverage + " " + selected +
+      " These observations cannot establish whether the surface changed on " + when + " Dec.";
   }
 
   function fragment(pair) {
@@ -309,6 +321,7 @@
     zone = Number(p.get("block"));
     if (!Number.isInteger(zone) || zone < 0 || zone > 9) zone = 0;
     mode = choices.includes(p.get("pick")) ? p.get("pick") : "best";
+    selectedPairKey = ["02", "12", "01"].includes(p.get("pair")) ? p.get("pair") : "";
     view = views.includes(p.get("view")) ? p.get("view") : "joint";
     target = /^2026-12-(1[3-9]|20)$/.test(p.get("day")) ? p.get("day") : "";
     render(false, location.hash);
@@ -331,6 +344,7 @@
   });
   for (const id of choices) {
     $(id).onclick = () => {
+      selectedPairKey = pairKey(selection().options[id]);
       mode = id;
       if (view !== "last") view = "joint";
       render(true);

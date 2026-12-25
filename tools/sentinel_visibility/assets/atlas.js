@@ -120,6 +120,7 @@
     const {pass,tile}=selected();
     if(unavailableRequest||!pass||!tile){
       const exact=document.querySelector("[data-atlas-selected-evidence]"),missing=document.querySelector("[data-atlas-unavailable]"),requestStatus=document.querySelector("[data-atlas-request-status]");
+      document.querySelectorAll("[data-atlas-laboratory]").forEach(link=>{link.hidden=true;link.removeAttribute("href");});
       if(exact)exact.hidden=true;if(missing)missing.hidden=false;if(requestStatus)requestStatus.hidden=false;
       dateInput.selectedIndex=-1;compactDate.selectedIndex=-1;
       document.querySelectorAll("[data-atlas-time-choice]").forEach(link=>{link.removeAttribute("aria-current");});
@@ -159,7 +160,7 @@
     const context=images[grid+":"+date];
     text("[data-atlas-image-title]",context?"Matched historical image":"Matching imagery unavailable");
     text("[data-atlas-image-state]",context?pass.label+" · "+context.scene+" · native 10 m true-colour context. Classification counts use 20 m centres.":"No published image crop matches "+grid+" on "+pass.label+". The coverage counts remain available.");
-    document.querySelectorAll("[data-atlas-laboratory]").forEach(link=>{link.href="/visibility?grid="+encodeURIComponent(grid)+"&date="+encodeURIComponent(date)+"&observation="+encodeURIComponent(tile.observationId);});
+    document.querySelectorAll("[data-atlas-laboratory]").forEach(link=>{link.href="/visibility?observation="+encodeURIComponent(tile.observationId)+"&grid="+encodeURIComponent(grid)+"&date="+encodeURIComponent(date);link.hidden=false;});
     imageButton.disabled=!context || !mapReady;imageButton.setAttribute("aria-pressed",String(Boolean(context)&&imageVisible));
     host.dataset.selectedGrid=grid;host.dataset.selectedDate=date;
     if(mapReady)updateImage();

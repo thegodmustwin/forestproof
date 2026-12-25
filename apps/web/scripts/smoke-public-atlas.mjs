@@ -10,7 +10,9 @@ const external=process.env.FORESTPROOF_PUBLIC_ORIGIN;
 const base=external||'http://127.0.0.1:18463';
 const output=process.env.FORESTPROOF_SCREENSHOT_DIR||path.join(repo,'.tmp/public-atlas-smoke');
 await fs.mkdir(output,{recursive:true});
-const server=external?null:spawn(process.env.PYTHON||'python',['-u','-m','tools.sentinel_visibility.preview_fixture','--port','18463'],{cwd:repo,stdio:['ignore','pipe','pipe']});
+const python=process.env.PYTHON||(process.platform==='win32'?'py':'python3');
+const pythonPrefix=!process.env.PYTHON&&process.platform==='win32'?['-3.12']:[];
+const server=external?null:spawn(python,[...pythonPrefix,'-u','-m','tools.sentinel_visibility.preview_fixture','--port','18463'],{cwd:repo,stdio:['ignore','pipe','pipe']});
 server?.stderr.on('data',b=>process.stderr.write(b));
 let browser;
 async function fit(page){assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow');}

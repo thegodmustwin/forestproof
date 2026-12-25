@@ -9,7 +9,9 @@ const repo=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..')
 const base='http://127.0.0.1:18464';
 const output=process.env.FORESTPROOF_SCREENSHOT_DIR||path.join(repo,'.tmp/public-archive-smoke');
 await fs.mkdir(output,{recursive:true});
-const server=spawn(process.env.PYTHON||'python',[
+const python=process.env.PYTHON||(process.platform==='win32'?'py':'python3');
+const pythonPrefix=!process.env.PYTHON&&process.platform==='win32'?['-3.12']:[];
+const server=spawn(python,[...pythonPrefix,
   '-u','-m','tools.sentinel_visibility.preview_fixture','--port','18464','--synthetic-catalog',
 ],{cwd:repo,stdio:['ignore','pipe','pipe']});
 server.stderr.on('data',b=>process.stderr.write(b));

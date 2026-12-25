@@ -4,6 +4,8 @@
 
 **Public release preserved.** The 24 December application archive was reproduced byte for byte and its source is on a local branch. The [dated study](../docs/GETA_DATED_STUDY.md#public-release) covers three Sentinel-2 observations and nine comparison blocks. A local usability revision puts the selected answer beside its dates and alternatives.
 
+The 25 December independent review found three comprehension/link defects. The local follow-up preserves the selected pair across blocks, separates day-of-interest coverage from the chosen pair, and removes the generic Atlas laboratory link when the exact record is missing. The full Python suite (78 tests) and Node 20/Playwright browser checks pass, including 270 pair-preservation transitions, Atlas/archive smoke flows and desktop/mobile study rendering. These are review fixes in a local candidate, not a new release. Six uncoached phone sessions on the unchanged public site remain the next product evidence.
+
 **Next evidence.** Test comprehension on physical phones using the [participant tasks](NEXT_ACTIONS.md#geta-comprehension-review--25-december-2026). The numerical checks establish agreement with the study. User understanding, repeated acquisition reliability and operating costs require their own measurements. A future observation trial would need a defined area, source, permitted use and resource limits. The investigation pilot remains separate.
 
 ## Release stabilization — 11 December 2026

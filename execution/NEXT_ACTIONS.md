@@ -2,9 +2,9 @@
 
 ## Geta comprehension review · 25 December 2026
 
-1. Use the [published welcome page](https://vmi3711898.contaboserver.net/welcome) for six individual phone sessions before exposing anyone to the local revision. Ask for consent to record anonymous results. Use the same prompts and time the first unaided route to the study. Record the first tap, detours, hints and exact misunderstandings.
+1. Use the [published welcome page](https://vmi3711898.contaboserver.net/welcome) for six individual phone sessions on the unchanged live site. Ask each person for consent to record anonymous results. Use the same prompts, time the first unaided route to the study, and record the first tap, detours, hints and exact misunderstandings. Technical checks on the local candidate are complete; do not silently substitute it for the live version in this baseline.
 2. Check whether each visitor can explain the Southwest trade-off, distinguish 4.0% shared coverage from 28.6% on 20 December alone, and explain North's zero shared points. Ask what blue and stripes mean. Record guesses about tree loss or alerts.
-3. Repeat with fresh visitors on the reviewed interface if feasible. Aim for at least five of six unaided successes per task, including reaching the study within 45 seconds, and zero claims of confirmed forest loss or live alerts. These are usability targets. Report the actual results separately for each version.
+3. Review the six baseline sessions. If the candidate still needs comparison, repeat with fresh visitors using the locally qualified candidate and label those results separately. Aim for at least five of six unaided successes per task, including reaching the study within 45 seconds, and zero claims of confirmed forest loss or live alerts. These are usability targets, not observed results.
 4. Keep the approval review due before **24 March 2027 at 06:12:33 EAT**. Any new deployment requires a separate decision. Keep the exact source, private recovery materials and user notes in their respective storage locations.
 
 ## After publication · 24 December 2026

@@ -92,6 +92,57 @@ async function checkPairs(page) {
   }
 }
 
+async function checkPairPersistence(page) {
+  const pairs = [
+    {key:"02", label:"13–20 Dec"},
+    {key:"12", label:"18–20 Dec"},
+    {key:"01", label:"13–18 Dec"}
+  ];
+  let transitions = 0;
+  for (let origin=0; origin<10; origin++) {
+    for (const selected of pairs) {
+      const result = await page.evaluate(({origin,selected,destinations}) => {
+        const place=document.getElementById("place");
+        const change=zone=>{
+          place.value=String(zone);
+          place.dispatchEvent(new Event("change",{bubbles:true}));
+        };
+        change(origin);
+        const button=[...document.querySelectorAll("#pairs button:not([hidden])")]
+          .find(item=>item.querySelector(".pair-date")?.textContent===selected.label);
+        if(!button) return {error:"Could not select "+selected.label+" in block "+origin};
+        button.click();
+        const snapshots=[];
+        for(const destination of destinations){
+          if(destination===origin) continue;
+          change(destination);
+          const active=[...document.querySelectorAll("#pairs button[aria-pressed=true]")]
+            .filter(item=>!item.hidden)
+            .map(item=>item.querySelector(".pair-date")?.textContent);
+          snapshots.push({
+            destination,
+            pair:new URLSearchParams(location.hash.slice(1)).get("pair"),
+            active
+          });
+        }
+        return {pair:new URLSearchParams(location.hash.slice(1)).get("pair"),snapshots};
+      }, {origin,selected,destinations:Array.from({length:10},(_,index)=>index)});
+      assert.equal(result.error,undefined,result.error);
+      assert.equal(result.pair,selected.key,"Explicit date selection must be stored in the fragment");
+      assert.equal(result.snapshots.length,9);
+      for(const snapshot of result.snapshots){
+        assert.equal(snapshot.pair,selected.key,
+          selected.label+" changed while moving to block "+snapshot.destination);
+        assert.deepEqual(snapshot.active,[selected.label],
+          "The displayed selected pair must match the saved date pair");
+        transitions++;
+      }
+    }
+  }
+  assert.equal(transitions,270);
+  console.log("Explicit date pairs stayed fixed across all 270 area transitions.");
+}
+
 async function run(){
   const browser = await pw.chromium.launch({executablePath, timeout:60000});
   try {
@@ -208,6 +259,14 @@ async function run(){
       await one(p,"target").blur();
       assert.match(await words(p,"check"),answer);
     }
+    await p.goto(local+"#block=8&pair=12&pick=prev&view=joint&day=2026-12-19");
+    await one(p,"explore").waitFor({state:"visible"});
+    const dayCheck=await words(p,"check");
+    assert.match(dayCheck,/No observation was acquired on 19 Dec 2026/);
+    assert.match(dayCheck,/1,782 of 3,025 points were usable on at least one earlier pass \(13 Dec and 18 Dec\) and at least one later pass \(20 Dec\)/);
+    assert.match(dayCheck,/selected 18–20 Dec pair has 0 shared points/);
+    assert.match(dayCheck,/cannot establish whether the surface changed on 19 Dec/);
+    for(const id of ["announce","summary"]) assert.ok((await words(p,id)).includes(dayCheck),id+" must repeat the exact day explanation");
     await one(p,"older").click();
     assert.equal(await one(p,"target").inputValue(),"");
     assert.equal(await one(p,"target").getAttribute("max"),"2026-12-18");
@@ -219,6 +278,8 @@ async function run(){
     await checkPairs(p);
     assert.equal(log.pairs,30);
     console.log("Checked all 27 block pairs and three whole-area pairs.");
+    await p.goto(local);
+    await checkPairPersistence(p);
     await p.close();
     for(const w of [320,390,430]){
       const m=await tab(w);
