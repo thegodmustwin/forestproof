@@ -1,5 +1,15 @@
 # Current Status
 
+## Geta release checks · 24 December 2026
+
+Two private builds from the draft #67 preview matched across the three images, eight observation counts, 28 overlaps and seven earlier-date selections. The real encrypted study was retrieved from a separate host and reopened offline at the same version and selection. The restored page and projection matched byte for byte. No raw source files, credentials or publication decisions were transferred.
+
+The Atlas rendered terrain and returned to 2D at desktop and two mobile widths in local Chromium. The archive preserved the exact synthetic version. On 24 December the owner reported a successful saved-key comparison. Recovery on another device remains untested.
+
+The running visibility service matched `a3edd00b80c247dcc9bc01ce5a89a71b28a62ffb`. Both the installed public route block and the two browser assets checked over HTTPS matched that revision. A local rehearsal restored all 34 original routes after testing the 36-route candidate on synthetic data. No live release switch or gateway reload was performed. Scope, retention, corrections, deployment approval and prospective measurements remain open.
+
+See the [study checklist and research backlog](../docs/GETA_DATED_STUDY.md).
+
 ## Release candidate and bounded Sentinel-2 qualification — 11 December 2026
 
 The `codex/release-candidate-20261211` branch is published as draft [PR #67](https://github.com/thegodmustwin/forestproof/pull/67), combining PR #65 first and PR #66 second. The three shared-document conflicts were resolved while preserving both dated checkpoints. PR #67 is the single integration review/check target; PRs #65 and #66 remain separate drafts and are not merged. No merge or Contabo deployment occurred. The original `D:\FORESTPROOF` checkout remains separate with its existing local changes.

@@ -1,0 +1,106 @@
+# Geta dated study · local operator checklist
+
+This candidate answers a narrow question. For a part of the Geta research area in Kenya, which dates let someone inspect the same places? The December study contains three selected Sentinel-2 observations. The rolling visibility report still describes two grids independently. The optional historical catalogue retains its strict v3 contract. The tour is fictional.
+
+## Release lineage
+
+The candidate branches from the reviewed public preview in [draft #67](https://github.com/thegodmustwin/forestproof/pull/67), commit `6887bfe415edcc20c1ba62efc15b65632ae3b5ec`. A comparison against the [review reference](https://github.com/thegodmustwin/forestproof/tree/09954ed4c8fc48e2b35f62f138623ddffc9005c9) found the same visibility implementation there. This branch has no dependency on the NASA and operations changes in draft #79. The origin main reference at review was `a8f293048603e0d6e8f73973d245966023043e99`.
+
+The repository is public. Keep originals, private receipts, clocks, policy, snapshots, screenshots of the real study, coordinates and exports outside it. This candidate authorizes no production action. There is no scheduled colour acquisition.
+
+## Reproduce without a provider
+
+1. Use Python 3.12 with the project's raster stack. Use Node 20 with Playwright Core and a matching Chromium executable for the optional browser check. No database, account or container is required.
+2. The input directory must be private. Supply the study's `records.json`, the matching Earth Search v1 feature collection in `catalog.json`, one retained SCL GeoTIFF per item named by item ID, and each original TCI byte interval in a file named by SHA-256 ending in `.part`. Append `.clock` to each downloaded filename for its UTC retrieval timestamp. Treat these records as trusted local inputs only after checking the original handoff and collection. An incomplete capture stops the replay. The builder never infers a transform from the illustrated report.
+3. Run these commands from the repository. Substitute private, absolute directory names. Use a separate second output directory and compare the version filenames and file bytes. Do not serve either folder.
+
+```text
+python -m tools.sentinel_visibility.study_builder INPUTS BUILD_A --preview PRIVATE/Geta.html
+python -m tools.sentinel_visibility.study_builder INPUTS BUILD_B
+python -m unittest discover -s tools/sentinel_visibility -p test_*.py
+python -m tools.sentinel_visibility.study_fixtures PRIVATE/fixtures
+node tools/sentinel_visibility/check_study.cjs PRIVATE/Geta.html PRIVATE/fixtures PRIVATE/screens CHROMIUM_EXECUTABLE
+```
+
+The browser script expects the private December regression case. Resolve Playwright Core via the web project's node_modules directory in NODE_PATH. The automated synthetic tests need no real study. For a separate arithmetic cross-check run the supplied independent audit against the original ZIP in isolation. Compare its counts, all combinations in chronological order, seven earlier-only selections and the southwest sector. A matching digest establishes byte consistency only. The original handoff, independent audit program and research material stay outside Git.
+
+## What is fixed
+
+- The private recipe uses one T36MZE grid, one version of the provisional bounds and one centre rule. The SCL window includes one outer row and column beyond the 167 by 166 accepted centres. West and south edges are inclusive. East and north are exclusive. The private receipt contains the full window's SCL bytes, packed footprint, nonzero mask and 4–6 eligibility mask. Missing, shadowed and cloudy cells stay in the denominator. The TCI grid starts at the same native corner and has twice the resolution. The displayed footprint clips the extra 10 m edge row and column.
+- Compare only within seven elapsed calendar days. Rank by shared usable centres and favour the closer earlier date on ties. Counts always refer to the chosen block. Unseen points are explicit. A date question needs common eligible points before and after. Only the classification can answer this coverage question. Colour is optional context. A missing image requires an explicit null in a newly checked version. An incomplete or corrupt acquisition must never replace an existing version.
+- The v1 schema is dedicated to these dates. The canonical record binds each source identity, timestamp, mask, image and revision, grid and method. The version hashes the complete serialized content. The URL pins that version and the selection pins the exact ordered row indices, block, mode, layer and optional question date. Use a new schema for changes to bounds, blocks, scoring, dates or interpretation. New input creates a new digest. Delivery clocks and code/runtime provenance are separate. Keep an explicit private register of superseded versions and their reason. A correction never rewrites an old URL.
+- Both legacy screens read a single vetted context inventory. The exact Caddy paths remain a second boundary. Membership is tested against the service. No raw private file route exists.
+
+## Source review · 22 December 2026
+
+| Scope | Finding for this study |
+|---|---|
+| Source permissions | [Article 53 of Regulation (EU) 2021/696](https://eur-lex.europa.eu/eli/reg/2021/696/oj/eng) and the [European Commission Sentinel notice](https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice) support lawful reuse, modification and public distribution of Sentinel data. Check third-party rights, security restrictions and service protection limits. The data carry no suitability guarantee. Avoid suggesting official endorsement. |
+| Credit | Keep **Contains modified Copernicus Sentinel data [2026]** with the page, copied summaries and any approved derivatives. Verified in the offline page, snapshot and summary code. The notice PDF accessed on 22 December was 115,881 bytes with SHA-256 `fa2955ff48a1d82e77fc7296d63681670ecdb9d2811a0505ae60d0683b62fa64`. That hash identifies a document only. It cannot authorize a release. |
+| Source route | [Sentinel-2 Cloud-Optimized GeoTIFFs](https://registry.opendata.aws/sentinel-2-l2a-cogs/) accessed on 21 December 2026 via [Element 84 Earth Search](https://element84.com/earth-search/). Keep the access date with the citation. The study derives cropped colour images from TCI and usable point masks from SCL. A visitor does not need a provider account. A successful read gives no future availability or volume guarantee. |
+| Retention | No mandatory deletion interval for these derived files was identified in the sources above. [Element 84's retention policy](https://element84.com/dataretentionpolicy/) describes its handling of records. It does not set a ForestProof backup lifetime. Propose an owner review after 90 days, with separate decisions for source rasters, public versions, review files and encrypted backups. No retention interval or automatic deletion has been activated. |
+| Limits | This check concerns the three-date study only. Separate terrain data, basemaps, case files and third-party alert products need their own source records. A coarse grid can still be geolocated from imagery. Check sensitivity even if coordinates are omitted. |
+
+## Recovery and rollback evidence · 22 December 2026
+
+An encrypted copy of the real dated projection, self-contained page and selection receipt was retrieved from a private location on a separate VPS. The operator checked remote file permissions, the ciphertext checksum, authenticated decryption, both original file digests and the selected observation version. The same comparison reopened offline in Chromium after reload. A portable recovery function also reproduced the files locally and refused a wrong key, truncated file and existing output directory.
+
+This was a single snapshot. No grant, key, raw rasters, server configuration or case records went into the archive. A replacement computer and permanent loss of the server remain untested. Keep the key and instructions accessible from a separate trusted device. Keep an independent copy outside the server that hosts any future service.
+
+The local HTTP test used synthetic records. It switched between two permitted versions, returned to the original page byte for byte, then withdrew the second version. Its exact GET and HEAD links became unavailable while the original remained readable. Removing the policy made both current and exact routes unavailable. This tests the reader and data switch.
+
+## Installed baseline and rollback rehearsal
+
+**24 December 2026.** The owner reported the saved study key matched. Both laptop copies of the encrypted object still matched the original receipt. Keep key custody separate from the VPS. This check did not exercise a second computer.
+
+The visibility process working directory and current release link agreed on [`a3edd00b80c247dcc9bc01ce5a89a71b28a62ffb`](https://github.com/thegodmustwin/forestproof/commit/a3edd00b80c247dcc9bc01ce5a89a71b28a62ffb). Hashes matched for 57 files in the deployment scope and three systemd unit files. The existing gateway file contained one matching public route block before private authentication. The refresh timer was active and the most recent refresh process result was success. A successful process result alone cannot establish observation freshness.
+
+The seven public pages at `/welcome`, `/atlas/geta`, `/discovery`, `/visibility`, `/tour`, `/research` and `/guide` returned HTTPS 200. The Atlas and visibility scripts matched the installed revision over HTTPS. The root returned 401. No December study link was present on those pages.
+
+A local rehearsal packaged the candidate by applying the review patch to its own base, then started separate loopback processes with a fixed synthetic report and clock. The public path list in each gateway fragment exactly matched its application. This exercised the Python services and route declarations. No live service restart or gateway reload was attempted.
+
+| Phase | Verified result |
+|---|---|
+| Installed baseline | All 34 declared paths served the expected GET and HEAD responses. The study paths were absent. |
+| Candidate with the study disabled | 36 declared paths. The study returned 404 and no study links appeared on the three entry pages. |
+| Synthetic approval and withdrawal | Only `/study/geta` and `/assets/geta-study.js` were added. The study opened at its exact version. Withdrawing the fixture policy returned 410 on current and pinned links and removed the entry links. |
+| Restored baseline | The 34 original paths reproduced the same status, body hashes, content type, content length, cache controls, ETags, content security and referrer headers. The original gateway fragment matched and the source fixture was unchanged. |
+
+For any later authorized switch, recheck the release link, process and gateway before changing them. Keep an independent private copy of the active gateway configuration, including its existing protections. Validate the proposed configuration with the installed gateway. Start the study disabled. Only a current decision for the exact snapshot may enable it. On failure withdraw the study first, restore the saved route block and the original release using the [deployment runbook](../infrastructure/deployment/sentinel-visibility/README.md), then repeat the public page and protected-root checks. Never reinstate an expired grant. Do not change the demo database, case service or refresh schedule.
+
+## Atlas regression checks
+
+Opening evidence used to stretch the map. The map now has an independent desktop height, a scrollable inspector and a status message that follows the controls when they wrap. The map loads its local assets together, bounds the drawing buffer and reports terrain readiness after the elevation source has loaded and the map is idle. A timeout keeps the 2D evidence available.
+
+With Node 20, Playwright Core, Chromium and the project's Python environment installed, leave `FORESTPROOF_PUBLIC_ORIGIN` and `FORESTPROOF_GETA_STUDY_DIR` unset. Run `node apps/web/scripts/smoke-public-atlas.mjs` and `node apps/web/scripts/smoke-public-archive.mjs` from the checkout. The launcher requests Direct3D 11 on Windows and SwiftShader elsewhere. Set `FORESTPROOF_ATLAS_RENDERER=swiftshader` for the slow software path. Local Windows checks used Direct3D 11. The earlier forced software renderer timed out on this laptop. Mobile widths are Chromium simulations. A physical phone check remains useful.
+
+## Before any release decision
+
+- [ ] Owner confirms the public area label and block precision, permitted derivatives, credit, summary sharing, retention including backups, correction contact and withdrawal process. Record the applicable terms, scope, named reviewer and date. Keep any real decision outside Git. The example schema and tests grant no rights.
+- [ ] Independently inspect the maps and exact image pairing. Record last available negative check, first positive check, source processing time when supported, capture, retrieval, build, successful check and eventual publication separately. Leave unavailable times unknown. Provider object modification time alone cannot establish publication time.
+- [ ] Build outside the web root. Keep only reviewed projections in a separate read-only delivery directory. No directory configured means disabled. An authorized operator would need a separate `FORESTPROOF_GETA_STUDY_DIR`, a current `rights.json` and an explicit activation. Read `study_snapshot.authorize` for the exact schema. Required booleans cover area, images, masks, counts, citation and retention. Summary copying is a separate grant. Both policy and individual version expiry apply on every request. The owner must protect the integrity of that policy file. The code does not authenticate the signatory.
+- [ ] For an authorized rehearsal, verify the projection digest and grant first. Only `activate` switches `current.json` via same-directory atomic replacement. Keep publication time in the operator log. Test the full URL with its query and fragment. Verify headers, GET and HEAD, rejection of unrelated paths and absence of third-party traffic. Changing the current pointer does not withdraw an old version. Remove its grant first to block old links. Expired or missing versions return unavailable. Rollback requires an independently permitted intact version. Offline copies already obtained cannot be remotely recalled.
+- [x] Retrieve and restore the real encrypted study from an independent destination into isolation. Verify the digest and reopen the exact comparison.
+- [ ] Test recovery on a separate device with the independently held key. Before publication recheck current rights separately. Study recovery does not test case recovery.
+- [ ] Get separate, explicit human release approval. The production host, service settings, gateway, existing publication flags and source schedule remain unchanged.
+
+## Prospective work with separate approval
+
+The rolling 48 MiB and three-minute limits remain intact. A colour worker needs approved request, retry, transfer, time, storage and cost limits before use. The transport-independent range guard requires an exact ETag, length, 206 and Content-Range. Reject redirects, recompute hashes and charge failed reservations. Cache repeated blocks. No automatic retries or configured live transport. Reuse the original SCL bytes where permitted. Bind the transport to a checked object and enforce deadlines while reading. Do not enable recurring use from a successful replay.
+
+For a later 30-day trial, fix the first UTC slot before collection. The proposed accounting CLI is `python -m tools.sentinel_visibility.study_trial FIRST_UTC PRIVATE_LOG.jsonl`. Use one row per attempted slot. Missing rows count as absences. Each row contains slot, attempted, outcome (success, cloudy, unchanged or failed), and the numeric counters named in TOTALS, PEAKS and VIOLATIONS in the module. Keep retries inside the slot. Log availability bounds, new usable points by block, age and gaps, baseline lag, useful pair, missing images, operator time and failure details separately. Use `availability` to bracket alternate twice-daily discovery assuming continuous availability between observations. Unbounded or intermittent intervals remain unknown. Never add calls to test a scheduling theory.
+
+The optional check status projection contains attempted, checked and outcome. The candidate recomputes elapsed time on read, flags checks older than 13 hours and describes failures separately. This one-hour grace period is provisional. Automatic logging, a schedule and freshness commitments are out of scope.
+
+Proposed internal review thresholds are 60 slots reconciled, 57 or more successful checks, zero silent stale states, mismatched images, unauthorized disclosures or cap violations, one independent restore and evidence of a useful revisit. Extend observation if the period has too few passes. These targets remain unmeasured.
+
+With consent, counterbalance the existing explorer and candidate across four practitioners and two residents. Use equivalent blocks, an obscured pair and a missing image. Time unaided answers about last use, a valid comparison and uncertainty. Aim for five of six correct within 60 seconds, zero forest-loss interpretations and at least two practitioners returning voluntarily across the next two real briefing opportunities. Record the previous workflow, actual minutes saved and whether each visit was prompted. Avoid exact sensitive sites.
+
+## Separate research backlog
+
+| Work | Evidence and next decision |
+|---|---|
+| GNW integrated alerts and RADD | Grouped results cannot establish incidents. Row access remains unresolved. Review source authorization, coverage and costs separately. |
+| NASA HLS | Keep private sampled observations and the case work on their own release path. A successful download alone cannot qualify monitoring. |
+| Copernicus openEO and radar | A small authenticated byte read succeeded. Cost estimation remained unsupported in the reviewed run. Separate radar experiments do not validate a detector. |
+| Operational case pilot | Require a safe area, forest reference, independent regional event and stable control labels, calibrated methods, isolated owner access, tested case recovery, review capacity, recorded action and follow-up. Resolve corrections, redaction, escalation and service ownership before alerts. |

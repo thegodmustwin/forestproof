@@ -1,4 +1,4 @@
-import {chromium} from 'playwright-core';
+import {launchAtlasBrowser} from './atlas-browser.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
@@ -23,11 +23,7 @@ try{
     if(n===59)throw new Error('Synthetic archive fixture did not start');
     await new Promise(resolve=>setTimeout(resolve,500));
   }
-  browser=await chromium.launch({
-    executablePath:process.env.FORESTPROOF_CHROME_EXECUTABLE||undefined,
-    headless:true,timeout:60000,
-    args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'],
-  });
+  browser=await launchAtlasBrowser();
 
   for(const [name,width,height] of [['desktop',1440,1000],['mobile',390,844]]){
     const context=await browser.newContext({

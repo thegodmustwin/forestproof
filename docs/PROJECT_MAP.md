@@ -1,5 +1,11 @@
 # ForestProof — repository and system map
 
+## Geta release checks · 24 December 2026
+
+See the [installed baseline and rollback rehearsal](GETA_DATED_STUDY.md#installed-baseline-and-rollback-rehearsal) before choosing a release. The offline builder and snapshot reader live in `tools/sentinel_visibility/study_builder.py` and `study_snapshot.py`. The dated page uses `study_page.py` and `assets/geta-study.*`. The service and exact gateway allowlist keep its files separate from historical v3. `study_trial.py` provides offline checks only.
+
+The [study checklist](GETA_DATED_STUDY.md) records source terms, recovery scope, withdrawal and release decisions. `test_study.py` rehearses version replacement and rollback through the local HTTP handler. `atlas.html` bounds the map separately from the inspector. `assets/atlas.js` handles terrain readiness and fallback. Run `apps/web/scripts/smoke-public-atlas.mjs` and `smoke-public-archive.mjs` with the shared `atlas-browser.mjs` launcher.
+
 ## Release candidate and Sentinel-2 access evidence — 11 December 2026
 
 Draft [PR #67](https://github.com/thegodmustwin/forestproof/pull/67) publishes the `codex/release-candidate-20261211` integration of PR #65 followed by PR #66, preserving both dated documentation histories. Its current head `d9c132f` passed both hosted workflows, including the synthetic desktop/mobile exact-version browser path. Nothing is merged or deployed. The candidate recomputes the public archive's exact content digest and adds isolated browser coverage using test-only synthetic records. The archive remains disabled, and the digest is not an authenticity signature. See [the current bounded source report](SENTINEL2_BOUNDED_ACCESS_20261211.md) for the side-by-side Earth Search legacy/C1 query, small C1 object checks, terms/metadata discrepancy and remaining gates. The current implementation only selects the legacy collection; C1 has not been integrated or selected.

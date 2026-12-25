@@ -1,4 +1,4 @@
-import {chromium} from 'playwright-core';
+import {launchAtlasBrowser} from './atlas-browser.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
@@ -14,10 +14,13 @@ const server=external?null:spawn(process.env.PYTHON||'python',['-u','-m','tools.
 server?.stderr.on('data',b=>process.stderr.write(b));
 let browser;
 async function fit(page){assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow');}
-async function ready(page){await page.waitForFunction(()=>document.querySelector('[data-atlas-map]')?.dataset.ready==='true',{},{timeout:40000});}
+async function ready(page){
+ await page.waitForFunction(()=>{const host=document.querySelector('[data-atlas-map]');return host?.dataset.ready==='true'||host?.hidden;},null,{timeout:65000});
+ assert.equal(await page.locator('[data-atlas-map]').getAttribute('data-ready'),'true',await page.locator('[data-map-message]').textContent());
+}
 try{
  for(let n=0;n<60;n++){try{const r=await fetch(base+'/atlas/geta');if(r.ok)break;}catch{}if(n===59)throw new Error('Public fixture did not start');await new Promise(r=>setTimeout(r,500));}
- browser=await chromium.launch({executablePath:process.env.FORESTPROOF_CHROME_EXECUTABLE||undefined,headless:true,timeout:60000,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ browser=await launchAtlasBrowser();
  for(const [name,width] of [['desktop',1440],['mobile',390],['narrow',320]]){
   const context=await browser.newContext({viewport:{width,height:1000},hasTouch:width<600,isMobile:width<600,reducedMotion:'reduce'}),page=await context.newPage(),errors=[],outside=[];
   page.on('pageerror',e=>errors.push(e.message));
@@ -80,7 +83,17 @@ try{
    }
    await page.screenshot({path:path.join(output,name+'-atlas-2d.png'),fullPage:true});
    await page.locator('[data-map-terrain]').click();assert.equal(await page.locator('[data-map-terrain]').getAttribute('aria-pressed'),'true');
-   await page.waitForTimeout(800);await ready(page);await page.screenshot({path:path.join(output,name+'-atlas-3d.png'),fullPage:true});
+   await page.locator('[data-atlas-map][data-terrain="ready"]').waitFor({timeout:45000});
+   await ready(page);
+   assert.ok(page.url().includes('/atlas/geta'));
+   const mapSize=await page.locator('[data-atlas-map]').boundingBox();
+   assert.ok(mapSize.height<=1000,'An open evidence panel must not stretch the map past the viewport');
+   const toolbar=await page.locator('[data-atlas-controls]').boundingBox();
+   const message=await page.locator('[data-map-message]').boundingBox();
+   assert.ok(message.y>=toolbar.y+toolbar.height-1,'The terrain message must leave all map controls visible');
+   const terrainBytes=await page.evaluate(()=>performance.getEntriesByType('resource').filter(e=>e.name.includes('/assets/terrain/')).reduce((n,e)=>n+e.encodedBodySize,0));
+   assert.ok(terrainBytes>0,'Expected local elevation tiles for the terrain view');
+   await page.screenshot({path:path.join(output,name+'-atlas-3d.png'),fullPage:true});
    await page.locator('[data-map-terrain]').click();assert.equal(await page.locator('[data-map-terrain]').getAttribute('aria-pressed'),'false');
    const input=width<600?'[data-atlas-date-compact]':'[data-atlas-date]';
    await page.locator(input).selectOption('2026-11-13');assert.equal((await page.locator('[data-atlas-visible]').textContent()).trim(),'3');

@@ -1,5 +1,14 @@
 # Next Actions
 
+## Geta release checks · 24 December 2026
+
+1. Confirm the proposed study scope, credit, coarse blocks, permitted derivatives, summary sharing, retention and correction owner. A saved recovery key does not authorize release.
+2. Obtain an explicit deployment decision for the reviewed candidate. Before a switch recheck the installed revision and exact gateway on the host, retain the previous configuration privately and validate the proposed configuration. If either baseline changed, repeat the isolated rehearsal.
+3. Verify access to the saved key and recovery instructions on a second trusted device. Keep the key off the backup host.
+4. Test on a physical phone and measure reliability and voluntary reuse under a separately approved trial. Earlier operational and provider tasks remain in the research backlog.
+
+See the [study checklist and research backlog](../docs/GETA_DATED_STUDY.md).
+
 ## Current priority — PR #67 release stabilization — 11 December 2026
 
 1. Treat draft [PR #67](https://github.com/thegodmustwin/forestproof/pull/67) as the single integration review target for PR #65 followed by PR #66. Candidate `d9c132f` includes clearer public scope, exact-version payload-digest validation and the synthetic-only desktop/mobile archive-navigation smoke; forty focused local tests and both hosted workflows passed. The candidate is ready for owner review. Merge and deployment remain separate owner-authorized actions.

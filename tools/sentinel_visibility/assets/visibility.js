@@ -139,20 +139,7 @@
   }
 
   // Only exact manifest-matched image crops may accompany the selected aggregate.
-  const contextImages = {
-    "T36MZE:2026-11-08": {
-      src: "/assets/geta-context-2026-11-08.png",
-      alt: "Actual 8 November 2026 Sentinel-2 image: green land, dark shadows and bright clouds in the provisional research window.",
-      heading: "Land between clouds. An incomplete view.",
-      caption: "The image shows the research window. The coverage chart counts surface-classified 20 m centres across the same window in this grid. White areas in the image are not a forest-loss classification.",
-    },
-    "T36MZE:2026-11-13": {
-      src: "/assets/geta-context-2026-11-13.png",
-      alt: "Actual 13 November 2026 Sentinel-2 image: almost entirely white, with almost no usable ground view.",
-      heading: "A newer pass with almost no usable ground view.",
-      caption: "The white is present in the source image. Almost all sampled centres were unassessed on this pass. We need a usable observation before assessing change.",
-    },
-  };
+  const contextImages = JSON.parse(document.getElementById("context-images")?.textContent || "{}");
   const sceneImage = explorer.querySelector("[data-scene-image]");
   let matchingScene = null;
   let sceneFailed = false;

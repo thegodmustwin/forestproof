@@ -6,6 +6,7 @@ import argparse
 from hashlib import sha256
 import json
 import os
+import re
 from datetime import UTC, datetime, timedelta
 from http.client import HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -13,6 +14,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 from urllib.parse import parse_qs, urlsplit
 
+from tools.sentinel_visibility import study_page, study_snapshot
 from tools.sentinel_visibility.build_home_page import render_home
 from tools.sentinel_visibility.build_atlas_page import render_atlas
 from tools.sentinel_visibility.build_discovery_page import render_discovery
@@ -23,6 +25,28 @@ from tools.sentinel_visibility.published_catalog import load_public_catalog
 from tools.source_status.build_source_status import read_report, write_page
 
 
+ASSETS = Path(__file__).with_name("assets")
+
+
+def context_images():
+    """Use the same checked historical assets for both legacy screens."""
+    table = {}
+    for item in json.loads((ASSETS / "geta-context.json").read_bytes())["items"]:
+        day, name = item["date"], item["png"]
+        key = item["grid"] + ":" + day
+        if (key in table or item["grid"] != "T36MZE" or not re.fullmatch(r"\d{4}-\d\d-\d\d", day)
+                or name != f"geta-context-{day}.png"
+                or not re.fullmatch(r"S2[ABC]_36MZE_" + day.replace("-", "") + r"_\d+_L2A", item["scene"])
+                or not study_snapshot.H.fullmatch(item["sha256"])):
+            raise ValueError("Invalid context asset")
+        table[key] = dict(src="/assets/" + name, **{k: item[k] for k in ("scene", "alt", "heading", "caption")})
+    return table
+
+
+CONTEXT = context_images()
+IMAGE_HASHES = {"/assets/" + r["png"]: r["sha256"]
+                for r in json.loads((ASSETS / "geta-context.json").read_bytes())["items"]}
+
 ASSET_PATHS = {
     "/assets/atlas.css": (Path(__file__).resolve().parents[2] / "packages" / "ui" / "living-atlas.css", "text/css; charset=utf-8"),
     "/assets/earth-east.jpg": (Path(__file__).with_name("assets") / "earth-east.jpg", "image/jpeg"),
@@ -30,8 +54,8 @@ ASSET_PATHS = {
     "/assets/tour.js": (Path(__file__).with_name("assets") / "tour.js", "text/javascript; charset=utf-8"),
     "/assets/home.js": (Path(__file__).with_name("assets") / "home.js", "text/javascript; charset=utf-8"),
     "/assets/discovery.js": (Path(__file__).with_name("assets") / "discovery.js", "text/javascript; charset=utf-8"),
-    "/assets/geta-context-2026-11-08.png": (Path(__file__).with_name("assets") / "geta-context-2026-11-08.png", "image/png"),
-    "/assets/geta-context-2026-11-13.png": (Path(__file__).with_name("assets") / "geta-context-2026-11-13.png", "image/png"),
+    **{path: (ASSETS / Path(path).name, "image/png") for path in IMAGE_HASHES},
+    study_page.JS: (ASSETS / "geta-study.js", "text/javascript; charset=utf-8"),
     "/assets/geta-context.json": (Path(__file__).with_name("assets") / "geta-context.json", "application/json; charset=utf-8"),
 }
 for _name, _mime in {
@@ -53,7 +77,7 @@ for _x in (615, 616):
         _name = f"terrain/10/{_x}/{_y}.png"
         ASSET_PATHS[f"/assets/{_name}"] = (Path(__file__).with_name("assets") / _name, "image/png")
 PRODUCT_PAGES = {"/guide": "guide", "/research": "research"}
-PUBLIC_PATHS = {"/atlas/geta", "/discovery", "/visibility", "/welcome", "/tour", *PRODUCT_PAGES, "/project.txt", "/robots.txt", "/sitemap.xml", *ASSET_PATHS}
+PUBLIC_PATHS = {study_page.PATH, "/atlas/geta", "/discovery", "/visibility", "/welcome", "/tour", *PRODUCT_PAGES, "/project.txt", "/robots.txt", "/sitemap.xml", *ASSET_PATHS}
 DOCUMENT_PATHS = {"/project.txt", "/robots.txt", "/sitemap.xml"}
 GUIDE = Path(__file__).resolve().parents[2] / "docs" / "PUBLIC_GUIDE.md"
 ERRORS = (OSError, ValueError, KeyError, TypeError, OverflowError, RecursionError, AttributeError, HTTPException)
@@ -132,7 +156,38 @@ def refresh(path, *, clock=lambda: datetime.now(UTC), inspect=fetch):
     return failed
 
 
-def response_for(path, *, now, route="/visibility", query=None, catalog_path=None):
+def response_for(path, *, now, route="/visibility", query=None, catalog_path=None, study_root=None):
+    if route == study_page.PATH:
+        try:
+            if not study_root:
+                return 404, study_page.unavailable().encode()
+            root = Path(study_root)
+            if query and (set(query) != {"v"} or len(query["v"]) != 1):
+                raise ValueError("Invalid version")
+            version = query["v"][0] if query else None
+            data, share = study_snapshot.resolve(root, version, now)
+            return 200, study_page.render(data, share=share, notice=study_page.health(root, now)).encode()
+        except ERRORS:
+            return 410, study_page.unavailable().encode()
+    status, body = rolling_response(path, now=now, route=route, query=query, catalog_path=catalog_path)
+    if route in ("/visibility", "/atlas/geta"):
+        table = json.dumps(CONTEXT, ensure_ascii=True).replace("<", "\\u003c")
+        element = f'<script id="context-images" type="application/json">{table}</script>'
+        body = body.replace(b"</head>", element.encode() + b"</head>", 1)
+    if study_root and route in ("/welcome", "/atlas/geta", "/visibility"):
+        try:
+            data, _ = study_snapshot.resolve(Path(study_root), None, now)
+            version = study_snapshot.identity(data)
+            link = (f'<a href="/study/geta?v={version}" style="display:block;padding:1rem;'
+                    'background:#103429;color:#bef5dc;text-align:center;text-decoration:underline">'
+                    'Geta · 13–20 Dec 2026 · Choose a block and compare visibility →</a>')
+            body = re.sub(b"<main[^>]*>", lambda m: m[0] + link.encode(), body, count=1)
+        except ERRORS:
+            pass  # An unavailable study never disables the rolling report.
+    return status, body
+
+
+def rolling_response(path, *, now, route, query, catalog_path):
     if route in PRODUCT_PAGES:
         return 200, render_product_page(PRODUCT_PAGES[route]).encode("utf-8")
     if route == "/tour":
@@ -181,6 +236,8 @@ def serve(path, port, hostname):
                 if route in ASSET_PATHS:
                     asset, content_type = ASSET_PATHS[route]
                     status, body = 200, asset.read_bytes()
+                    if route in IMAGE_HASHES and sha256(body).hexdigest() != IMAGE_HASHES[route]:
+                        raise ValueError("Unexpected image bytes")
                 elif route in DOCUMENT_PATHS:
                     status, body, content_type = public_document(route, hostname)
                 else:
@@ -188,6 +245,7 @@ def serve(path, port, hostname):
                     status, body = response_for(
                         path, now=datetime.now(UTC), route=route, query=query,
                         catalog_path=os.environ.get("FORESTPROOF_PUBLIC_CATALOG_PATH"),
+                        study_root=os.environ.get("FORESTPROOF_GETA_STUDY_DIR"),
                     )
                     content_type = "text/html; charset=utf-8"
             except ERRORS:
@@ -209,6 +267,9 @@ def serve(path, port, hostname):
                 self.send_header("ETag", asset_etag)
             self.send_header("X-Content-Type-Options", "nosniff")
             policy = "default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+            if route == study_page.PATH:
+                policy = policy.replace("img-src 'self'", "img-src 'self' data:")
+                self.send_header("Referrer-Policy", "no-referrer")
             if route == "/atlas/geta":
                 policy = "default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
             self.send_header("Content-Security-Policy", policy)

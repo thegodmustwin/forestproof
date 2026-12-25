@@ -1,5 +1,11 @@
 # ForestProof — canonical project context
 
+## Local Geta study · 21 December 2026
+
+The new work is a fixed Geta visibility comparison for local review. The rolling report, the optional catalogue and the fictional tour retain separate meanings. Native replay was checked privately. Publication, regular updates, operational detection and outreach remain separate owner decisions.
+
+See the [study checklist and research backlog](GETA_DATED_STUDY.md).
+
 ## Public reading entry — 18 November 2026
 
 Begin with [the public product guide](PUBLIC_GUIDE.md) for a plain-language tour, current public URLs, real data versus synthetic workflow, and a dated research summary. The sections below preserve the original project context. Refer to the newest dated verification in execution/CURRENT_STATUS.md for deployment state.
