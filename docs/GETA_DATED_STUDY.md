@@ -1,12 +1,22 @@
-# Geta dated study · local operator checklist
+# Geta dated study · operator checklist
 
-This candidate answers a narrow question. For a part of the Geta research area in Kenya, which dates let someone inspect the same places? The December study contains three selected Sentinel-2 observations. The rolling visibility report still describes two grids independently. The optional historical catalogue retains its strict v3 contract. The tour is fictional.
+The public study answers a narrow question. For a part of the Geta research area in Kenya, which dates let someone inspect the same places? The December study contains three selected Sentinel-2 observations. The rolling visibility report still describes two grids independently. The optional historical catalogue retains its strict v3 contract. The tour is fictional.
+
+## Public release
+
+The owner approved the dated [Geta study](https://vmi3711898.contaboserver.net/study/geta) for publication on Contabo. Release `geta-20261224-185791fe2445` became available on 24 December 2026 at 03:18:13 UTC. It serves one version, `7bd9280724d1376055f0843c27f3d07b759be747023c7e1e7ee19d456fe83cf0`. The scope covers the Geta research area, three Sentinel-2 images and usability masks for 13, 18 and 20 December 2026, nine coarse blocks and their counts. Keep **Contains modified Copernicus Sentinel data [2026]** visible. Summary copying is off. No new provider requests are scheduled for this study.
+
+The owner handles corrections and withdrawal. Review public availability, source copies, derived files and encrypted backups before **24 March 2027 at 03:12:33 UTC**. At expiry, without renewed approval, both pinned and current study URLs stop serving the evidence and the entry links disappear. Expiry does not delete copies. The rolling report remains separate. Keep private decisions and recovery materials outside Git.
+
+The deployed service passed 36 GET and HEAD checks over HTTPS. The private root and API required sign-in. A wrong version returned 410 and a study POST returned 405. The rolling state hash was unchanged through the switch and its timer was active. The installed gateway validated the proposed and prior configurations. The [rollback rehearsal](#installed-baseline-and-rollback-rehearsal) used synthetic data. No production rollback was needed.
+
+External browser checks covered the study at widths 1,440, 390 and 320 and terrain at 1,440 and 390. A recount from the published masks found 7,932 shared centres for 13–20 December, 1,100 for 18–20 and 2,932 for 13–18. The [Southwest example](https://vmi3711898.contaboserver.net/study/geta?v=7bd9280724d1376055f0843c27f3d07b759be747023c7e1e7ee19d456fe83cf0#block=7&pair=01&pick=older&view=joint) had 1,076 of 3,080 on 13–18 and only 15 on either later pair. Those counts describe visibility.
 
 ## Release lineage
 
 The candidate branches from the reviewed public preview in [draft #67](https://github.com/thegodmustwin/forestproof/pull/67), commit `6887bfe415edcc20c1ba62efc15b65632ae3b5ec`. A comparison against the [review reference](https://github.com/thegodmustwin/forestproof/tree/09954ed4c8fc48e2b35f62f138623ddffc9005c9) found the same visibility implementation there. This branch has no dependency on the NASA and operations changes in draft #79. The origin main reference at review was `a8f293048603e0d6e8f73973d245966023043e99`.
 
-The repository is public. Keep originals, private receipts, clocks, policy, snapshots, screenshots of the real study, coordinates and exports outside it. This candidate authorizes no production action. There is no scheduled colour acquisition.
+The repository is public. Keep originals, private receipts, clocks, policy, snapshots, screenshots of the real study, coordinates and exports outside it. Code alone does not grant permission to publish further versions. There is no scheduled colour acquisition.
 
 ## Reproduce without a provider
 
@@ -38,7 +48,7 @@ The browser script expects the private December regression case. Resolve Playwri
 | Source permissions | [Article 53 of Regulation (EU) 2021/696](https://eur-lex.europa.eu/eli/reg/2021/696/oj/eng) and the [European Commission Sentinel notice](https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice) support lawful reuse, modification and public distribution of Sentinel data. Check third-party rights, security restrictions and service protection limits. The data carry no suitability guarantee. Avoid suggesting official endorsement. |
 | Credit | Keep **Contains modified Copernicus Sentinel data [2026]** with the page, copied summaries and any approved derivatives. Verified in the offline page, snapshot and summary code. The notice PDF accessed on 22 December was 115,881 bytes with SHA-256 `fa2955ff48a1d82e77fc7296d63681670ecdb9d2811a0505ae60d0683b62fa64`. That hash identifies a document only. It cannot authorize a release. |
 | Source route | [Sentinel-2 Cloud-Optimized GeoTIFFs](https://registry.opendata.aws/sentinel-2-l2a-cogs/) accessed on 21 December 2026 via [Element 84 Earth Search](https://element84.com/earth-search/). Keep the access date with the citation. The study derives cropped colour images from TCI and usable point masks from SCL. A visitor does not need a provider account. A successful read gives no future availability or volume guarantee. |
-| Retention | No mandatory deletion interval for these derived files was identified in the sources above. [Element 84's retention policy](https://element84.com/dataretentionpolicy/) describes its handling of records. It does not set a ForestProof backup lifetime. Propose an owner review after 90 days, with separate decisions for source rasters, public versions, review files and encrypted backups. No retention interval or automatic deletion has been activated. |
+| Retention | No mandatory deletion interval for these derived files was identified in the sources above. [Element 84's retention policy](https://element84.com/dataretentionpolicy/) describes its handling of records. It does not set a ForestProof backup lifetime. The owner approved a 90-day review for this release. See [Public release](#public-release) for timing. No automatic deletion was enabled. |
 | Limits | This check concerns the three-date study only. Separate terrain data, basemaps, case files and third-party alert products need their own source records. A coarse grid can still be geolocated from imagery. Check sensitivity even if coordinates are omitted. |
 
 ## Recovery and rollback evidence · 22 December 2026
@@ -74,7 +84,9 @@ Opening evidence used to stretch the map. The map now has an independent desktop
 
 With Node 20, Playwright Core, Chromium and the project's Python environment installed, leave `FORESTPROOF_PUBLIC_ORIGIN` and `FORESTPROOF_GETA_STUDY_DIR` unset. Run `node apps/web/scripts/smoke-public-atlas.mjs` and `node apps/web/scripts/smoke-public-archive.mjs` from the checkout. The launcher requests Direct3D 11 on Windows and SwiftShader elsewhere. Set `FORESTPROOF_ATLAS_RENDERER=swiftshader` for the slow software path. Local Windows checks used Direct3D 11. The earlier forced software renderer timed out on this laptop. Mobile widths are Chromium simulations. A physical phone check remains useful.
 
-## Before any release decision
+## Checklist for each release
+
+Repeat the following checks for any new release. The December decision applies to the version above only.
 
 - [ ] Owner confirms the public area label and block precision, permitted derivatives, credit, summary sharing, retention including backups, correction contact and withdrawal process. Record the applicable terms, scope, named reviewer and date. Keep any real decision outside Git. The example schema and tests grant no rights.
 - [ ] Independently inspect the maps and exact image pairing. Record last available negative check, first positive check, source processing time when supported, capture, retrieval, build, successful check and eventual publication separately. Leave unavailable times unknown. Provider object modification time alone cannot establish publication time.
@@ -82,7 +94,7 @@ With Node 20, Playwright Core, Chromium and the project's Python environment ins
 - [ ] For an authorized rehearsal, verify the projection digest and grant first. Only `activate` switches `current.json` via same-directory atomic replacement. Keep publication time in the operator log. Test the full URL with its query and fragment. Verify headers, GET and HEAD, rejection of unrelated paths and absence of third-party traffic. Changing the current pointer does not withdraw an old version. Remove its grant first to block old links. Expired or missing versions return unavailable. Rollback requires an independently permitted intact version. Offline copies already obtained cannot be remotely recalled.
 - [x] Retrieve and restore the real encrypted study from an independent destination into isolation. Verify the digest and reopen the exact comparison.
 - [ ] Test recovery on a separate device with the independently held key. Before publication recheck current rights separately. Study recovery does not test case recovery.
-- [ ] Get separate, explicit human release approval. The production host, service settings, gateway, existing publication flags and source schedule remain unchanged.
+- [ ] Get separate, explicit human release approval before any further production change. Verify the protected routes and preserve the separate refresh schedule.
 
 ## Prospective work with separate approval
 

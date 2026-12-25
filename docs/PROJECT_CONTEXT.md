@@ -1,6 +1,10 @@
 # ForestProof — canonical project context
 
-## Local Geta study · 21 December 2026
+## [Geta study](https://vmi3711898.contaboserver.net/study/geta) · 24 December 2026
+
+The owner approved this fixed three-date comparison for public use on Contabo. The separate rolling report keeps its existing schedule. The fictional tour, private owner review and satellite research retain their distinct scopes. See the [release record](GETA_DATED_STUDY.md#public-release) for expiry and withdrawal.
+
+## Earlier local Geta study · 21 December 2026
 
 The new work is a fixed Geta visibility comparison for local review. The rolling report, the optional catalogue and the fictional tour retain separate meanings. Native replay was checked privately. Publication, regular updates, operational detection and outreach remain separate owner decisions.
 

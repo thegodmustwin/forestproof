@@ -1,13 +1,11 @@
 # Next Actions
 
-## Geta release checks · 24 December 2026
+## After publication · 24 December 2026
 
-1. Confirm the proposed study scope, credit, coarse blocks, permitted derivatives, summary sharing, retention and correction owner. A saved recovery key does not authorize release.
-2. Obtain an explicit deployment decision for the reviewed candidate. Before a switch recheck the installed revision and exact gateway on the host, retain the previous configuration privately and validate the proposed configuration. If either baseline changed, repeat the isolated rehearsal.
-3. Verify access to the saved key and recovery instructions on a second trusted device. Keep the key off the backup host.
-4. Test on a physical phone and measure reliability and voluntary reuse under a separately approved trial. Earlier operational and provider tasks remain in the research backlog.
-
-See the [study checklist and research backlog](../docs/GETA_DATED_STUDY.md).
+1. Open the public [Geta study](https://vmi3711898.contaboserver.net/study/geta) on a physical phone. Check whether a first-time visitor can explain why Southwest has more shared coverage on 13–18 December yet that comparison ends earlier. Keep reports of a display problem separate from claims about the ground.
+2. Review continued publication, attribution, corrections and retention of public and private copies with the owner before 24 March 2027 at 03:12:33 UTC. The current grant expires then. With no renewal, verify that the study is unavailable, entry links disappear and the separate rolling report remains readable. Do not automatically delete backups.
+3. Check access to the saved key and recovery instructions from a second trusted device. Keep key custody separate from the VPS.
+4. Use the [Geta study checklist](../docs/GETA_DATED_STUDY.md) to plan any separately authorized measurement of reliability and voluntary reuse. No new polling, alerting or provider subscription was enabled.
 
 ## Current priority — PR #67 release stabilization — 11 December 2026
 

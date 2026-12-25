@@ -1,14 +1,18 @@
 # Current Status
 
-## Geta release checks · 24 December 2026
+## Public Geta release · 24 December 2026
+
+The owner approved publication of the fixed [Geta study](https://vmi3711898.contaboserver.net/study/geta). The Contabo visibility service switched to `geta-20261224-185791fe2445` at 03:18 UTC. Its only approved study uses 13, 18 and 20 December 2026. Summary copying is disabled. Review publication and retained copies before 24 March 2027 at 03:12:33 UTC. The rolling report and refresh schedule were preserved.
+
+All 36 public routes passed GET and HEAD over HTTPS. Anonymous requests to the root and private API required sign-in. External Chromium opened all three images, reloaded the pinned Southwest comparison and exercised the last-seen view at 1,440, 390 and 320 pixels. The 3D Atlas loaded terrain and returned to 2D at 1,440 and 390 pixels. A separate recount of the public masks matched the nine-block totals. Phone widths were simulated. Long-term reliability and visitor outcomes remain unmeasured.
+
+## Pre-release checks · 24 December 2026
 
 Two private builds from the draft #67 preview matched across the three images, eight observation counts, 28 overlaps and seven earlier-date selections. The real encrypted study was retrieved from a separate host and reopened offline at the same version and selection. The restored page and projection matched byte for byte. No raw source files, credentials or publication decisions were transferred.
 
 The Atlas rendered terrain and returned to 2D at desktop and two mobile widths in local Chromium. The archive preserved the exact synthetic version. On 24 December the owner reported a successful saved-key comparison. Recovery on another device remains untested.
 
-The running visibility service matched `a3edd00b80c247dcc9bc01ce5a89a71b28a62ffb`. Both the installed public route block and the two browser assets checked over HTTPS matched that revision. A local rehearsal restored all 34 original routes after testing the 36-route candidate on synthetic data. No live release switch or gateway reload was performed. Scope, retention, corrections, deployment approval and prospective measurements remain open.
-
-See the [study checklist and research backlog](../docs/GETA_DATED_STUDY.md).
+Before deployment the service matched `a3edd00b80c247dcc9bc01ce5a89a71b28a62ffb`. A local rehearsal restored all 34 previous routes after testing the 36-route candidate on synthetic data. The prior gateway and release were retained privately for rollback. See the [Geta study checklist](../docs/GETA_DATED_STUDY.md).
 
 ## Release candidate and bounded Sentinel-2 qualification — 11 December 2026
 

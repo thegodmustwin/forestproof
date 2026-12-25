@@ -1,6 +1,10 @@
 # FORESTPROOF Project Brain
 
-## Local Geta study · 21 December 2026
+## [Geta study](https://vmi3711898.contaboserver.net/study/geta) · 24 December 2026
+
+The public product lets visitors compare the same ground on different dates. In Southwest, 13–18 December shares 1,076 usable points, while either pair ending on 20 December shares 15. The earlier pair says nothing about the 20th. No live forest-loss alert service was enabled. See the [release record](docs/GETA_DATED_STUDY.md#public-release) for expiry and withdrawal.
+
+## Earlier local Geta study · 21 December 2026
 
 The immediate question for a visitor is which part of Geta was usable on which dates. A shared point requires two usable observations at the same centre. An older end date must stay explicit. This is a local study candidate. The case workflow and any claims of disturbance need independent evidence.
 
