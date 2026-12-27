@@ -1,12 +1,12 @@
 # ForestProof — repository and system map
 
-## Beginner teaching layer · local candidate · 26 December 2026
+## Beginner teaching layer · candidate · updated 27 December 2026
 
 `tools/sentinel_visibility/visibility_service.py` injects `assets/learning-tour.css` and `assets/learning-tour.js` on the explicit public HTML route allowlist. The public `/tour` route now serves `observation-tour.html`, a read-only walkthrough of the fixed real Sentinel-2 Geta study. It explains the 13/18/20 December observations, published single-date and shared counts, and why visibility does not prove a ground event. The homepage, Atlas, report, guide, Discovery and route navigation no longer present the old public fictional case exercise.
 
 The public Help & tour provides route-specific steps and contextual `?` tips on Welcome, Atlas, Observations, the real-observation walkthrough, Research, Guide, Discovery and the dated study. The protected Next.js app has `components/page-guide.tsx`, with a persistent Page guide button for the command center, map, case queue, case workspace, outcome graph, legal context and source pages. It explicitly labels that workspace's records as synthetic and links visitors to the actual public Geta observation walkthrough. Neither help layer creates a case or sends analytics.
 
-The work is public in draft [PR #80](https://github.com/thegodmustwin/forestproof/pull/80), stacked on draft PR #67. On its first head, `Verify ForestProof` passed; `Raster research checks` exposed an outdated route allowlist and fictional-tour test assertion. Both are corrected locally, with the focused study module passing 9 tests; those corrections still need a commit/push and hosted rerun. A fresh browser render of the exact candidate remains open. The local app build could not start type checking because `maplibre-gl` is missing from local web dependencies. No visitor has tested the new flow. The candidate is not merged or deployed; the live 24 December release remains unchanged.
+The work is public in draft [PR #80](https://github.com/thegodmustwin/forestproof/pull/80), stacked on draft PR #67. Commit `4ea3b95` passed hosted `Verify ForestProof` and `Raster research checks`. A subsequent Chromium review of the current local working tree at 1440 × 900, 390 × 844 and 320 × 900 found and corrected the page background/text contrast, made the mobile Help intro 67 px shorter, and verified that the six-step tour opens without horizontal overflow. `/tour` had no browser/page errors; the other public routes showed Help in a no-report preview. Unavailable `/visibility` and `/study/geta` states were not treated as provider failures. The protected Next.js Page guide still lacks an exact visual review because the local build cannot resolve `maplibre-gl`. No visitor has tested the new flow. The candidate is not merged or deployed; the live 24 December release remains unchanged.
 
 ## Geta reader · local review · 25 December 2026
 

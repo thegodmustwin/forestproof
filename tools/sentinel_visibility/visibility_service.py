@@ -37,7 +37,7 @@ LEARNING_UI = '''
   <section class="fp-learning-panel" id="fp-learning-panel" aria-labelledby="fp-learning-title" hidden>
     <p class="fp-learning-eyebrow">A guide that stays with you</p>
     <h2 id="fp-learning-title">Start with the page you’re on.</h2>
-    <p>ForestProof helps people inspect dated environmental observations, understand their limits, and practise how a person could review and follow up. The public Geta pages show satellite visibility; they do not issue live forest-loss alerts.</p>
+    <p>Explore dated satellite observations and their limits. The public Geta study shows visibility only; it is not a live forest-loss alert.</p>
     <div class="fp-learning-actions">
       <button class="fp-learning-start" type="button" data-fp-tour-start>Walk me through this page</button>
       <a href="/guide">Read the full guide</a>
