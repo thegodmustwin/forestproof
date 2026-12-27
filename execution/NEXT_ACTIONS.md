@@ -2,15 +2,15 @@
 
 ## Five-step product momentum plan · 27 December 2026
 
-The active work is recorded in [`docs/FIRST_USER_AND_SOURCE_QUALIFICATION_PLAN_20261227.md`](../docs/FIRST_USER_AND_SOURCE_QUALIFICATION_PLAN_20261227.md). This plan separates the live 24 December public release from the unpushed local comprehension candidate.
+The active work is recorded in [`docs/FIRST_USER_AND_SOURCE_QUALIFICATION_PLAN_20261227.md`](../docs/FIRST_USER_AND_SOURCE_QUALIFICATION_PLAN_20261227.md). This plan separates the live 24 December public release from the candidate in draft PR #80.
 
-1. **Candidate render gate:** inspect the exact branch in a suitable isolated browser environment. This remains open: the web build lacks `maplibre-gl`, and the preferred Cloud environment is on public `main`, not the local branch. Do not use `main` screenshots as candidate verification.
+1. **Candidate render gate:** draft [PR #80](https://github.com/thegodmustwin/forestproof/pull/80) is stacked on PR #67. On initial head `84f5064`, `Verify ForestProof` passed; `Raster research checks` failed on the stale tour route allowlist and old fictional-tour assertion. Both are fixed locally; the focused study tests pass. Commit and push that fix, then require both hosted workflows to pass. The browser review remains open until the actual new observation walkthrough and page guides are shown at desktop and phone widths. Do not use `main` screenshots as candidate verification.
 2. **Founder self-test:** use the first-user worksheet against the unchanged public release for a labelled baseline, or the candidate only once it is visibly identified. A founder self-test is diagnostic, not novice-user proof.
 3. **Evidence-led UX iteration:** fix repeated task failures and any false beliefs about live data, forest loss, real case records, legal findings, or external actions. Keep speculative structural changes as hypotheses until tested.
 4. **Practitioner sessions:** prepare five or six consented sessions with one repeat task and no sensitive evidence. No prospective user or partner has been contacted as part of this work.
 5. **Source qualification:** reconcile exact product/version, useful area/time coverage, rights, API access, recurring cost, update/failure behavior, validation labels, and independent recovery. Keep any live alert path disabled until those gates pass.
 
-**Immediate sequence:** capture Step 2 notes; unblock an exact-candidate render without a heavy local install; then use the observed first-user failures to choose the next interface changes. Do not treat a successful one-off provider check as a launch gate pass.
+**Immediate sequence:** push the CI correction; check both workflows on the new head; inspect exact-candidate desktop and phone renders; then use the first-user worksheet to choose the next interface changes. Do not treat a successful one-off provider check as a launch gate pass.
 
 ## First-visit teaching layer · 26 December 2026
 

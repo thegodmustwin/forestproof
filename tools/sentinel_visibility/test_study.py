@@ -150,7 +150,9 @@ class StudyTests(TestCase):
             self.assertIn(("/study/geta?v="+self.v).encode(), body)
             if route in ("/atlas/geta", "/visibility"):
                 self.assertIn(b'id="context-images"',body)
-        self.assertNotIn(b"/study/geta",self.view(route="/tour")[1])
+        tour = self.view(route="/tour")[1]
+        self.assertIn(b'href="https://vmi3711898.contaboserver.net/study/geta"', tour)
+        self.assertIn(b"This public walkthrough creates none of those records.", tour)
         for q in ({"v":[self.v,self.v]}, {"next":["x"]}, {"v":["../private"]}, {"v":[""]}):
             self.assertEqual(response_for(None,now=NOW,study_root=self.root,query=q,route=page.PATH)[0],410)
         body=self.view()[1]

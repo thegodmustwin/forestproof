@@ -1,13 +1,13 @@
 # ForestProof first-user and source qualification plan
 
 **Prepared:** 27 December 2026  
-**Status:** Working plan for the local `codex/geta-comprehension` candidate. This is not a release approval, deployment instruction, provider agreement, or claim that a live alert product exists.
+**Status:** Working plan for the `codex/geta-comprehension` candidate. The branch is now public for review in draft [PR #80](https://github.com/thegodmustwin/forestproof/pull/80), stacked on draft PR #67. This is not a release approval, deployment instruction, provider agreement, or claim that a live alert product exists.
 
 ## Why this plan exists
 
 ForestProof has useful real, dated satellite-observation research and a separate protected software demo. The public Geta study shows how much of a small research area could be assessed on selected Sentinel-2 dates. The protected case workspace teaches how a human might organize a review and follow-up, but its records and actions are synthetic. ForestProof does **not** yet operate a live forest-disturbance alert service or a real-case management service.
 
-The local candidate adds page-by-page teaching and a public read-only observation walkthrough. It has not replaced the 24 December public release. It has not been pushed, merged, or deployed. The newest public pages received a local HTTP smoke check and static checks, but the current browser view of the candidate has not been freshly inspected. The protected web build stopped before type checking because `maplibre-gl` is missing from the local install. Installing the full dependency tree on the laptop is deferred because the owner prefers Cloud and the local runtime/storage situation is a poor fit. The available Cloud environment tracks public `main`, not this local branch.
+The candidate adds page-by-page teaching and a public read-only observation walkthrough. It has not replaced the 24 December public release and has not been merged or deployed. Draft PR #80 exposed the exact candidate to hosted CI. `Verify ForestProof` passed on the first run. `Raster research checks` found a stale gateway asset allowlist and an old test assertion that prohibited the candidate’s new link from `/tour` to the real study. Both are corrected locally; the focused study module passes. The exact PR head still needs a clean rerun before the gate can pass. The newest public pages have not had a fresh rendered browser review. The protected web build stopped before type checking because `maplibre-gl` is missing from the local install. Installing the full dependency tree on the laptop is deferred because the owner prefers Cloud and the local runtime/storage situation is a poor fit. The saved Cloud environment itself still tracks public `main`, so this candidate is being checked through pull-request CI rather than by treating that main-based environment as the candidate.
 
 This means the immediate objective is not to announce a launch. It is to establish, in order, whether a first-time visitor can understand the real report, whether the candidate actually renders cleanly, and whether any upstream source can support a useful, legally permitted, affordable, repeatable alert workflow.
 
@@ -50,7 +50,7 @@ The 1,100/27,722 (4.0%) shared count in the walkthrough is specific to its chose
 
 **Gate:** Candidate renders with no blocking page errors or broken primary task; the visible data matches its own fixed study record; synthetic workflow status remains unmistakable. A failed/missing build or inaccessible branch remains a blocker, not a pass.
 
-**Current constraint:** Running the Cloud check requires this candidate to be made available to Cloud. That would publish a branch/ref to the connected GitHub repository. No such push has occurred in this work. A local full install is intentionally not being used as a workaround because of the owner’s Cloud-first and laptop-capacity constraints. Until the candidate is available in a suitable isolated build environment, this gate is open.
+**Current constraint:** The candidate has been pushed to the public repository as draft PR #80, targeting the existing PR #67 candidate branch. This is a source review and CI route only; it does not change production. The first `Verify ForestProof` run passed. The first `Raster research checks` run failed on the stale tour route allowlist and outdated tour assertion; both corrections are local and the focused 9-test study module passes, but the correction is not yet on the PR. A fresh visual inspection of the exact candidate remains open until hosted artifacts or a suitable isolated browser show the new pages themselves. A local full install is intentionally not being used as a workaround because of the owner’s Cloud-first and laptop-capacity constraints.
 
 ### Step 2 — Founder first-user session (diagnostic only)
 
@@ -154,10 +154,10 @@ The following assertions are not accepted as established evidence without qualif
 
 ## The next concrete action
 
-1. Use the first-user script in Step 2 on the *public 24 December release* if the owner wants an immediate safe baseline. Label the notes “public release baseline”; they do not evaluate the unpushed local candidate.
-2. Keep the candidate branch separate. To render that exact candidate in Cloud, it must first be made available to the connected repository; no such publication has been done in this work. Alternatively, use an isolated compatible local browser environment only if it can be done without installing a heavyweight stack or moving the project onto a constrained drive.
-3. Bring back only the worksheet observations (first tap, exact confusing words, task success, and false inferences), not credentials or sensitive data. Make the next UX change from those observations.
-4. Complete the source/status/rights/cost checklist before selecting an alert provider. The product stays a fixed research experience plus synthetic workflow demo until those gates and a real user task are evidenced.
+1. Push the local route-manifest/test correction and verify that both hosted workflows pass on the new PR #80 head.
+2. Inspect the exact candidate’s newly rendered pages in a compatible browser at desktop and phone widths. Do not use main-site screenshots as candidate verification.
+3. Then use the first-user script in Step 2 against the clearly identified candidate. Label notes with the exact PR/head; a founder self-review is diagnostic, not independent novice proof.
+4. Bring back only worksheet observations (first tap, exact confusing words, task success, and false inferences), not credentials or sensitive data. Make the next UX change from those observations, then complete source/status/rights/cost gates before selecting an alert provider.
 
 ## Release language we can support today
 
