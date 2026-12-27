@@ -1,5 +1,17 @@
 # ForestProof Roadmap
 
+## User comprehension and affordable source qualification · 27 December 2026
+
+The next milestone is evidence, not another claim of launch readiness. The local candidate adds a public real-observation walkthrough and page-specific teaching while preserving the synthetic boundary in the protected app. It is not yet browser-reviewed at its exact branch, and it is not the unchanged live 24 December release. Use [`docs/FIRST_USER_AND_SOURCE_QUALIFICATION_PLAN_20261227.md`](../docs/FIRST_USER_AND_SOURCE_QUALIFICATION_PLAN_20261227.md) for the five gates and worksheet.
+
+The immediate work is: (1) obtain a render/build of the exact candidate in a suitable isolated environment; (2) run an owner diagnostic against the correctly labelled build; (3) make revisions only from observed comprehension failures; (4) later run consented first-visitor/practitioner sessions; and (5) qualify exact data-product status, repeated coverage, rights, access, recurring cost, validation, and recovery before any live alert path. No provider query, participant contact, merge, or deployment is part of this roadmap entry. OPERA DIST-S1 is a status-check candidate because authoritative product references require reconciliation; do not call it integrated or operational.
+
+## Real-observation-first comprehension · local candidate · 26 December 2026
+
+A local candidate removes the fictional public review case and replaces `/tour` with a read-only guided walkthrough of real published Geta observations. The page uses the real 13/18/20 December study dates and verified counts; it explains visibility and uncertainty without pretending that a case, reviewer, response or event exists. Public route guides remain available everywhere. The protected app now includes route-aware Page guide steps for every app route and clearly labels that workspace's records as synthetic.
+
+Earlier local loopback review covered desktop and a 390 × 844 phone viewport, tour continuation and keyboard-accessible help. The new public `/tour` returned HTTP 200 and Python/JavaScript syntax and diff checks passed, but a fresh browser render was blocked by the in-app browser timeout. The protected-app build stopped because `maplibre-gl` is missing from the local web dependencies; dependencies were not installed. No novice comprehension has been measured; the live release remains unchanged. Next evidence is the owner’s self-guided comprehension review, followed by separately labelled fresh-visitor sessions after fixes.
+
 ## Geta after launch · 25 December 2026
 
 **Public release preserved.** The 24 December application archive was reproduced byte for byte and its source is on a local branch. The [dated study](../docs/GETA_DATED_STUDY.md#public-release) covers three Sentinel-2 observations and nine comparison blocks. A local usability revision puts the selected answer beside its dates and alternatives.

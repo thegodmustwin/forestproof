@@ -1,5 +1,13 @@
 # ForestProof — repository and system map
 
+## Beginner teaching layer · local candidate · 26 December 2026
+
+`tools/sentinel_visibility/visibility_service.py` injects `assets/learning-tour.css` and `assets/learning-tour.js` on the explicit public HTML route allowlist. The public `/tour` route now serves `observation-tour.html`, a read-only walkthrough of the fixed real Sentinel-2 Geta study. It explains the 13/18/20 December observations, published single-date and shared counts, and why visibility does not prove a ground event. The homepage, Atlas, report, guide, Discovery and route navigation no longer present the old public fictional case exercise.
+
+The public Help & tour provides route-specific steps and contextual `?` tips on Welcome, Atlas, Observations, the real-observation walkthrough, Research, Guide, Discovery and the dated study. The protected Next.js app has `components/page-guide.tsx`, with a persistent Page guide button for the command center, map, case queue, case workspace, outcome graph, legal context and source pages. It explicitly labels that workspace's records as synthetic and links visitors to the actual public Geta observation walkthrough. Neither help layer creates a case or sends analytics.
+
+The work remains on local branch `codex/geta-comprehension`. The new `/tour` route returned HTTP 200 from a loopback preview; Python compilation, public-tour JavaScript syntax and `git diff --check` passed. The app build could not start its verification because `maplibre-gl` is missing from local web dependencies, and the in-app browser timed out before a fresh visual review. No visitor has tested the new flow. The candidate is not deployed; the live 24 December release remains unchanged.
+
 ## Geta reader · local review · 25 December 2026
 
 The [dated study](GETA_DATED_STUDY.md#local-review-after-launch) keeps the December projection fixed. In `tools/sentinel_visibility`, `visibility_service.study_entry` resolves the approved version on each request. Home, the guide, Atlas and the rolling report use that URL in their own templates. An unavailable study removes these links. The independent report and fictional case supply their own pages.
@@ -356,3 +364,8 @@ The owner accepts a provisional wider-region path without waiting indefinitely f
 
 
 **NASA date follow-up (2026-11-12):** The bounded status/first-detection-date comparison and limitations are recorded in `docs/NASA_DIST_SAMPLE_20261112.md`. It is a research check, not a live feed or official geography.
+# First-user and source qualification follow-up — 27 December 2026
+
+- Read [`FIRST_USER_AND_SOURCE_QUALIFICATION_PLAN_20261227.md`](FIRST_USER_AND_SOURCE_QUALIFICATION_PLAN_20261227.md) for the five evidence gates, beginner self-test, practitioner session protocol, cost and rights qualification matrix, and the exact open source-status questions.
+- The plan distinguishes the deployed fixed Sentinel-2 visibility study, the local candidate’s public read-only walkthrough, and synthetic protected workflow records. It is planning and review material; it does not authorize a provider query, branch publication, merge, or deployment.
+- Use [`GETA_DATED_STUDY.md`](GETA_DATED_STUDY.md) for the exact study methods and release boundary, [`PUBLIC_GUIDE.md`](PUBLIC_GUIDE.md) for the visitor-facing explanation, and [`execution/CURRENT_STATUS.md`](../execution/CURRENT_STATUS.md) for verified branch/release status.

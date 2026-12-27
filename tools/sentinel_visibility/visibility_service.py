@@ -27,6 +27,51 @@ from tools.source_status.build_source_status import read_report, write_page
 
 ASSETS = Path(__file__).with_name("assets")
 
+LEARNING_ROUTES = {"/welcome", "/atlas/geta", "/discovery", "/visibility", "/tour",
+                   "/research", "/guide", study_page.PATH}
+LEARNING_UI = '''
+<aside class="fp-learning-dock" aria-label="ForestProof help">
+  <button class="fp-learning-trigger" type="button" data-fp-help-toggle aria-expanded="false" aria-controls="fp-learning-panel" hidden>
+    <span aria-hidden="true">?</span><span>Help &amp; tour</span>
+  </button>
+  <section class="fp-learning-panel" id="fp-learning-panel" aria-labelledby="fp-learning-title" hidden>
+    <p class="fp-learning-eyebrow">A guide that stays with you</p>
+    <h2 id="fp-learning-title">Start with the page you’re on.</h2>
+    <p>ForestProof helps people inspect dated environmental observations, understand their limits, and practise how a person could review and follow up. The public Geta pages show satellite visibility; they do not issue live forest-loss alerts.</p>
+    <div class="fp-learning-actions">
+      <button class="fp-learning-start" type="button" data-fp-tour-start>Walk me through this page</button>
+      <a href="/guide">Read the full guide</a>
+    </div>
+    <p class="fp-learning-note">Skip or close the tour at any time. It does not change the page or save a case.</p>
+  </section>
+</aside>
+<section class="fp-tour-card" data-fp-tour-card role="dialog" aria-labelledby="fp-tour-title" aria-describedby="fp-tour-copy" hidden>
+  <div class="fp-tour-topline"><p class="fp-learning-eyebrow" data-fp-tour-progress></p><button class="fp-tour-close" type="button" data-fp-tour-close aria-label="Close guided tour">×</button></div>
+  <h2 id="fp-tour-title" data-fp-tour-heading></h2>
+  <p id="fp-tour-copy" data-fp-tour-copy></p>
+  <div class="fp-tour-actions">
+    <button class="fp-tour-skip" type="button" data-fp-tour-skip>Skip tour</button>
+    <div><button class="fp-tour-back" type="button" data-fp-tour-back>Back</button><button class="fp-tour-next" type="button" data-fp-tour-next>Next</button></div>
+  </div>
+</section>
+<script src="/assets/learning-tour.js" defer></script>
+'''
+
+
+def add_learning_layer(body: bytes, route: str) -> bytes:
+    """Add a local, optional teaching layer to approved public HTML routes only."""
+    if route not in LEARNING_ROUTES:
+        return body
+    page = body.decode("utf-8")
+    if 'data-fp-help-toggle' in page:
+        return body
+    page = page.replace("</head>", '<link rel="stylesheet" href="/assets/learning-tour.css">\n</head>', 1)
+    if "</body>" in page:
+        page = page.replace("</body>", LEARNING_UI + "</body>", 1)
+    elif "</html>" in page:
+        page = page.replace("</html>", LEARNING_UI + "</html>", 1)
+    return page.encode("utf-8")
+
 
 def context_images():
     """Use the same checked historical assets for both legacy screens."""
@@ -51,8 +96,10 @@ ASSET_PATHS = {
     "/assets/atlas.css": (Path(__file__).resolve().parents[2] / "packages" / "ui" / "living-atlas.css", "text/css; charset=utf-8"),
     "/assets/earth-east.jpg": (Path(__file__).with_name("assets") / "earth-east.jpg", "image/jpeg"),
     "/assets/visibility.js": (Path(__file__).with_name("assets") / "visibility.js", "text/javascript; charset=utf-8"),
-    "/assets/tour.js": (Path(__file__).with_name("assets") / "tour.js", "text/javascript; charset=utf-8"),
+    "/assets/observation-tour.css": (ASSETS / "observation-tour.css", "text/css; charset=utf-8"),
     "/assets/home.js": (Path(__file__).with_name("assets") / "home.js", "text/javascript; charset=utf-8"),
+    "/assets/learning-tour.js": (ASSETS / "learning-tour.js", "text/javascript; charset=utf-8"),
+    "/assets/learning-tour.css": (ASSETS / "learning-tour.css", "text/css; charset=utf-8"),
     "/assets/discovery.js": (Path(__file__).with_name("assets") / "discovery.js", "text/javascript; charset=utf-8"),
     **{path: (ASSETS / Path(path).name, "image/png") for path in IMAGE_HASHES},
     study_page.JS: (ASSETS / "geta-study.js", "text/javascript; charset=utf-8"),
@@ -171,15 +218,16 @@ def response_for(path, *, now, route="/visibility", query=None, catalog_path=Non
     if route == study_page.PATH:
         try:
             if not study_root:
-                return 404, study_page.unavailable().encode()
+                return 404, add_learning_layer(study_page.unavailable().encode(), route)
             root = Path(study_root)
             if query and (set(query) != {"v"} or len(query["v"]) != 1):
                 raise ValueError("Invalid version")
             version = query["v"][0] if query else None
             data, share = study_snapshot.resolve(root, version, now)
-            return 200, study_page.render(data, share=share, notice=study_page.health(root, now)).encode()
+            body = study_page.render(data, share=share, notice=study_page.health(root, now)).encode()
+            return 200, add_learning_layer(body, route)
         except ERRORS:
-            return 410, study_page.unavailable().encode()
+            return 410, add_learning_layer(study_page.unavailable().encode(), route)
     study_url = study_entry(study_root, now) if route in ("/welcome", "/guide", "/atlas/geta", "/visibility") else ""
     status, body = rolling_response(path, now=now, route=route, query=query, catalog_path=catalog_path,
                                     study_url=study_url)
@@ -187,14 +235,14 @@ def response_for(path, *, now, route="/visibility", query=None, catalog_path=Non
         table = json.dumps(CONTEXT, ensure_ascii=True).replace("<", "\\u003c")
         element = f'<script id="context-images" type="application/json">{table}</script>'
         body = body.replace(b"</head>", element.encode() + b"</head>", 1)
-    return status, body
+    return status, add_learning_layer(body, route)
 
 
 def rolling_response(path, *, now, route, query, catalog_path, study_url=""):
     if route in PRODUCT_PAGES:
         return 200, render_product_page(PRODUCT_PAGES[route], study_url=study_url).encode("utf-8")
     if route == "/tour":
-        return 200, Path(__file__).with_name("tour.html").read_bytes()
+        return 200, Path(__file__).with_name("observation-tour.html").read_bytes()
     try:
         state, snapshot = read_state(path, now)
     except ERRORS:

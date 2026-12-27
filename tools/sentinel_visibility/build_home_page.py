@@ -14,7 +14,7 @@ def hero(study_url):
     if not study_url:
         return {
             "headline": "Every landscape has a story.<em>Follow the evidence.</em>",
-            "lede": "Explore satellite coverage over Geta, Kenya, then follow a fictional case through review.",
+            "lede": "Explore real satellite visibility measurements over Geta, Kenya, and learn what those observations can and cannot establish.",
             "actions": ('<a class="button" href="/atlas/geta">Explore Geta Atlas</a>'
                         '<a class="text-link" href="/visibility">Open the rolling report</a>'),
         }

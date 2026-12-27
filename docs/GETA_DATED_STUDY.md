@@ -1,6 +1,6 @@
 # Geta dated study · operator checklist
 
-The public study answers a narrow question. For a part of the Geta research area in Kenya, which dates let someone inspect the same places? The December study contains three selected Sentinel-2 observations. The rolling visibility report still describes two grids independently. The optional historical catalogue retains its strict v3 contract. The tour is fictional.
+The public study answers a narrow question. For a part of the Geta research area in Kenya, which dates let someone inspect the same places? The December study contains three selected Sentinel-2 observations. The rolling visibility report still describes two grids independently. The optional historical catalogue retains its strict v3 contract. The local 26 December candidate's public Observation walkthrough explains this fixed real study; the protected case-review workflow remains synthetic. The current hosted release remains the 24 December version.
 
 ## Public release
 

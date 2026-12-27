@@ -1,5 +1,19 @@
 # Current Status
 
+## Five-step product momentum plan · 27 December 2026
+
+Added [`docs/FIRST_USER_AND_SOURCE_QUALIFICATION_PLAN_20261227.md`](../docs/FIRST_USER_AND_SOURCE_QUALIFICATION_PLAN_20261227.md), a practical five-step plan for exact-candidate rendering, an uncoached owner diagnostic, evidence-led iteration, later practitioner sessions, and provider qualification. It corrects the dated-study description: the local candidate's public Observation walkthrough presents the fixed real Geta study; the protected case-review app remains synthetic. The deployed 24 December public experience is unchanged.
+
+The candidate remains local and unpushed. No exact-candidate browser render or protected web build completed in this continuation; the local build is still blocked by the missing `maplibre-gl` dependency, and the available Cloud environment is based on public `main`. No provider query, partner outreach, merge, deployment, or recurring service was performed. The next useful product evidence is the labelled first-user worksheet, followed by a way to render this exact candidate without an unnecessary heavy local install.
+
+## Beginner teaching layer · local candidate · 26 December 2026
+
+The local `codex/geta-comprehension` candidate removes the public fictional case exercise and Discovery result. `/tour` is now a read-only walkthrough of the fixed real Sentinel-2 Geta study: 13, 18 and 20 December 2026 dates, the published sample counts, shared coverage and the limits of interpreting those counts. The homepage, Atlas, rolling observations, guide and tour use real published-observation language; no public page creates a case or claims a ground event. The protected app keeps its synthetic workflow but now has a page-specific **Page guide** on every app route, with a prominent synthetic-data boundary and a route back to the real public observation walkthrough.
+
+The public `Help & tour` remains on the welcome, Atlas, observations, real-observation walkthrough, research, guide, Discovery and dated-study pages. Each public route has plain-language steps and contextual `?` hints; visitors can skip, close and reopen help. The protected app has a keyboard-operable modal guide with short steps for the current page. The walkthroughs do not write case records or send analytics.
+
+Earlier tour work was inspected at desktop and a 390 × 844 phone-sized viewport against a loopback preview with missing report state. The new `/tour` route returns HTTP 200 from a loopback server and `py -3.12 -m py_compile`, `node --check` for the public tour and `git diff --check` passed. A fresh browser render was unavailable: the in-app browser state call timed out. The protected app build stopped before type checking because the local `apps/web/node_modules` is missing `maplibre-gl`; dependencies were not installed. No automated suite has been run for these newest changes, and no visitor comprehension has been measured. The public Contabo release remains unchanged; this candidate has not been pushed, merged or deployed. The owner is the first intended comprehension reviewer; that self-review will guide fixes but cannot establish independent novice usability.
+
 ## Local Geta comprehension review · 25 December 2026
 
 The 24 December public release above remains unchanged. A local review branch, `codex/geta-comprehension`, starts from the file-for-file verified release source. It reorganizes the dated Geta comparison around a plain-language first visit, visible date and coverage trade-offs, and a separated last-seen view. The captured before-and-after pages are in the owner-only review folder, not in the public site or repository.

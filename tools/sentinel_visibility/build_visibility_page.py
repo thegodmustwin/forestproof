@@ -194,7 +194,7 @@ def explorer(acquisitions: list, evidence_xray: str, *, study_url="") -> str:
   </div>
   </div>
   {evidence_xray}
-  <div class="continue-workflow"><div><p class="eyebrow">From a signal to a decision</p><h3>Now try the human part.</h3><p>Practise reviewing a fictional signal, choosing a response and recording what to check next. Your selected real observation is not imported into the practice case.</p></div><a class="continue-link" href="/tour">Try the case walkthrough</a></div>
+  <div class="continue-workflow"><div><p class="eyebrow">From a measurement to a question</p><h3>Now read the observation in context.</h3><p>Follow actual Geta study measurements through dates, shared visibility and evidence limits. This read-only page does not invent a case or claim a ground event.</p></div><a class="continue-link" href="/tour">Walk through the real observations</a></div>
   <p class="sr-only" role="status" aria-live="polite" data-selection-announcement></p>
 </section>"""
 
@@ -220,7 +220,7 @@ def render(snapshot: dict | None, *, now: datetime, public: bool = False,
     masthead = (
         '<nav class="public-nav" aria-label="Page navigation">'
         '<a href="/welcome">Home</a><a href="/atlas/geta">Atlas</a><a href="/visibility" aria-current="page">Observations</a>'
-        '<a href="/tour">Product tour</a><a href="/research">Research</a><a href="/guide">Guide</a></nav>'
+        '<a href="/tour">Observation walkthrough</a><a href="/research">Research</a><a href="/guide">Guide</a></nav>'
         if public else '<p class="flag">Private research preview</p>'
     )
     robots = "" if public else '<meta name="robots" content="noindex">'
@@ -241,7 +241,7 @@ def render(snapshot: dict | None, *, now: datetime, public: bool = False,
         "time_machine_link": '<p><a href="#compare-observations">Compare two historical views ↓</a></p>' if public else "",
         "footer_links": (
             '<span class="footer-links"><a href="/guide#coverage">Understand the coverage</a>'
-            '<a href="/research">Research and methods</a><a href="/tour">Product tour</a></span>'
+            '<a href="/research">Research and methods</a><a href="/tour">Observation walkthrough</a></span>'
             if public else '<a href="https://sentiwiki.copernicus.eu/web/s2-processing#S2Processing-ClassificationMaskGeneration">Copernicus classification method</a>'
         ),
     }

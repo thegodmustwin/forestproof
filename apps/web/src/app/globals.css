@@ -448,3 +448,37 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+.workspace-tools { display: flex; align-items: center; justify-content: flex-end; gap: 14px; flex-wrap: wrap; }
+.notice a { color: #0d5543; font-weight: 700; text-underline-offset: .2em; }
+.page-guide-trigger { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 5px 11px; border: 1px solid #477565; border-radius: 4px; background: #102a25; color: #dff2e5; font: 600 .72rem/1.2 var(--atlas-sans); cursor: pointer; }
+.page-guide-trigger:hover { border-color: var(--atlas-mint); background: #17392f; }
+.page-guide-trigger > span { display: grid; place-items: center; width: 19px; height: 19px; border: 1px solid #86cda5; border-radius: 50%; color: var(--atlas-mint); font: 600 .72rem var(--atlas-mono); }
+.page-guide-trigger:focus-visible,.page-guide-close:focus-visible,.page-guide-actions button:focus-visible { outline: 3px solid var(--atlas-cyan); outline-offset: 3px; }
+.page-guide-dialog { width: min(620px, calc(100% - 30px)); max-width: none; max-height: min(88vh, 760px); overflow-y: auto; padding: 0; border: 1px solid #476b5b; border-radius: 8px; background: #0c211b; color: #edf5ee; box-shadow: 0 28px 90px #0008; }
+.page-guide-dialog::backdrop { background: #03110dcc; backdrop-filter: blur(3px); }
+.page-guide-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 20px 22px 15px; border-bottom: 1px solid #2b4d3e; }
+.page-guide-kicker { margin: 0 0 5px; color: var(--atlas-cyan); font: 600 .67rem/1.5 var(--atlas-mono); letter-spacing: .1em; text-transform: uppercase; }
+.page-guide-head h2 { margin: 0; color: #f0f7ef; font: 400 1.8rem/1.15 Georgia, serif; }
+.page-guide-close { flex: 0 0 auto; width: 44px; height: 44px; border: 1px solid #476b5b; border-radius: 4px; color: #e7f2e9; background: #122e24; font-size: 1.4rem; cursor: pointer; }
+.page-guide-intro { margin: 19px 22px 12px; color: #c6d7cc; line-height: 1.65; }
+.page-guide-progress { margin: 0 22px 8px; color: #a8c4b2; font: 500 .67rem/1.5 var(--atlas-mono); letter-spacing: .08em; text-transform: uppercase; }
+.page-guide-step { margin: 0 22px 18px; padding: 17px 18px; border-left: 2px solid var(--atlas-mint); background: #122b22; }
+.page-guide-step h3 { margin: 0 0 8px; color: #eef6ef; font: 400 1.35rem/1.2 Georgia, serif; }
+.page-guide-step p { margin: 0; color: #c0d2c4; line-height: 1.65; }
+.page-guide-reality { margin: 0 22px 18px; padding: 14px 16px; border: 1px solid #735f38; background: #2b2618; color: #efe2bd; }
+.page-guide-reality strong { display: block; margin-bottom: 5px; color: #f1d18b; font-size: .76rem; letter-spacing: .04em; text-transform: uppercase; }
+.page-guide-reality p { margin: 0; font-size: .83rem; line-height: 1.6; }
+.page-guide-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 22px 20px; border-top: 1px solid #2b4d3e; }
+.page-guide-actions > div { display: flex; gap: 8px; }
+.page-guide-actions button { min-height: 42px; padding: 8px 13px; border: 1px solid #557866; border-radius: 4px; background: transparent; color: #e3efe5; font: 600 .8rem/1.2 var(--atlas-sans); cursor: pointer; }
+.page-guide-actions .page-guide-next { border-color: var(--atlas-mint); background: var(--atlas-mint); color: #08231a; }
+.page-guide-actions button:disabled { opacity: .45; cursor: not-allowed; }
+@media (max-width: 640px) {
+  .workspace-tools { width: 100%; justify-content: space-between; gap: 8px; }
+  .page-guide-trigger { min-height: 40px; }
+  .page-guide-dialog { width: calc(100% - 20px); max-height: 90vh; }
+  .page-guide-head,.page-guide-actions { padding-inline: 16px; }
+  .page-guide-intro,.page-guide-progress,.page-guide-step,.page-guide-reality { margin-inline: 16px; }
+  .page-guide-actions { flex-wrap: wrap; }
+}

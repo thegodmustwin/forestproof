@@ -1,5 +1,25 @@
 # Next Actions
 
+## Five-step product momentum plan · 27 December 2026
+
+The active work is recorded in [`docs/FIRST_USER_AND_SOURCE_QUALIFICATION_PLAN_20261227.md`](../docs/FIRST_USER_AND_SOURCE_QUALIFICATION_PLAN_20261227.md). This plan separates the live 24 December public release from the unpushed local comprehension candidate.
+
+1. **Candidate render gate:** inspect the exact branch in a suitable isolated browser environment. This remains open: the web build lacks `maplibre-gl`, and the preferred Cloud environment is on public `main`, not the local branch. Do not use `main` screenshots as candidate verification.
+2. **Founder self-test:** use the first-user worksheet against the unchanged public release for a labelled baseline, or the candidate only once it is visibly identified. A founder self-test is diagnostic, not novice-user proof.
+3. **Evidence-led UX iteration:** fix repeated task failures and any false beliefs about live data, forest loss, real case records, legal findings, or external actions. Keep speculative structural changes as hypotheses until tested.
+4. **Practitioner sessions:** prepare five or six consented sessions with one repeat task and no sensitive evidence. No prospective user or partner has been contacted as part of this work.
+5. **Source qualification:** reconcile exact product/version, useful area/time coverage, rights, API access, recurring cost, update/failure behavior, validation labels, and independent recovery. Keep any live alert path disabled until those gates pass.
+
+**Immediate sequence:** capture Step 2 notes; unblock an exact-candidate render without a heavy local install; then use the observed first-user failures to choose the next interface changes. Do not treat a successful one-off provider check as a launch gate pass.
+
+## First-visit teaching layer · 26 December 2026
+
+1. Review the latest local candidate at `http://localhost:8766/welcome`. Start at Welcome, use **Help & tour**, then open `http://localhost:8766/tour` for the new **Observation walkthrough**. Its fixed study counts are from the real published December study. The local preview has no rolling report state, so the rolling page may honestly say unavailable. The protected app guide is in source but cannot yet be rendered locally because the worktree's web dependencies are incomplete.
+2. Open the protected app locally and activate **Page guide** on the command center, Landscape explorer, Investigation desk, a case workspace, Outcomes, Legal context and Data sources. Notice whether each guide explains the page in plain language and keeps synthetic demo records separate from the real public observation.
+3. After each tour, close it and explain in your own words: what the real public data says, what the coverage count counts, why some places are unassessed, what no evidence is available for, and which protected screens are synthetic. Note the first place you hesitated or guessed and the exact word/control that caused it. Keep notes free of sensitive account or case details.
+4. Fix repeated misunderstandings before inviting other people. Then, if the owner considers the journey ready, run consented, uncoached phone sessions with fresh visitors and keep results separate from this owner review and the unchanged public release baseline.
+5. Review the candidate as a separate release decision. The public 24 December release remains in place; this work has not been pushed, merged or deployed.
+
 ## Geta comprehension review · 25 December 2026
 
 1. Use the [published welcome page](https://vmi3711898.contaboserver.net/welcome) for six individual phone sessions on the unchanged live site. Ask each person for consent to record anonymous results. Use the same prompts, time the first unaided route to the study, and record the first tap, detours, hints and exact misunderstandings. Technical checks on the local candidate are complete; do not silently substitute it for the live version in this baseline.

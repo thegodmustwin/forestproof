@@ -211,7 +211,7 @@ class StudyTests(TestCase):
                     self.assertNotIn("data-study-entry", html)
             self.assertIn("6,424", fetch("/visibility", moment))
             self.assertIn('href="/atlas/geta"', fetch("/welcome", moment))
-            self.assertIn("fictional", fetch("/tour", moment).lower())
+            self.assertIn("read-only", fetch("/tour", moment).lower())
 
     def test_whole_area_text_fallback_keeps_single_dates_separate(self):
         data = sample((12, 6, 2))
