@@ -1,5 +1,11 @@
 # Current Status
 
+## Visual first-user guide · candidate · 28 December 2026
+
+Reworked the candidate's public `/tour` into five sequential visual steps: locate Geta, compare two real November image crops as a clearly separated teaching example, read a proportional diagram of the December 18/20 count partition, interpret observation gaps without treating them as no change, and see where accountable human review would begin. Reused existing, provenance-recorded imagery and elevation context. No new data, geographic pixel marks, event claims or provider calls were added. The public `Help & tour` menu now offers a direct link to this visual sequence from each public page.
+
+The candidate rendered in Chromium at 1440 × 900, 390 × 844 and 320 × 900. All three local images loaded; no horizontal overflow, page/console errors or off-site requests were observed. The count categories sum to 27,722 at each size. The complete Sentinel Python 3.12 suite passed 78 tests in the existing raster environment. Local preview: `http://127.0.0.1:18913/tour` while the loopback server is running. This remains an owner-local candidate view; PR #80 is not merged and no production service was changed. The Contabo release remains unchanged.
+
 ## Five-step product momentum plan · 27 December 2026
 
 Added [`docs/FIRST_USER_AND_SOURCE_QUALIFICATION_PLAN_20261227.md`](../docs/FIRST_USER_AND_SOURCE_QUALIFICATION_PLAN_20261227.md), a practical five-step plan for exact-candidate rendering, an uncoached owner diagnostic, evidence-led iteration, later practitioner sessions, and provider qualification. It corrects the dated-study description: the local candidate's public Observation walkthrough presents the fixed real Geta study; the protected case-review app remains synthetic. The deployed 24 December public experience is unchanged.

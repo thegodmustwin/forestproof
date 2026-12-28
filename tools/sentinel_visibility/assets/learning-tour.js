@@ -64,12 +64,11 @@
       ["main > details:last-of-type", "Inspect the source and method", "Open this section for source, classification, sample and version details. The source check time and satellite observation dates answer different questions."],
     ],
     "/tour": [
-      [".ot-release", "Check the data before the story", "This walkthrough uses the fixed public Sentinel-2 visibility study. The location is a provisional research rectangle, not an official forest boundary."],
-      ["#what-is-an-observation", "A date is one satellite pass", "Each date identifies a separate source observation. Cloud, shadow and quality checks can make some sampled locations unassessed."],
-      [".ot-comparison", "Compare the same places", "The counts show 2,932 locations usable on 18 December, 7,932 on 20 December, and 1,100 usable on both dates out of 27,722 sampled."],
-      ["#coverage", "A coverage count has a narrow meaning", "These numbers describe whether the study could assess a sampled place. They do not count forest-loss events or establish what happened on the ground."],
-      ["#limits", "Keep the human and evidence boundary clear", "This page creates no case or response. A real investigation needs more source-linked evidence and an accountable, authorized reviewer."],
-      [".ot-next", "Open the published study", "Continue to the fixed report to choose a block, dates and comparison layer. The same observation limits apply there."],
+      ["#ot-title", "1 · Find the place", "This is a provisional research rectangle near Geta, Kenya. The terrain shading shows elevation context, not forest cover or an official boundary."],
+      ["#ot-observe-title", "2 · Read the image", "These real November images show the same source window on two dates. They are a teaching example; they are separate from the December study below."],
+      ["#ot-compare-title", "3 · Compare the counts", "The December study sampled 27,722 centres. A place is comparable only when it has a usable view on both selected dates."],
+      ["#ot-unknown-title", "4 · Keep gaps unknown", "If a sample centre has no usable view, the study cannot say what happened there. Unobserved does not mean unchanged."],
+      ["#ot-next-title", "5 · Follow the human-owned path", "The public walkthrough is read-only. A real decision needs additional source-linked evidence and an authorized human reviewer."],
     ],
     "/research": [
       [".fp-research-hero", "What this experiment tests", "This page describes a historical radar-rule comparison against mapped fire cells and matched controls. It tests one method in one setting; it is not a current Geta alert."],

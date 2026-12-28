@@ -1,5 +1,11 @@
 # Next Actions
 
+## Founder visual walkthrough · 28 December 2026
+
+The candidate now has a five-step visual guide at `http://127.0.0.1:18913/tour` on the owner computer. To try it: (1) open `/welcome` first and say what you think the product does before opening Help; (2) open **Help & tour** and choose **Start the five-step visual tour**; (3) follow Place → Image → Counts → Unknowns → Next, or use **Jump to the December counts**; (4) note which visual or sentence first makes you hesitate, and whether the November examples feel separate from the December study; (5) use Help again from another page to see whether the guide remains easy to find. The tour is skippable and page Help can be reopened. The 18/20 December bar is a count diagram, not a map; the November crops are real but are not the December study images.
+
+The owner-local preview does not mount `/study/geta`, so the tour's final action opens the currently published Geta study on the hosted ForestProof site. That destination is the 24 December release, not this candidate. This is an interface walkthrough, not a new public release. Record misunderstandings and proposed changes before changing data wording. The live 24 December site and existing approval remain unchanged.
+
 ## Five-step product momentum plan · 27 December 2026
 
 The active work is recorded in [`docs/FIRST_USER_AND_SOURCE_QUALIFICATION_PLAN_20261227.md`](../docs/FIRST_USER_AND_SOURCE_QUALIFICATION_PLAN_20261227.md). This plan separates the live 24 December public release from the candidate in draft PR #80.

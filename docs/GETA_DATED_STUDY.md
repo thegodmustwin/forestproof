@@ -1,6 +1,12 @@
 # Geta dated study · operator checklist
 
-The public study answers a narrow question. For a part of the Geta research area in Kenya, which dates let someone inspect the same places? The December study contains three selected Sentinel-2 observations. The rolling visibility report still describes two grids independently. The optional historical catalogue retains its strict v3 contract. The local 26 December candidate's public Observation walkthrough explains this fixed real study; the protected case-review workflow remains synthetic. The current hosted release remains the 24 December version.
+The public study answers a narrow question. For a part of the Geta research area in Kenya, which dates let someone inspect the same places? The December study contains three selected Sentinel-2 observations. The rolling visibility report still describes two grids independently. The optional historical catalogue retains its strict v3 contract. The local candidate's public visual guide explains this fixed real study; the protected case-review workflow remains synthetic. The current hosted release remains the 24 December version.
+
+## Visual learning refinement · 28 December 2026
+
+The candidate `/tour` now presents five visual steps: location/elevation context, actual November 8/13 Sentinel-2 imagery, the aggregate December 18/20 count split, a conceptual example of an unassessed point, and the intended human-owned review sequence. The November crops and their 6,424/27,722 and 3/27,722 visibility counts are labelled as a separate historical teaching example. The December comparison separately shows 2,932 usable centres on 18 December, 7,932 on 20 December, 1,100 on both, 1,832 on 18 only, 6,832 on 20 only, and 17,958 on neither selected date. Those four categories partition the fixed 27,722-centre sample. The proportional bar has no coordinates and is explicitly not a map. The conceptual point illustration likewise has no real pixel location. This UI change does not modify the observation record or publication grant.
+
+The common public `Help & tour` panel links to the visual sequence from each page; page-specific teaching remains available. The optional 3D terrain stays in Atlas as elevation context, while the guided explanation uses 2D sourced material and count diagrams. The local candidate was reviewed at desktop, phone and narrow phone widths with no horizontal overflow or browser/off-site request errors. It has not been merged or deployed; the live study remains the approved 24 December release.
 
 ## Public release
 

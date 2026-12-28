@@ -1,5 +1,11 @@
 # ForestProof — repository and system map
 
+## Five-step visual walkthrough · candidate · 28 December 2026
+
+The local `codex/geta-comprehension` candidate makes `/tour` a visual, five-stop explanation: (1) locate the provisional Geta rectangle using the generalized Kenya locator and sourced elevation context; (2) compare actual 8 and 13 November Sentinel-2 crops, labelled as a separate teaching example; (3) read the complete proportional count split for the selected 18/20 December study pair; (4) understand why unassessed sample centres stay unknown; and (5) follow the intended human review path while seeing which stages this public tour does not perform. The aggregate count bar is explicitly not a map. It adds no observation, location, event, case or provider request.
+
+The shared `Help & tour` menu on public routes now links directly to this guide; the page's route-specific keyboard-accessible `?` hints and skip/close/reopen controls remain. The optional 3D elevation context remains in Atlas; this first-visit guide uses 2D, sourced imagery and proportional diagrams so its meaning is direct and readable without 3D controls. Local Chromium review at 1440 × 900, 390 × 844 and 320 × 900 found no horizontal overflow, browser errors, missing source images or off-site requests. The four December categories sum to 27,722. The full 78-test Sentinel suite passed in the existing Python 3.12 raster environment. Preview screenshots are owner-local temporary review artifacts, not repository evidence. The candidate is still unmerged and undeployed; the hosted 24 December experience is unchanged.
+
 ## Beginner teaching layer · candidate · updated 27 December 2026
 
 `tools/sentinel_visibility/visibility_service.py` injects `assets/learning-tour.css` and `assets/learning-tour.js` on the explicit public HTML route allowlist. The public `/tour` route now serves `observation-tour.html`, a read-only walkthrough of the fixed real Sentinel-2 Geta study. It explains the 13/18/20 December observations, published single-date and shared counts, and why visibility does not prove a ground event. The homepage, Atlas, report, guide, Discovery and route navigation no longer present the old public fictional case exercise.

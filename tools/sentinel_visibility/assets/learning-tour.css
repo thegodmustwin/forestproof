@@ -118,6 +118,19 @@
   touch-action: manipulation;
 }
 .fp-learning-start:hover { background: #b8f0d2; }
+.fp-learning-actions .fp-learning-visual-link {
+  display: grid;
+  gap: .18rem;
+  min-height: 3.65rem;
+  padding: .65rem .75rem;
+  border: 1px solid #547764;
+  background: #0b2019;
+  color: #edf4e9;
+  text-decoration: none;
+}
+.fp-learning-actions .fp-learning-visual-link:hover { border-color: #8ce4bd; background: #16372a; }
+.fp-learning-visual-link strong { color: #a5e4c6; font-size: .88rem; }
+.fp-learning-visual-link small { color: #bdd0c1; font-size: .75rem; line-height: 1.45; }
 .fp-learning-actions a {
   display: inline-flex;
   align-items: center;

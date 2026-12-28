@@ -152,7 +152,14 @@ class StudyTests(TestCase):
                 self.assertIn(b'id="context-images"',body)
         tour = self.view(route="/tour")[1]
         self.assertIn(b'href="https://vmi3711898.contaboserver.net/study/geta"', tour)
-        self.assertIn(b"This public walkthrough creates none of those records.", tour)
+        self.assertIn(b"Open the published Geta study", tour)
+        self.assertIn(b"Start the five-step visual tour", tour)
+        self.assertIn(b'id="step-place"', tour)
+        self.assertIn(b'id="step-observe"', tour)
+        self.assertIn(b'id="step-compare"', tour)
+        self.assertIn(b'id="step-unknown"', tour)
+        self.assertIn(b'id="step-next"', tour)
+        self.assertIn(b"Conceptual example, not a real pixel location", tour)
         for q in ({"v":[self.v,self.v]}, {"next":["x"]}, {"v":["../private"]}, {"v":[""]}):
             self.assertEqual(response_for(None,now=NOW,study_root=self.root,query=q,route=page.PATH)[0],410)
         body=self.view()[1]
