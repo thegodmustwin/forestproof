@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { PageGuide } from "@/components/page-guide";
 
 const navigation = [
   { href: "/", label: "Command center", icon: "overview" },
@@ -54,7 +55,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="sidebar-signature">Observe. Review. Respond.</div>
       </aside>
       <main id="main-content" tabIndex={-1}>
-        <div className="workspace-bar"><span>Kenya <span aria-hidden="true">/</span> {currentPage?.label ?? "Evidence laboratory"}</span><a href="https://vmi3711898.contaboserver.net/welcome">Public observatory <span aria-hidden="true">↗</span></a></div>
+        <div className="workspace-bar"><span>Kenya <span aria-hidden="true">/</span> {currentPage?.label ?? (pathname.startsWith("/cases/") ? "Case workspace" : "Evidence laboratory")}</span><div className="workspace-tools"><PageGuide pathname={pathname} /><a href="https://vmi3711898.contaboserver.net/study/geta">Real Geta study <span aria-hidden="true">↗</span></a></div></div>
         {children}
       </main>
     </div>

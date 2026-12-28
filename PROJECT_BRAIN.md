@@ -1,5 +1,15 @@
 # FORESTPROOF Project Brain
 
+## [Geta study](https://vmi3711898.contaboserver.net/study/geta) · 24 December 2026
+
+The public product lets visitors compare the same ground on different dates. In Southwest, 13–18 December shares 1,076 usable points, while either pair ending on 20 December shares 15. The earlier pair says nothing about the 20th. No live forest-loss alert service was enabled. See the [release record](docs/GETA_DATED_STUDY.md#public-release) for expiry and withdrawal.
+
+## Earlier local Geta study · 21 December 2026
+
+The immediate question for a visitor is which part of Geta was usable on which dates. A shared point requires two usable observations at the same centre. An older end date must stay explicit. This is a local study candidate. The case workflow and any claims of disturbance need independent evidence.
+
+See the [study checklist and research backlog](docs/GETA_DATED_STUDY.md).
+
 ## Release stabilization and Sentinel-2 access — 11 December 2026
 
 The independent release review is directionally right: freeze feature expansion and finish a reviewable Explore release before adding speculative interfaces. The integrated `codex/release-candidate-20261211` branch is published as draft PR #67, based on PR #65 first and PR #66 second; both dated histories survived resolution of the three shared-document conflicts. PR #67 is the integration check target. PRs #65/#66 remain open drafts, no branch is merged, and Contabo is unchanged.

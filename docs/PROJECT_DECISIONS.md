@@ -1,5 +1,13 @@
 # ForestProof — decision and context ledger
 
+## Real-observation-first public demo and page guides — 26 December 2026
+
+**Decision:** public demonstration should show real, dated, publishable observation material. Replace the public fictional case exercise with a read-only explanation of the real Geta Sentinel-2 study and its visibility counts. Do not invent a human review, field response, incident or outcome. Keep the protected app's synthetic workflow only as an explicitly labelled software demo. Add a persistent page-specific guide to every protected workspace route and retain the existing route-specific Help & tour and contextual explanations across public routes.
+
+**Interaction boundary:** tours are optional and can be skipped, reopened, navigated with buttons and closed with Escape. The public data walkthrough is read-only. The protected app guide explains the current page and identifies its synthetic data; it does not make that data real or activate live sources.
+
+**Evidence boundary:** the earlier public help layer was rendered at desktop and phone-sized widths. The present `/tour` route returns HTTP 200 and source checks pass, but a fresh browser review was blocked by a local browser timeout. The protected-app build could not verify its guide because the local web dependency `maplibre-gl` is missing. Nothing in this local candidate is deployed; it does not modify the 24 December public release. No novice comprehension or conversion result has been established. The owner's first-use review is product feedback, followed by independent novice sessions if the candidate is revised and considered ready.
+
 ## Pre-merge archive integrity clarification — 11 December 2026
 
 The public reader recomputes the canonical content digest for each exact archived observation version, excluding later check/retrieval timestamps. This detects a mismatch between published record content and its version ID. A plain SHA-256 digest is not a signature and cannot prove source authenticity, capture provenance, policy approval, or the truth of a measurement. Keep the reader opt-in and the real archive disabled until source/area approval and the separate operational controls exist.

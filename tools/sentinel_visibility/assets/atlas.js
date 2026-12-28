@@ -85,10 +85,7 @@
   const evidenceSheet=document.querySelector(".atlas-mobile-sheet");
   if(evidenceSheet && narrowViewport.matches)evidenceSheet.open=false;
   narrowViewport.addEventListener("change",event=>{if(evidenceSheet&&!event.matches)evidenceSheet.open=true;});
-  const images = {
-    "T36MZE:2026-11-08": {url:"/assets/geta-context-2026-11-08.png",scene:"S2C_36MZE_20261108_0_L2A"},
-    "T36MZE:2026-11-13": {url:"/assets/geta-context-2026-11-13.png",scene:"S2B_36MZE_20261113_0_L2A"},
-  };
+  const images = JSON.parse(document.getElementById("context-images")?.textContent || "{}");
   function share(tile) { const value = tile.visible / tile.sampled * 100; return !tile.visible ? "0%" : value < .1 ? "<0.1%" : value.toFixed(1) + "%"; }
   function selected() { const pass = observations.find(pass => pass.date === date); return {pass,tile:pass?.tiles.find(tile => tile.grid === grid)}; }
   function clearest() { return observations.reduce((best,pass) => { const next=pass.tiles.find(t=>t.grid===grid), prior=best.tiles.find(t=>t.grid===grid); return next && (!prior || next.visible/next.sampled>prior.visible/prior.sampled) ? pass : best; }, observations[0]); }
@@ -123,6 +120,7 @@
     const {pass,tile}=selected();
     if(unavailableRequest||!pass||!tile){
       const exact=document.querySelector("[data-atlas-selected-evidence]"),missing=document.querySelector("[data-atlas-unavailable]"),requestStatus=document.querySelector("[data-atlas-request-status]");
+      document.querySelectorAll("[data-atlas-laboratory]").forEach(link=>{link.hidden=true;link.removeAttribute("href");});
       if(exact)exact.hidden=true;if(missing)missing.hidden=false;if(requestStatus)requestStatus.hidden=false;
       dateInput.selectedIndex=-1;compactDate.selectedIndex=-1;
       document.querySelectorAll("[data-atlas-time-choice]").forEach(link=>{link.removeAttribute("aria-current");});
@@ -162,7 +160,7 @@
     const context=images[grid+":"+date];
     text("[data-atlas-image-title]",context?"Matched historical image":"Matching imagery unavailable");
     text("[data-atlas-image-state]",context?pass.label+" · "+context.scene+" · native 10 m true-colour context. Classification counts use 20 m centres.":"No published image crop matches "+grid+" on "+pass.label+". The coverage counts remain available.");
-    document.querySelectorAll("[data-atlas-laboratory]").forEach(link=>{link.href="/visibility?grid="+encodeURIComponent(grid)+"&date="+encodeURIComponent(date)+"&observation="+encodeURIComponent(tile.observationId);});
+    document.querySelectorAll("[data-atlas-laboratory]").forEach(link=>{link.href="/visibility?observation="+encodeURIComponent(tile.observationId)+"&grid="+encodeURIComponent(grid)+"&date="+encodeURIComponent(date);link.hidden=false;});
     imageButton.disabled=!context || !mapReady;imageButton.setAttribute("aria-pressed",String(Boolean(context)&&imageVisible));
     host.dataset.selectedGrid=grid;host.dataset.selectedDate=date;
     if(mapReady)updateImage();
@@ -192,10 +190,10 @@
     if(map.getSource("observation-image"))map.removeSource("observation-image");
     const context=images[grid+":"+date],corners=imageCorners();
     if(!context||!imageVisible||!corners)return;
-    map.addSource("observation-image",{type:"image",url:context.url,coordinates:corners});
+    map.addSource("observation-image",{type:"image",url:context.src,coordinates:corners});
     map.addLayer({id:"observation-image",type:"raster",source:"observation-image",paint:{"raster-opacity":.9,"raster-resampling":"nearest","raster-fade-duration":0}},"research-outline");
   }
-  function resetView(){if(!mapReady)return;map.fitBounds([[geo.research_bounds[0],geo.research_bounds[1]],[geo.research_bounds[2],geo.research_bounds[3]]],{padding:{top:100,bottom:130,left:70,right:70},maxZoom:12.9,pitch:terrainActive?54:0,bearing:terrainActive?-18:0,duration:reduced?0:700});}
+  function resetView(){if(!mapReady)return;map.fitBounds([[geo.research_bounds[0],geo.research_bounds[1]],[geo.research_bounds[2],geo.research_bounds[3]]],{padding:{top:100,bottom:130,left:70,right:70},maxZoom:12.9,pitch:terrainActive?48:0,bearing:terrainActive?-18:0,duration:reduced?0:700});}
   function drawFallback(){
     const relief=geo?.relief, coordinates=relief?.coordinates;
     if(!relief?.url?.startsWith("/assets/")||!Array.isArray(coordinates)||coordinates.length!==4)return false;
@@ -220,12 +218,32 @@
   }
   function paintFallback(){if(!fallbackView)return;fallbackView.x=Math.max(0,Math.min(512-fallbackView.size,fallbackView.x));fallbackView.y=Math.max(0,Math.min(512-fallbackView.size,fallbackView.y));document.querySelector(".atlas-reference").setAttribute("viewBox",fallbackView.x+" "+fallbackView.y+" "+fallbackView.size+" "+fallbackView.size);}
   function zoomFallback(factor){if(!fallbackReady)return;const size=Math.max(45,Math.min(512,fallbackView.size*factor));fallbackView.x+=(fallbackView.size-size)/2;fallbackView.y+=(fallbackView.size-size)/2;fallbackView.size=size;paintFallback();}
+  let terrainAttempt=0, stopTerrainWait=null;
+  function cancelTerrainWait(){
+    if(stopTerrainWait)stopTerrainWait();
+    stopTerrainWait=null;
+  }
+  function renderScale(terrain){
+    // Bound the backing buffer, especially on high-density phones. Elevation
+    // tiles and the observed 10 m image itself stay at their original resolution.
+    const pixels=Math.max(1,host.clientWidth*host.clientHeight);
+    return Math.min(window.devicePixelRatio||1,Math.sqrt((terrain?360000:1200000)/pixels));
+  }
   function terrainOff(note){
+    cancelTerrainWait();
+    terrainAttempt++;
+    host.dataset.terrain="off";
+    host.removeAttribute("aria-busy");
     terrainActive=false;terrainButton.setAttribute("aria-pressed","false");terrainButton.textContent="3D terrain";
-    if(mapReady){map.setTerrain(null);map.easeTo({pitch:0,bearing:0,duration:reduced?0:450});}
+    if(mapReady){map.setTerrain(null);map.setPixelRatio(renderScale(false));map.easeTo({pitch:0,bearing:0,duration:reduced?0:450});}
     text("[data-map-view-label]","2D geographic context · Kenya");if(note)message(note);
   }
   function fallback(note){
+    cancelTerrainWait();
+    terrainAttempt++;
+    host.dataset.terrain="unavailable";
+    host.removeAttribute("aria-busy");
+    terrainButton.setAttribute("aria-pressed","false");
     root.classList.remove("atlas-ready");host.dataset.ready="false";document.querySelector("[data-atlas-controls]").hidden=true;
     mapReady=false;terrainActive=false;message(note);if(map){try{map.remove();}catch(_){}map=null;}host.replaceChildren();host.hidden=true;
     if(!fallbackReady)drawFallback();
@@ -241,9 +259,37 @@
       const terrain=geo.terrain;
       map.addSource("regional-elevation",{type:"raster-dem",tiles:terrain.tiles,tileSize:terrain.tileSize||256,encoding:terrain.encoding,minzoom:terrain.minzoom,maxzoom:terrain.maxzoom,bounds:terrain.bounds,attribution:terrain.attribution});
     }
-    terrainActive=true;terrainButton.setAttribute("aria-pressed","true");terrainButton.textContent="2D view";
-    map.setTerrain({source:"regional-elevation",exaggeration:1});map.easeTo({pitch:54,bearing:-18,duration:reduced?0:700});
-    text("[data-map-view-label]","3D elevation context · 1× elevation scale");message("Terrain is contextual elevation. The source image and measured coverage retain their own dates and resolution.");
+    const attempt=++terrainAttempt;
+    terrainActive=true;
+    terrainButton.setAttribute("aria-pressed","true");terrainButton.textContent="2D view";
+    host.dataset.terrain="loading";
+    host.setAttribute("aria-busy","true");
+    message("Loading local elevation. You can return to 2D at any time.");
+    const current=map;
+    const ready=()=>{
+      if(attempt!==terrainAttempt||!mapReady||map!==current||!terrainActive)return;
+      if(!current.getTerrain()||!current.isSourceLoaded("regional-elevation"))return;
+      cancelTerrainWait();
+      host.dataset.terrain="ready";
+      host.removeAttribute("aria-busy");
+      text("[data-map-view-label]","3D elevation context · 1× elevation scale");
+      message("Terrain shows elevation. The satellite image and coverage counts keep their own dates and resolution.");
+    };
+    try{
+      current.setPixelRatio(renderScale(true));
+      current.setTerrain({source:"regional-elevation",exaggeration:1});
+      current.easeTo({pitch:48,bearing:-18,duration:reduced?0:700});
+      // A failed tile or a driver stalled on a frame must not leave a permanent spinner.
+      const limit=setTimeout(()=>{
+        if(attempt===terrainAttempt&&terrainActive&&map===current){
+          terrainOff("Terrain took too long. You can retry or keep exploring in 2D.");
+        }
+      },30000);
+      stopTerrainWait=()=>{clearTimeout(limit);current.off("idle",ready);};
+      current.on("idle",ready);
+    }catch(_){
+      terrainOff("Terrain could not start. The 2D map and the dated evidence remain available.");
+    }
   });
   async function loadLibrary(){
     return import("/assets/maplibre-gl.mjs");
@@ -251,12 +297,30 @@
   async function start(){
     const loadingMessage="Loading local geographic context… The dated evidence remains available below.";
     if(valid)message(loadingMessage);
+    let deadline;
+    let expired=false;
+    const stop=note=>{
+      if(expired)return;
+      expired=true;
+      clearTimeout(deadline);
+      fallback(note);
+    };
     try{
-      const response=await fetch("/assets/geta-geography.json",{credentials:"omit",cache:"force-cache",signal:AbortSignal.timeout(15000)});if(!response.ok)throw new Error("Geographic context unavailable");
-      geo=await response.json();const bounds=geo.research_bounds;
+      // Start the two independent local downloads together. Keep the text and SVG
+      // usable if a device cannot build the WebGL context.
+      deadline=setTimeout(()=>stop("Interactive geography took too long. The local reference and dated report are still available."),30000);
+      const [response,library]=await Promise.all([
+        fetch("/assets/geta-geography.json",{credentials:"omit",cache:"force-cache",signal:AbortSignal.timeout(30000)}),
+        loadLibrary().catch(()=>null)
+      ]);
+      if(!response.ok)throw new Error("Geographic context unavailable");
+      geo=await response.json();
+      if(expired)return;
+      clearTimeout(deadline);
+      const bounds=geo.research_bounds;
       if(!Array.isArray(bounds)||bounds.length!==4||bounds.some((v,i)=>v!==[36.60,-.49,36.63,-.46][i]))throw new Error("Research geometry mismatch");
       drawFallback();
-      const library=await loadLibrary();if(typeof library.supported==="function"&&!library.supported())throw new Error("WebGL unavailable");
+      if(!library || (typeof library.supported==="function"&&!library.supported()))throw new Error("WebGL unavailable");
       if(typeof library.setWorkerCount==="function")library.setWorkerCount(1);
       if(typeof library.setMaxParallelImageRequests==="function")library.setMaxParallelImageRequests(4);
       if(typeof library.setWorkerUrl==="function")library.setWorkerUrl("/assets/maplibre-gl-worker.mjs");
@@ -275,9 +339,12 @@
       // Elevation tiles are requested only when the visitor enables terrain.
       layers.push({id:"research-fill",type:"fill",source:"research",paint:{"fill-color":"#8ce4bd","fill-opacity":.07}},{id:"research-outline",type:"line",source:"research",paint:{"line-color":"#8ce4bd","line-width":2,"line-opacity":.95}});
       const viewBounds=terrainQualified&&Array.isArray(terrain.bounds)&&terrain.bounds.length===4?[[terrain.bounds[0],terrain.bounds[1]],[terrain.bounds[2],terrain.bounds[3]]]:[[36.2,-.71],[36.92,.01]];
-      map=new library.Map({container:host,style:{version:8,sources,layers},center:[(bounds[0]+bounds[2])/2,(bounds[1]+bounds[3])/2],maxBounds:viewBounds,zoom:12,bearing:0,pitch:0,maxZoom:15,minZoom:9.5,attributionControl:{compact:true},renderWorldCopies:false,fadeDuration:0});
-      const deadline=setTimeout(()=>{if(!mapReady)fallback("Interactive geography could not initialize. Use the geographic reference and dated report below.");},15000);
+      // Bound GPU memory on dense screens. Normal desktop pixel density stays intact.
+      const ratio=renderScale(false);
+      map=new library.Map({container:host,pixelRatio:ratio,style:{version:8,sources,layers},center:[(bounds[0]+bounds[2])/2,(bounds[1]+bounds[3])/2],maxBounds:viewBounds,zoom:12,bearing:0,pitch:0,maxZoom:15,minZoom:9.5,attributionControl:{compact:true},renderWorldCopies:false,fadeDuration:0});
+      deadline=setTimeout(()=>{if(!mapReady)stop("Interactive geography took too long. The local reference and dated report are still available.");},30000);
       map.on("load",()=>{
+        if(expired)return;
         clearTimeout(deadline);mapReady=true;host.dataset.ready="true";root.classList.add("atlas-ready");document.querySelector("[data-atlas-controls]").hidden=false;
         terrainButton.disabled=!terrainQualified;terrainButton.title=terrainQualified?"Use the documented local elevation model":"3D terrain is unavailable; 2D geography remains available";
         if(!terrainQualified)terrainButton.textContent="2D context";
@@ -292,8 +359,8 @@
         if(event.sourceId==="regional-elevation"){terrainQualified=false;terrainButton.disabled=true;terrainOff("Elevation context could not load. The atlas remains available in 2D.");}
         else if(event.sourceId==="observation-image"){text("[data-atlas-image-state]","The matching image could not load. The dated coverage counts remain available.");}
       });
-      map.getCanvas().addEventListener("webglcontextlost",event=>{event.preventDefault();fallback("The graphics context was lost. The geographic reference and complete dated report remain available.");});
-    }catch(_){console.warn("Atlas initialization unavailable", _.message);fallback("Interactive geography is unavailable on this device. Use the geographic reference and complete observation report below.");}
+      map.getCanvas().addEventListener("webglcontextlost",event=>{event.preventDefault();stop("The graphics context was lost. The geographic reference and complete dated report remain available.");});
+    }catch(_){console.warn("Atlas initialization unavailable", _.message);stop("Interactive geography is unavailable on this device. Use the geographic reference and complete observation report below.");}
   }
   start();
 })();

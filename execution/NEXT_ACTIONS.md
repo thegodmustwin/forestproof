@@ -1,5 +1,45 @@
 # Next Actions
 
+## Founder visual walkthrough · 28 December 2026
+
+The candidate now has a five-step visual guide at `http://127.0.0.1:18913/tour` on the owner computer. To try it: (1) open `/welcome` first and say what you think the product does before opening Help; (2) open **Help & tour** and choose **Start the five-step visual tour**; (3) follow Place → Image → Counts → Unknowns → Next, or use **Jump to the December counts**; (4) note which visual or sentence first makes you hesitate, and whether the November examples feel separate from the December study; (5) use Help again from another page to see whether the guide remains easy to find. The tour is skippable and page Help can be reopened. The 18/20 December bar is a count diagram, not a map; the November crops are real but are not the December study images.
+
+The owner-local preview does not mount `/study/geta`, so the tour's final action opens the currently published Geta study on the hosted ForestProof site. That destination is the 24 December release, not this candidate. This is an interface walkthrough, not a new public release. Record misunderstandings and proposed changes before changing data wording. The live 24 December site and existing approval remain unchanged.
+
+## Five-step product momentum plan · 27 December 2026
+
+The active work is recorded in [`docs/FIRST_USER_AND_SOURCE_QUALIFICATION_PLAN_20261227.md`](../docs/FIRST_USER_AND_SOURCE_QUALIFICATION_PLAN_20261227.md). This plan separates the live 24 December public release from the candidate in draft PR #80.
+
+1. **Candidate render gate:** draft [PR #80](https://github.com/thegodmustwin/forestproof/pull/80) is stacked on PR #67. UI/render commit `7b7a55d44b49a4d61fe293bc3895ff10c8434bf7` passed both hosted workflows, including Node 20 web tests, typecheck, build and smoke. The subsequent documentation-only commit `d54e1eb2047921941a63fbe770ad9d0e753bb06f` also passed [Verify ForestProof](https://github.com/thegodmustwin/forestproof/actions/runs/52123771242) and [Raster research checks](https://github.com/thegodmustwin/forestproof/actions/runs/52123771200). A Chromium render at 1440 × 900, 390 × 844 and 320 × 900 fixed a contrast failure, reduced the mobile Help intro by 67 px and confirmed the six-step guide opens without horizontal overflow. All eight public routes showed Help at 390 px. The local preview lacks source-state files, so `/visibility` is unavailable and `/study/geta` is not present; this does not test provider health. The protected Next.js Page guide still needs rendered review, though its build and smoke passed in hosted CI. This is a reviewable candidate—not the production site.
+2. **Founder self-test:** when ready, use the first-user worksheet at the candidate preview `http://127.0.0.1:18913/welcome`, not the deployed 24 December site. This preview runs on this computer and has no rolling report fixture; start at Welcome, do not open the plan first, and record what you thought the product did before using Help. A founder self-test is diagnostic, not novice-user proof. The public draft PR contains source and CI, not a public running preview.
+3. **Evidence-led UX iteration:** fix repeated task failures and any false beliefs about live data, forest loss, real case records, legal findings, or external actions. Keep speculative structural changes as hypotheses until tested.
+4. **Practitioner sessions:** prepare five or six consented sessions with one repeat task and no sensitive evidence. No prospective user or partner has been contacted as part of this work.
+5. **Source qualification:** reconcile exact product/version, useful area/time coverage, rights, API access, recurring cost, update/failure behavior, validation labels, and independent recovery. Keep any live alert path disabled until those gates pass.
+
+**Immediate sequence:** complete the owner’s uncoached candidate walkthrough; record what the page seemed to mean before Help, the first tap, one interpretation of the coverage count, and the exact point of confusion. Use those notes to decide whether to change the interface. Then visually review the protected Page guide and plan consented practitioner sessions. Keep the public 24 December release unchanged until the separate release decision. Do not treat a successful one-off provider check as a launch gate pass.
+
+## First-visit teaching layer · 26 December 2026
+
+1. The current local candidate preview is at `http://127.0.0.1:18913/welcome` while its loopback server is running. Start at Welcome. Before clicking **Help & tour**, write one sentence about what you think ForestProof does. Then open Help, skip/close it, reopen it, and go to `http://127.0.0.1:18913/tour` for the **Observation walkthrough**. The walkthrough is read-only and its dated counts come from the fixed December study. The local preview has no rolling report or dated-study file, so `/visibility` and `/study/geta` can honestly appear unavailable.
+2. Do not use the protected app as the first test yet: its Page guide is in the candidate source, but the local app build is blocked before type checking by the missing `maplibre-gl` package. The protected records are synthetic in any case; the preview must not be described as live cases.
+3. After using the public tour, explain in your own words: what the real published observations say, what the coverage count counts, why some places are unassessed, what the data cannot prove, and what you would do next. Record the first point where you hesitated or guessed and the exact word/control that caused it. Do not read this plan until after the initial route; it can cue your answers.
+4. Fix repeated misunderstandings before inviting other people. Then, if the owner considers the journey ready, run consented, uncoached phone sessions with fresh visitors and keep results separate from this owner review and the unchanged public release baseline.
+5. Review the candidate as a separate release decision. The public 24 December release remains in place; the candidate is not merged or deployed.
+
+## Geta comprehension review · 25 December 2026
+
+1. Use the [published welcome page](https://vmi3711898.contaboserver.net/welcome) for six individual phone sessions on the unchanged live site. Ask each person for consent to record anonymous results. Use the same prompts, time the first unaided route to the study, and record the first tap, detours, hints and exact misunderstandings. Technical checks on the local candidate are complete; do not silently substitute it for the live version in this baseline.
+2. Check whether each visitor can explain the Southwest trade-off, distinguish 4.0% shared coverage from 28.6% on 20 December alone, and explain North's zero shared points. Ask what blue and stripes mean. Record guesses about tree loss or alerts.
+3. Review the six baseline sessions. If the candidate still needs comparison, repeat with fresh visitors using the locally qualified candidate and label those results separately. Aim for at least five of six unaided successes per task, including reaching the study within 45 seconds, and zero claims of confirmed forest loss or live alerts. These are usability targets, not observed results.
+4. Keep the approval review due before **24 March 2027 at 06:12:33 EAT**. Any new deployment requires a separate decision. Keep the exact source, private recovery materials and user notes in their respective storage locations.
+
+## After publication · 24 December 2026
+
+1. Open the public [Geta study](https://vmi3711898.contaboserver.net/study/geta) on a physical phone. Check whether a first-time visitor can explain why Southwest has more shared coverage on 13–18 December yet that comparison ends earlier. Keep reports of a display problem separate from claims about the ground.
+2. Review continued publication, attribution, corrections and retention of public and private copies with the owner before 24 March 2027 at 03:12:33 UTC. The current grant expires then. With no renewal, verify that the study is unavailable, entry links disappear and the separate rolling report remains readable. Do not automatically delete backups.
+3. Check access to the saved key and recovery instructions from a second trusted device. Keep key custody separate from the VPS.
+4. Use the [Geta study checklist](../docs/GETA_DATED_STUDY.md) to plan any separately authorized measurement of reliability and voluntary reuse. No new polling, alerting or provider subscription was enabled.
+
 ## Current priority — PR #67 release stabilization — 11 December 2026
 
 1. Treat draft [PR #67](https://github.com/thegodmustwin/forestproof/pull/67) as the single integration review target for PR #65 followed by PR #66. Candidate `d9c132f` includes clearer public scope, exact-version payload-digest validation and the synthetic-only desktop/mobile archive-navigation smoke; forty focused local tests and both hosted workflows passed. The candidate is ready for owner review. Merge and deployment remain separate owner-authorized actions.

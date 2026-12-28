@@ -1,6 +1,18 @@
 # ForestProof public product guide
 
-Updated 11 December 2026, Africa/Nairobi.
+Updated 26 December 2026, Africa/Nairobi · local candidate, not deployed.
+
+## Compare Geta satellite views
+
+The fixed Geta study covers three Sentinel-2 passes on 13, 18 and 20 December 2026. Choose the whole research area or one of nine blocks. A usable point is a 20 m cell centre where the satellite classified the surface as vegetation, bare ground or water. The study keeps every sampled centre in its denominator.
+
+- **Both dates** counts points that were usable on both selected dates. Start with 18 and 20 December across the whole area. These dates share 1,100 of 27,722 points (4.0%). Blue marks the shared view and stripes mark gaps.
+- **A single date** shows its colour photo with a count from the classification grid. On 20 December alone, 7,932 points (28.6%) were usable. On 18 December alone, 2,932 points were usable.
+- **Last seen** counts every point once, on its most recent usable date through the end of the chosen pair. Through 20 December, 1,832 points were last usable on 18 December. The other 1,100 points usable on the 18th also had a usable view on the 20th.
+
+Choose **Southwest** to see why the end date matters. Both pairs ending 20 December share 15 of 3,080 points. The 13 and 18 December pair shares 1,076 points and leaves out the 20th. In **South**, 13 and 20 December share 1,782 points. In **North**, the three pairs have zero overlap even though 13 December alone covered all 3,025 points. These are visibility measurements. Establishing change requires further evidence.
+
+Use the study link on the homepage when available. A versioned address can reopen the same selection while that version is approved. Summary copying is disabled for the December release. The rolling report refreshes independently. The observation walkthrough is read-only and uses these real study measurements; it does not invent a case, decision or field event. Contains modified Copernicus Sentinel data [2026].
 
 ## Geographic product evolution
 
@@ -8,13 +20,13 @@ The geographic experience connects a planetary entrance to `/atlas/geta`. The at
 
 ## Living Atlas product experience
 
-The homepage starts with “Every landscape has a story. Follow the evidence.” A dated historical Earth composite and a generalized Kenya locator introduce the geographic context. Choose **Explore Geta** to enter the atlas, select a pass and grid, then open the matching observation laboratory. The research rectangle and source-image footprint remain distinct. The lower homepage compares 8 and 13 November 2026 using actual Sentinel-2 crops, sampled visible shares and plain-language explanations. These examples preserve their dates and remain independent of report refresh. Native date choices and the full dated observation archive remain readable with JavaScript disabled.
+The homepage introduces Geta with a historical Earth composite and a generalized Kenya locator. Open the fixed study to compare blocks, or choose **Explore Geta Atlas** for geographic context. The Atlas connects a selected pass and grid to the observation laboratory. The research rectangle and source-image footprint remain distinct. The lower homepage compares 8 and 13 November 2026 using actual Sentinel-2 crops, sampled visible shares and plain-language explanations. These examples preserve their dates and remain independent of report refresh. Native date choices and the full dated observation archive remain readable with JavaScript disabled.
 
-The public explorer presents an observation timeline, exact grid/date image context and a coverage interpretation together in a dark workbench. It starts with the clearest sampled pass unless a date is linked. The published images cover only T36MZE on 8 and 13 November; other choices state that image context is unavailable without replacing their counts. A failed image does not remove the coverage evidence.
+The public explorer presents an observation timeline, exact grid/date image context and a coverage interpretation together in a dark workbench. It starts with the clearest sampled pass unless a date is linked. The published images cover only T36MZE on 8 and 13 November; other choices state that image context is unavailable without replacing their counts. The counts remain available if an image fails. A separately labelled study link opens the fixed December comparison when approved.
 
-The public Discovery page searches a small curated index built from the validated public report, places, research notes, product guides and the fictional practice case. Place, date, source, type and coverage filters link back to matching atlas selections. It is deterministic search over this limited public collection, not general web search, geocoding or a search of private cases. The Observation Time Machine compares only exact, compatible historical image crops that are available; unavailable images are stated explicitly and never filled with unrelated scenes.
+The public Discovery page searches a small curated index built from the validated public report, places, research notes and product guides. Place, date, source, type and coverage filters link back to matching atlas selections. It is deterministic search over this limited public collection, not general web search, geocoding or a search of private cases. The Observation Time Machine compares only exact, compatible historical image crops that are available; unavailable images are stated explicitly and never filled with unrelated scenes.
 
-The public fictional walkthrough uses a matching evidence workbench, a visible progress receipt and seven inspectable linked records. Relationships appear as the visitor records each step. Browser-action timestamps remain distinct from the fictional source chronology. Complete the example review, response and follow-up to download an unsigned JSON dossier or print/save a PDF. These files are labelled fictional, contain the chosen teaching path and linked records, and stay on the visitor's device. Reloading clears the in-page choices.
+The public observation walkthrough is read-only. It teaches how real Sentinel-2 dates, sampled visibility counts and shared coverage relate, using the fixed December Geta study. It does not simulate a human reviewer, fabricate an incident, write a case, export a dossier or contact anyone. The protected case workspace remains a synthetic engineering demo and labels its records as synthetic.
 
 The protected application uses the same Living Atlas design system. Its operations desk filters saved cases, the case workspace organizes source evidence and review actions, and the outcomes view traces a selected case's recorded relationships. The operational map preserves its instance while observations change and offers optional terrain with attribution and a return to 2D. The existing synthetic labels and source qualification requirements apply throughout.
 
@@ -22,11 +34,13 @@ The protected application uses the same Living Atlas design system. Its operatio
 
 ForestProof helps a conservation team turn an environmental observation into evidence, a human-owned case, a recorded response, and a dated follow-up. A visitor should be able to retrace what was observed, who reviewed it, what was done, and what remains uncertain.
 
+In the local candidate, **Help & tour** stays available on each public page. Start that page's walkthrough, reopen short `?` explanations beside its key parts, or skip and return at any time. The protected workspace has a **Page guide** button with short page-specific explanations and a clear synthetic-data notice. Both teaching layers are candidates for review; neither is part of the deployed 24 December release.
+
 - Public homepage — https://vmi3711898.contaboserver.net/welcome
 - Geographic Geta atlas — https://vmi3711898.contaboserver.net/atlas/geta
 - Public Discovery — https://vmi3711898.contaboserver.net/discovery
 - Satellite visibility report — https://vmi3711898.contaboserver.net/visibility
-- Interactive fictional case walkthrough — https://vmi3711898.contaboserver.net/tour
+- Read-only real-observation walkthrough — `/tour` in the local candidate only; it has not been deployed, so the hosted route still belongs to the previous release.
 - Research and method comparisons — https://vmi3711898.contaboserver.net/research
 - On-site product guide — https://vmi3711898.contaboserver.net/guide
 - Plain-text version of this guide — https://vmi3711898.contaboserver.net/project.txt
@@ -40,15 +54,15 @@ The public visibility report covers the Provisional Geta research area in Kenya.
 
 Visitors can compare recent sampled Sentinel-2 passes, see how much of the sampled area was usable on each pass, and read the source-check timestamp. The report has an explicit unavailable state. It retains the last verified report if a refresh fails and labels failed or overdue checks.
 
-The homepage links directly to the report and describes an illustrative review and follow-up workflow. Public access uses HTTPS. The report service is read-only and separate from the protected case application.
+The homepage links to the fixed study while it is approved, the Atlas and the rolling report. The local candidate replaces the fictional public review exercise with a real-observation walkthrough. Public access uses HTTPS. The report service is read-only and separate from the protected case application.
 
-The public preview does **not** publish current forest-disturbance alerts. Its Sentinel-2 measurements describe sampled optical visibility: they show where a scene could support a surface observation, not whether a forest changed. The interactive case walkthrough is fictional, and the protected case application remains a synthetic DEMO.
+The public preview does **not** publish current forest-disturbance alerts. Its Sentinel-2 measurements describe sampled optical visibility: they show where a scene could support a surface observation, not whether a forest changed. The local public walkthrough uses real dated measurements and makes no case claim. The protected case application remains a synthetic DEMO.
 
 ## Trace an observation and its limits
 
 Atlas, Discovery and the observation laboratory can carry a stable observation key across pages. Open **Evidence X-Ray** to inspect the source and product, acquisition and grid, ForestProof's report-check time, measured counts and their limits. An observation key identifies a record in ForestProof; it does not prove that a disturbance occurred or establish its cause or legality.
 
-ForestProof also has an optional, version-pinned Environmental Memory archive reader. It is not connected to the hosted preview: no public archive path, approved publication policy or cumulative real record is configured. If a reviewed archive is enabled later, each link will name both the observation and its exact content version. A missing or unverifiable version is shown as unavailable rather than silently replaced. Opening an archived record does not change the current rolling map or its measurements; the archive and rolling report are separate views.
+The fixed December study and the optional historical catalogue use separate versioned records. The study holds three selected dates. The catalogue reader is available for testing with separately authorized records. Exact links preserve their version and an unavailable record stays unavailable. The rolling map has its own measurements.
 
 A version's SHA-256 digest checks that its published measurement payload matches the named version. It is not a digital signature, proof of source authenticity, proof of legal permission, or proof that the measurement is true. Source, policy and acquisition claims still need their own evidence and review.
 
@@ -70,33 +84,13 @@ The second grid, T37MBV, overlaps the first. Read their denominators separately.
 
 The percentages measure usable optical coverage. Establishing vegetation change requires additional observations, a qualified method, and review. Field conditions, cause, permits and legal applicability require their own evidence.
 
-## Product tour through a fictional case
+## The intended review workflow and what is demonstrated
 
-The following example explains the existing synthetic workflow. It carries no claim about a real incident.
+The local public walkthrough follows real dated visibility measurements through source date, single-date counts, shared coverage and evidence limits. It is read-only: it creates no case and reports no human decision. The published Geta data supports an observation lesson, not a real investigation dossier.
 
-### Review an observation
+ForestProof's longer-term workflow is designed to connect a sourced observation, human-owned review, recorded action, dated follow-up and carefully bounded outcome. The protected case workspace exercises those software steps with clearly labelled synthetic records. It does not contain real Aberdare field reports, a real case, real reviewer actions or measured conservation outcomes.
 
-A conservation officer opens a candidate observation. Its detail view shows a source label, dates, reported location and quality flags. The officer asks whether the source and usable evidence justify investigation.
-
-In the current demo application these observations are deterministic synthetic fixtures, clearly labelled DEMO.
-
-### Open a case
-
-The officer creates a case and associates it with the observation. The case workspace retains its identity, current state, review context and event history. The operations queue helps reviewers find saved cases and continue their next task.
-
-### Record the response
-
-A reviewer records a decision and a dated action. Examples include requesting another image, planning an authorized field check, or marking the available evidence insufficient. The demo supports synthetic actions. Evidence attachment is disabled in the shared preview.
-
-### Follow up
-
-The reviewer records what a later observation or check found and what remains uncertain. The workflow requires recorded action and follow-up at the appropriate stages. A case can retain an unresolved or insufficient-evidence assessment.
-
-### Export and retrace
-
-The dossier represents linked observation, case, evidence references, actions and follow-up. Another authorized reviewer can trace those links and the recorded history. The prototype outcome graph represents these relationships. Environmental impact and causal effects still need independent measurement.
-
-The public homepage currently illustrates this flow. The working synthetic case application uses a shared tester gate. Individual production identities, public account registration and a qualified current forest-alert feed remain unfinished.
+A real case path would require a source-cleared observation, a named authorized reviewer, evidence and legal context with appropriate scope, a documented response, a dated follow-up and private access-controlled storage. No public real-case record currently demonstrates that full loop. The shared tester gate is not production identity; individual production identities, public account registration and a qualified current forest-alert feed remain unfinished.
 
 ## What the research has established
 
@@ -142,7 +136,7 @@ See infrastructure/deployment/sentinel-visibility/README.md for operations and r
 
 The next alert release needs one explicitly described operating area and a source with repeat usable observations, clear attribution, costed operation and a permitted publication projection. NASA OPERA DIST-HLS V1 is the first qualification candidate; it is not connected to recurring ingestion. The release also needs production owner identity, approved read-only public fields, idempotent refresh, and an independently verified recovery of the real case and permitted source receipt/evidence.
 
-The public report provides real coverage information today. The synthetic case workflow and historical research provide inspectable implementation and evaluation evidence. Automated current forest-loss alerts remain a qualification milestone.
+The public report provides real coverage information today. The protected synthetic case workflow is available to explain and exercise software behavior, not to represent real events. Historical research provides method-evaluation evidence. Automated current forest-loss alerts remain a qualification milestone.
 
 ## Read the repository coherently
 

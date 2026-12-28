@@ -3,6 +3,7 @@
 from html import escape
 from pathlib import Path
 from string import Template
+from urllib.parse import urlencode
 
 from tools.sentinel_visibility.build_visibility_page import CHECK_MAX_AGE, percent_label, scene
 from tools.sentinel_visibility.evidence_xray import render_evidence_xray, report_records, select_record
@@ -112,7 +113,30 @@ def _evidence_xray(snapshot, requested):
     )
 
 
-def render_atlas(snapshot, *, now, failed_at=None, requested=None, catalog=None):
+def _laboratory_link(snapshot, requested):
+    """Give both Atlas laboratory links an exact target, or disable them."""
+    acquisitions = snapshot["acquisitions"] if snapshot else []
+    records = report_records(acquisitions)
+    selection, has_request, unavailable = resolve_request(snapshot, requested)
+    if not records or (has_request and unavailable):
+        return "data-atlas-laboratory hidden"
+    record = select_record(
+        records,
+        identifier=selection.get("observation"),
+        acquired_date=selection.get("date"),
+        grid=selection.get("grid"),
+    ) if has_request else select_record(records)
+    if not record:
+        return "data-atlas-laboratory hidden"
+    query = urlencode((
+        ("observation", record["observation_id"]),
+        ("grid", record["grid"]),
+        ("date", record["date"]),
+    ))
+    return f'href="/visibility?{escape(query, quote=True)}" data-atlas-laboratory'
+
+
+def render_atlas(snapshot, *, now, failed_at=None, requested=None, catalog=None, study_url=""):
     if snapshot is None:
         status = '<p class="status overdue"><strong>Observation report unavailable.</strong> Geography remains contextual; open the report to check its status.</p>'
         archive = '<p>No verified observation report is available. <a href="/visibility">View report status</a>.</p>'
@@ -132,6 +156,9 @@ def render_atlas(snapshot, *, now, failed_at=None, requested=None, catalog=None)
     return Template(TEMPLATE.read_text(encoding="utf-8")).substitute(
         atlas_styles='<link rel="stylesheet" href="/assets/atlas.css"><link rel="stylesheet" href="/assets/maplibre-gl.css">',
         atlas_script='<script type="module" src="/assets/atlas.js"></script>',
+        laboratory_link=_laboratory_link(snapshot, requested),
+        study_link=(f'<a class="atlas-secondary" data-study-entry href="{escape(study_url, quote=True)}">'
+                    'Open the fixed study · 13, 18 and 20 Dec 2026</a>') if study_url else "",
         observation_archive=archive,
         observation_timeline=time_rail(snapshot),
         environmental_memory=render_catalog_section(

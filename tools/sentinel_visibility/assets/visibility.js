@@ -139,32 +139,20 @@
   }
 
   // Only exact manifest-matched image crops may accompany the selected aggregate.
-  const contextImages = {
-    "T36MZE:2026-11-08": {
-      src: "/assets/geta-context-2026-11-08.png",
-      alt: "Actual 8 November 2026 Sentinel-2 image: green land, dark shadows and bright clouds in the provisional research window.",
-      heading: "Land between clouds. An incomplete view.",
-      caption: "The image shows the research window. The coverage chart counts surface-classified 20 m centres across the same window in this grid. White areas in the image are not a forest-loss classification.",
-    },
-    "T36MZE:2026-11-13": {
-      src: "/assets/geta-context-2026-11-13.png",
-      alt: "Actual 13 November 2026 Sentinel-2 image: almost entirely white, with almost no usable ground view.",
-      heading: "A newer pass with almost no usable ground view.",
-      caption: "The white is present in the source image. Almost all sampled centres were unassessed on this pass. We need a usable observation before assessing change.",
-    },
-  };
+  const contextImages = JSON.parse(document.getElementById("context-images")?.textContent || "{}");
   const sceneImage = explorer.querySelector("[data-scene-image]");
   let matchingScene = null;
   let sceneFailed = false;
   function sceneStatus() {
     const available = Boolean(matchingScene) && !sceneFailed;
+    const label = observations.find(pass => pass.date === selectedDate)?.label || selectedDate;
     explorer.querySelector("[data-scene-available]").hidden = !available;
     explorer.querySelector("[data-scene-empty]").hidden = available;
-    text("[data-scene-heading]", available ? matchingScene.heading : "The counts and the source image are separate.");
-    text("[data-scene-caption]", available ? matchingScene.caption : "A missing image crop does not mean zero visibility. Use the verified counts and their observation date on the right.");
+    text("[data-scene-heading]", available ? matchingScene.heading : "Read this pass by its counts.");
+    text("[data-scene-caption]", available ? matchingScene.caption : "The visible and unassessed counts belong to the selected grid and date.");
     text("[data-scene-missing]", sceneFailed
       ? "The matching source image could not load. Coverage counts are still available; reload to try the image again."
-      : "No published image crop matches " + selectedGrid + " on " + selectedDate + ". The coverage counts remain available.");
+      : "No published image crop matches " + selectedGrid + " on " + label + ". The rolling report still has counts for this pass.");
   }
   sceneImage.addEventListener("error", () => { sceneFailed = true; sceneStatus(); });
   sceneImage.addEventListener("load", () => { sceneFailed = false; sceneStatus(); });
